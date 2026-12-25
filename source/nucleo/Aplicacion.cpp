@@ -67,7 +67,7 @@ void Aplicacion::callbackAptHook(APT_HookType tipoEvento, void* parametro) {
 
 bool Aplicacion::inicializar() {
     gfxInitDefault();
-    romfsInit();
+    const Result resRomfs = romfsInit();
 
     APT_CheckNew3DS(&esNew3DS_);
     if (esNew3DS_) {
@@ -87,7 +87,7 @@ bool Aplicacion::inicializar() {
     progreso_.sincronizarPodometroSeguro();
     configuracion_.nombreTemaActivo = ajustes_.nombreTema;
 
-    if (!gestorSprites_.cargarRecursos(configuracion_.nombreTemaActivo)) {
+    if (R_FAILED(resRomfs) || !gestorSprites_.cargarRecursos(configuracion_.nombreTemaActivo)) {
         mensajeEstado_ = "Error al cargar atlas .t3x desde romfs:/gfx/";
     }
     if (!progreso_.obtenerRutaPiezasPersonalizadas().empty()) {
@@ -382,10 +382,13 @@ void Aplicacion::iniciarHiloAutosave() {
 
     s32 prioMain = 0x30;
     svcGetThreadPriority(&prioMain, CUR_THREAD_HANDLE);
+    s32 prioHilo = prioMain + 5;
+    if (prioHilo < 0x18) prioHilo = 0x34;
+    if (prioHilo > 0x3F) prioHilo = 0x3F;
     hiloAutosave_ = threadCreate(&Aplicacion::hiloEscrituraAutosave,
                                  this,
                                  16 * 1024,
-                                 prioMain + 5,
+                                 prioHilo,
                                  -2,
                                  false);
 }

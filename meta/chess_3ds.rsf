@@ -1,6 +1,6 @@
 #------------------------------------------------------------------------------
 # Especificacion RSF oficial para empaquetado .cia de Ajedrez 3DS (Homebrew)
-# Compatible con Old 3DS / 2DS y New 3DS / New 2DS XL (L2 Cache + 804 MHz)
+# Compatible con Old 3DS / 2DS (64 MB) y New 3DS / New 2DS XL (124 MB + 804 MHz)
 #------------------------------------------------------------------------------
 
 BasicInfo:
@@ -30,26 +30,26 @@ AccessControlInfo:
   OtherUserSaveDataId3    : 0x00000
   UseOtherVariationSaveData : false
 
-  # Soporte nativo de tarjeta SD (autosave.json, progreso.json, lichess_token.txt, packs)
+  # Acceso directo a SD (autosave.json, progreso.json, lichess_token.txt, packs) y RomFS
   FileSystemAccess:
    - DirectSdmc
 
-  # Hardware New 3DS (804 MHz + 2 MB L2 Cache) con retrocompatibilidad Old 3DS
+  # Parametros de hilo y memoria estandar para aplicaciones 3DS (Priority 48 = 0x30)
   IdealProcessor          : 0
   AffinityMask            : 1
-  Priority                : 16
+  Priority                : 48
   MaxCpu                  : 0x9E
   DisableDebug            : false
   EnableForceDebug        : false
-  CanWriteSharedPage      : true
+  CanWriteSharedPage      : false
   CanUsePrivilegedPriority: false
   CanUseNonAlphabetAndNumber : true
-  PermitMainFunctionArgument : true
-  CanShareDeviceMemory    : true
+  PermitMainFunctionArgument : false
+  CanShareDeviceMemory    : false
   RunnableOnSleep         : false
-  SpecialMemoryArrange    : true
+  SpecialMemoryArrange    : false
 
-  # Modo de memoria: 64 MB en Old 3DS, 124 MB en New 3DS (modo Dev2/Mode1)
+  # Modo de memoria: 64 MB en Old 3DS, 124 MB en New 3DS (L2 Cache + 804 MHz)
   MemoryType              : Application
   SystemMode              : 64MB
   SystemModeExt           : 124MB
@@ -63,29 +63,30 @@ AccessControlInfo:
   ReleaseKernelMajor      : "02"
   ReleaseKernelMinor      : "33"
 
-  # Servicios de sistema requeridos por Ajedrez 3DS:
-  # - Audio (dsp::DSP), Red/Lichess (soc:U, http:C, ndm:u, ac:u)
-  # - Wireless Local (uds), StreetPass (cecd:u), Camara QR (cam:u)
-  # - Microfono tinta (mic:u), Podometro (ptm:u)
+  # Servicios requeridos por Ajedrez 3DS (19 servicios, limite de makerom = 32):
+  # - Sistema/Graficos/Entrada/FS: apt:U, gsp::Gpu, hid:USER, fs:USER, cfg:u, frd:u, am:u
+  # - Audio/Sensores: dsp::DSP, ptm:u, cam:u, mic:u
+  # - Red/Conectividad: ac:u, soc:u, ssl:C, http:C, nwm::UDS, cecd:u, ndm:u, ir:USER
   ServiceAccessControl:
    - apt:U
-   - ac:u
-   - am:app
-   - cam:u
-   - cecd:u
-   - cfg:u
-   - dsp::DSP
-   - frd:u
-   - fs:USER
    - gsp::Gpu
    - hid:USER
-   - http:C
-   - ir:USER
-   - mic:u
-   - ndm:u
+   - fs:USER
+   - dsp::DSP
+   - cfg:u
    - ptm:u
-   - soc:U
-   - uds
+   - ac:u
+   - soc:u
+   - ssl:C
+   - http:C
+   - cam:u
+   - mic:u
+   - nwm::UDS
+   - cecd:u
+   - frd:u
+   - ndm:u
+   - am:u
+   - ir:USER
 
   SystemCallAccess:
     ControlMemory          : 1
@@ -150,45 +151,15 @@ AccessControlInfo:
     Break                  : 60
     OutputDebugString      : 61
     ControlPerformanceCounter : 62
-    CreatePort             : 71
-    CreateSessionToPort    : 72
-    CreateSession          : 73
-    AcceptSession          : 74
-    ReplyAndReceive1       : 75
-    ReplyAndReceive2       : 76
-    ReplyAndReceive3       : 77
-    ReplyAndReceive4       : 78
-    ReplyAndReceive        : 79
-    BindInterrupt          : 80
-    UnbindInterrupt        : 81
     InvalidateProcessDataCache : 82
     StoreProcessDataCache  : 83
     FlushProcessDataCache  : 84
-    StartInterProcessDma   : 85
-    StopDma                : 86
-    GetDmaState            : 87
-    RestartDma             : 88
-    DebugActiveProcess     : 96
-    BreakDebugProcess      : 97
-    TerminateDebugProcess  : 98
-    GetProcessDebugEvent   : 99
-    ContinueDebugEvent     : 100
-    GetProcessList         : 101
-    GetThreadList          : 102
-    GetDebugThreadContext  : 103
-    SetDebugThreadContext  : 104
-    QueryDebugProcessMemory : 105
-    ReadProcessMemory      : 106
-    WriteProcessMemory     : 107
-    SetHardwareBreakPoint  : 108
-    GetDeviceAddressSpaceId : 109
-    KernelSetState         : 124
     SendSyncRequestEx      : 125
 
 SystemControlInfo:
-  SaveDataSize            : 0K
+  SaveDataSize            : 0KB
   RemasterVersion         : 0
-  StackSize               : 0x00040000
+  StackSize               : 0x40000
   JumpId                  : 0x000400000F8A3D00L
 
 RomFs:
