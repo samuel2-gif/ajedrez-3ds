@@ -18,7 +18,7 @@ Option:
   EnableCompress          : true
   FreeProductCode         : true
   EnableCrypt             : false
-  MediaFootPadding        : true
+  MediaFootPadding        : false
 
 AccessControlInfo:
   ExtSaveDataId           : 0
