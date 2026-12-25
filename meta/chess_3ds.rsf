@@ -15,7 +15,7 @@ TitleInfo:
 
 Option:
   UseOnSD                 : true
-  EnableCompress          : true
+  EnableCompress          : false
   FreeProductCode         : true
   EnableCrypt             : false
   MediaFootPadding        : false
