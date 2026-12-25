@@ -15,8 +15,16 @@ Ajedrez homebrew nativo para **Nintendo 3DS** (Old 3DS, Old 2DS, New 3DS y New 2
 
 ## Instalacion en consola / emulador
 
-- **`.cia` (Recomendado para consola con CFW):** copia `chess_3ds.cia` a tu tarjeta SD e instalalo con **FBI** para abrirlo directamente desde el HOME Menu con su banner y audio propios.
-- **`.3dsx` (Homebrew Launcher / Azahar):** copia `chess_3ds.3dsx` a `sdmc:/3ds/chess_3ds.3dsx` y ejecutalo desde el Homebrew Launcher o el emulador **Azahar**.
+### Instalacion directa por Codigo QR (FBI)
+Escanea este codigo QR desde **FBI -> Remote Install -> Scan QR Code** en tu Nintendo 3DS/2DS para descargar e instalar automaticamente la ultima version de `chess_3ds.cia`:
+
+![Codigo QR de instalacion directa para FBI](docs/qr_cia.png)
+
+> URL directa del QR: `https://github.com/samuel2-gif/ajedrez-3ds/releases/latest/download/chess_3ds.cia`
+
+### Instalacion manual
+- **`.cia` (Recomendado para consola con CFW):** descarga `chess_3ds.cia` desde [Releases](https://github.com/samuel2-gif/ajedrez-3ds/releases/latest), copialo a tu tarjeta SD e instalalo con **FBI** para abrirlo directamente desde el HOME Menu con su banner y audio propios.
+- **`.3dsx` (Homebrew Launcher / Azahar):** descarga `chess_3ds.3dsx`, copialo a `sdmc:/3ds/chess_3ds.3dsx` y ejecutalo desde el Homebrew Launcher o el emulador **Azahar**.
 - **Audio (`dspfirm.cdc`):** asegurate de contar con `sdmc:/3ds/dspfirm.cdc` para habilitar musica y efectos de sonido por hardware DSP.
 
 ---
@@ -130,6 +138,16 @@ Desde **Menu Principal -> Personalizar -> Escanear QR**, puedes instalar conteni
    }
    ```
    Los archivos descargados se guardan en `sdmc:/3ds/chess_3ds/packs/<id>/` y se seleccionan desde las pestanas **Audio**, **Sprites** (incluyendo **Portada** y **Titulo Inicio**) y **Bots** de **Personalizar**.
+
+### Como crear tus propios Packs con `tools/creador_packs.py`
+El repositorio incluye [tools/creador_packs.py](tools/creador_packs.py) y una plantilla de referencia en [packs/ejemplo_pack/pack.json](packs/ejemplo_pack/pack.json) para generar packs listos para 3DS en segundos:
+
+1. Prepara una carpeta de entrada (ej. `./mi_pack`) con subcarpetas `audio/` (`.wav`, `.mp3` o `.ogg`) y/o `sprites/` (carpetas `piezas/`, `cosmeticos/`, `menu/` con PNGs o `.t3s`).
+2. Instala la dependencia de QR una sola vez (`pip install qrcode[pil]`) y ejecuta:
+   ```bash
+   python tools/creador_packs.py --id retro_8bit --nombre "Pack Retro" --entrada ./mi_pack --usuario samuel2-gif --repo ajedrez-3ds
+   ```
+3. El script convierte automaticamente el audio a **WAV PCM 16-bit, 16 kHz mono** (< 4 MB para `ndsp`), compila los sprites a **`.t3x`** con `tex3ds`, genera `packs/retro_8bit/pack.json` y crea **`packs/retro_8bit/qr_pack_retro_8bit.png`** (`CH3D:PACK|...`, correccion de errores **M**) listo para escanear desde **Personalizar -> Escanear QR**.
 
 ---
 

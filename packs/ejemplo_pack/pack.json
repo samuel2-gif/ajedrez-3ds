@@ -1,0 +1,22 @@
+{
+  "id": "ejemplo_pack",
+  "nombre": "Pack de Ejemplo Ajedrez 3DS",
+  "archivos": [
+    {
+      "ruta": "audio/musica_menu.wav",
+      "url": "https://raw.githubusercontent.com/samuel2-gif/ajedrez-3ds/main/packs/ejemplo_pack/audio/musica_menu.wav"
+    },
+    {
+      "ruta": "audio/clic.wav",
+      "url": "https://raw.githubusercontent.com/samuel2-gif/ajedrez-3ds/main/packs/ejemplo_pack/audio/clic.wav"
+    },
+    {
+      "ruta": "sprites/piezas.t3x",
+      "url": "https://raw.githubusercontent.com/samuel2-gif/ajedrez-3ds/main/packs/ejemplo_pack/sprites/piezas.t3x"
+    },
+    {
+      "ruta": "sprites/menu.t3x",
+      "url": "https://raw.githubusercontent.com/samuel2-gif/ajedrez-3ds/main/packs/ejemplo_pack/sprites/menu.t3x"
+    }
+  ]
+}
