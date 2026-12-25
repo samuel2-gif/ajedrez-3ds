@@ -1,6 +1,6 @@
 #------------------------------------------------------------------------------
-# Especificacion RSF estandar para empaquetado .cia de Ajedrez 3DS (Homebrew)
-# Compatible con Old 3DS / 2DS y New 3DS / New 2DS XL (ExHeader limpio sin logo)
+# Plantilla estandar devkitPro para aplicacion homebrew .cia (Ajedrez 3DS)
+# Compatible con Old 3DS / 2DS y New 3DS / New 2DS XL
 #------------------------------------------------------------------------------
 
 BasicInfo:
@@ -28,6 +28,7 @@ AccessControlInfo:
   OtherUserSaveDataId2    : 0x00000
   OtherUserSaveDataId3    : 0x00000
   UseOtherVariationSaveData : false
+  UseExtSaveData          : false
 
   FileSystemAccess:
    - DirectSdmc
@@ -45,10 +46,13 @@ AccessControlInfo:
   CanShareDeviceMemory    : false
   RunnableOnSleep         : false
   SpecialMemoryArrange    : false
+  CanAccessCore2          : false
 
   MemoryType              : Application
   SystemMode              : 64MB
   SystemModeExt           : Legacy
+  CpuSpeed                : 268MHz
+  EnableL2Cache           : false
 
   CoreVersion             : 2
   DescVersion             : 2
@@ -57,7 +61,7 @@ AccessControlInfo:
   ReleaseKernelMajor      : "02"
   ReleaseKernelMinor      : "33"
 
-  # 19 servicios requeridos por Ajedrez 3DS (limite de makerom = 32, sin duplicados)
+  # 17 servicios de usuario estandar (limite de makerom = 32, sin duplicados)
   ServiceAccessControl:
    - apt:U
    - gsp::Gpu
@@ -76,8 +80,6 @@ AccessControlInfo:
    - cecd:u
    - frd:u
    - ndm:u
-   - am:u
-   - ir:USER
 
   SystemCallAccess:
     ControlMemory          : 1
