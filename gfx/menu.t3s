@@ -1,0 +1,11 @@
+--atlas -f rgba5551 -z auto
+menu/cabecera_logo.png
+menu/fondo_madera_tile.png
+menu/modo_pass_and_play.png
+menu/modo_bot.png
+menu/modo_entrenador.png
+menu/modo_puzzles.png
+menu/modo_arcade.png
+menu/modo_online.png
+menu/modo_logros.png
+menu/modo_ajustes.png

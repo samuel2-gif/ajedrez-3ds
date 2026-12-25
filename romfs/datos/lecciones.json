@@ -1,0 +1,222 @@
+[
+  {
+    "id": 1,
+    "modulo": 0,
+    "titulo": "Escalerilla (2 Torres)",
+    "fen": "4k3/R7/8/8/8/8/1R6/6K1 w - - 0 1",
+    "solucion": "b2b8",
+    "objetivoCorto": "Remata el mate de la escalerilla con tus dos torres.",
+    "pistaConceptual": "La torre en a7 corta la septima fila; lleva la otra torre a la octava.",
+    "explicacionExito": "Jaque mate! Una torre corta la retirada y la otra da el golpe final."
+  },
+  {
+    "id": 2,
+    "modulo": 0,
+    "titulo": "Mate de Dama y Rey",
+    "fen": "5k2/8/5K2/8/8/8/4Q3/8 w - - 0 1",
+    "solucion": "e2e8",
+    "objetivoCorto": "Coordina tu Rey y tu Dama para dar jaque mate en 1.",
+    "pistaConceptual": "Tu Rey ya corta la septima fila; da jaque en la octava fila.",
+    "explicacionExito": "Mate perfecto! El Rey encierra al rival y la Dama cierra la octava."
+  },
+  {
+    "id": 3,
+    "modulo": 0,
+    "titulo": "Mate de Torre y Rey",
+    "fen": "4k3/8/4K3/8/8/8/8/R7 w - - 0 1",
+    "solucion": "a1a8",
+    "objetivoCorto": "Aprovecha la oposicion de reyes para dar mate con la torre.",
+    "pistaConceptual": "Los reyes estan frente a frente; la torre solo necesita la fila 8.",
+    "explicacionExito": "Clasico de Capablanca! La oposicion quita d7, e7 y f7 al rey negro."
+  },
+  {
+    "id": 4,
+    "modulo": 0,
+    "titulo": "Mate del Pasillo",
+    "fen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+    "solucion": "d1d8",
+    "objetivoCorto": "Castiga al rey encerrado detras de sus propios peones.",
+    "pistaConceptual": "Los peones f7, g7 y h7 atrapan al rey en la octava fila.",
+    "explicacionExito": "Mate del pasillo! Sin ventana de escape, la octava fila es fatal."
+  },
+  {
+    "id": 5,
+    "modulo": 0,
+    "titulo": "Mate Arabe",
+    "fen": "7k/8/5N2/8/8/8/8/6KR w - - 0 1",
+    "solucion": "h1h7",
+    "objetivoCorto": "Combina Torre y Caballo para dar el Mate Arabe en la esquina.",
+    "pistaConceptual": "Tu caballo en f6 defiende h7 y controla g8 al mismo tiempo.",
+    "explicacionExito": "Mate Arabe! El caballo cubre g8 y protege a la torre en h7."
+  },
+  {
+    "id": 6,
+    "modulo": 0,
+    "titulo": "Mate de la Coz",
+    "fen": "5r1k/6pp/7N/8/8/1Q6/6PP/6K1 w - - 0 1",
+    "solucion": "b3g8 f8g8 h6f7",
+    "objetivoCorto": "Sacrifica la Dama para encerrar al rey y rematar con caballo.",
+    "pistaConceptual": "Obliga a la torre negra a tapar g8 sacrificando tu Dama alli.",
+    "explicacionExito": "Mate de la Coz! La torre encierra a su propio rey y el caballo remata."
+  },
+  {
+    "id": 7,
+    "modulo": 1,
+    "titulo": "Horquilla de Caballo",
+    "fen": "r3k3/ppp2ppp/8/3N4/8/8/PPP2PPP/4K3 w q - 0 1",
+    "solucion": "d5c7",
+    "objetivoCorto": "Ataca al rey y a la torre rival con un solo salto.",
+    "pistaConceptual": "Busca una casilla donde tu caballo de jaque y ataque la torre a8.",
+    "explicacionExito": "Horquilla real! Al dar jaque, el rival no puede salvar su torre."
+  },
+  {
+    "id": 8,
+    "modulo": 1,
+    "titulo": "Clavada Absoluta",
+    "fen": "4k3/8/4q3/8/8/8/2R5/4K3 w - - 0 1",
+    "solucion": "c2e2",
+    "objetivoCorto": "Inmoviliza la Dama negra clavandola contra su Rey.",
+    "pistaConceptual": "Coloca tu torre en la misma columna que la Dama y el Rey negros.",
+    "explicacionExito": "Clavada absoluta! La Dama no puede apartarse sin dejar en jaque al Rey."
+  },
+  {
+    "id": 9,
+    "modulo": 1,
+    "titulo": "Ataque Descubierto",
+    "fen": "4k3/8/8/7q/4B3/8/4R3/4K3 w - - 0 1",
+    "solucion": "e4g6",
+    "objetivoCorto": "Destapa jaque de torre mientras tu alfil ataca la Dama rival.",
+    "pistaConceptual": "Aparta el alfil de la columna e atacando la Dama en h5.",
+    "explicacionExito": "Jaque descubierto! El negro debe salvar al rey y pierde la Dama."
+  },
+  {
+    "id": 10,
+    "modulo": 1,
+    "titulo": "Rayos X (Enfilada)",
+    "fen": "4k2q/8/8/8/8/8/R7/4K3 w - - 0 1",
+    "solucion": "a2a8",
+    "objetivoCorto": "Da jaque en la fila 8 para atravesar al Rey y ganar la Dama.",
+    "pistaConceptual": "El Rey y la Dama estan en la octava fila; ataca desde la izquierda.",
+    "explicacionExito": "Enfilada ganadora! Al apartarse el Rey, la Dama en h8 queda indefensa."
+  },
+  {
+    "id": 11,
+    "modulo": 1,
+    "titulo": "Desviacion del Defensor",
+    "fen": "3r2k1/2q2ppp/8/8/8/8/3R1PPP/3R2K1 w - - 0 1",
+    "solucion": "d2d8 c7d8 d1d8",
+    "objetivoCorto": "Elimina y desvia a los defensores de la octava fila para dar mate.",
+    "pistaConceptual": "Captura primero la torre en d8 para forzar a la Dama a responder.",
+    "explicacionExito": "Defensor sobrecargado! La Dama no podia sostener d8 contra dos torres."
+  },
+  {
+    "id": 12,
+    "modulo": 1,
+    "titulo": "Sacrificio de Atraccion",
+    "fen": "6rk/5ppp/8/3q4/4N3/8/5PP1/6KR w - - 0 1",
+    "solucion": "h1h7 h8h7 e4f6",
+    "objetivoCorto": "Atrae al Rey negro a h7 para lanzar un triple golpe de caballo.",
+    "pistaConceptual": "Sacrifica la torre en h7 para forzar al rey a una casilla vulnerable.",
+    "explicacionExito": "Brillante atraccion! Nf6+ da jaque y captura la Dama negra en d5."
+  },
+  {
+    "id": 13,
+    "modulo": 2,
+    "titulo": "Dominio del Centro",
+    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    "solucion": "e2e4",
+    "objetivoCorto": "Ocupa el centro con el peon de rey (e4) y abre lineas.",
+    "pistaConceptual": "Avanza dos pasos el peon que esta delante del Rey blanco.",
+    "explicacionExito": "Excelente inicio! Controlas d5 y f5 y liberas al alfil y la Dama."
+  },
+  {
+    "id": 14,
+    "modulo": 2,
+    "titulo": "Desarrollo Antes de Atacar",
+    "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+    "solucion": "g1f3",
+    "objetivoCorto": "Saca el caballo hacia el centro atacando el peon de e5.",
+    "pistaConceptual": "Desarrolla el caballo del flanco de rey a su mejor casilla natural.",
+    "explicacionExito": "Desarrollo con iniciativa! Pones presion en e5 y preparas el enroque."
+  },
+  {
+    "id": 15,
+    "modulo": 2,
+    "titulo": "Enroque Temprano",
+    "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+    "solucion": "e1g1",
+    "objetivoCorto": "Pon a salvo a tu Rey y activa la torre con enroque corto.",
+    "pistaConceptual": "Mueve el Rey blanco dos casillas hacia la torre de h1.",
+    "explicacionExito": "Rey seguro! El enroque temprano protege al rey y conecta tus torres."
+  },
+  {
+    "id": 16,
+    "modulo": 2,
+    "titulo": "Defensa Mate del Pastor",
+    "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+    "solucion": "g7g6",
+    "objetivoCorto": "Juegan Negras: frena el mate en f7 expulsando a la Dama.",
+    "pistaConceptual": "Avanza el peon de g7 para cortar la columna de la Dama blanca.",
+    "explicacionExito": "Defensa exacta! Bloqueas f7 y obligas a la Dama blanca a retroceder."
+  },
+  {
+    "id": 17,
+    "modulo": 2,
+    "titulo": "Rey en el Centro",
+    "fen": "r1b1k2r/ppp2ppp/2n5/4q3/2B5/8/PPP2PPP/RNBQ1RK1 w kq - 0 8",
+    "solucion": "f1e1",
+    "objetivoCorto": "Castiga al Rey negro sin enrocar clavando su Dama en la columna e.",
+    "pistaConceptual": "Trae tu torre a la columna central abierta frente al Rey negro.",
+    "explicacionExito": "Castigo estrategico! El rey sin enroque permite clavar la Dama en e5."
+  },
+  {
+    "id": 18,
+    "modulo": 3,
+    "titulo": "Regla del Cuadrado",
+    "fen": "8/8/8/3K4/7p/8/8/6k1 w - - 0 1",
+    "solucion": "d5e4",
+    "objetivoCorto": "Entra en el cuadrado del peon h4 antes de que se escape.",
+    "pistaConceptual": "El cuadrado de h4 va de e4 a h1; entra en diagonal hacia e4.",
+    "explicacionExito": "Dentro del cuadrado! Tu Rey alcanzara al peon antes de que corone."
+  },
+  {
+    "id": 19,
+    "modulo": 3,
+    "titulo": "Oposicion de Reyes",
+    "fen": "4k3/8/3K4/4P3/8/8/8/8 w - - 0 1",
+    "solucion": "d6e6",
+    "objetivoCorto": "Toma la oposicion directa en la sexta fila para coronar.",
+    "pistaConceptual": "Coloca tu Rey directamente frente al Rey negro en e6.",
+    "explicacionExito": "Oposicion ganada! Obligas al Rey rival a ceder paso a tu peon."
+  },
+  {
+    "id": 20,
+    "modulo": 3,
+    "titulo": "Peon Pasado Alejado",
+    "fen": "8/8/3k4/P4p2/3K4/8/5P2/8 w - - 0 1",
+    "solucion": "a5a6",
+    "objetivoCorto": "Empuja tu peon alejado para distraer al Rey rival del otro flanco.",
+    "pistaConceptual": "Avanza el peon de la columna a para obligar al Rey negro a perseguirlo.",
+    "explicacionExito": "Desviacion en el final! Mientras frena a6, tu Rey comera en el otro lado."
+  },
+  {
+    "id": 21,
+    "modulo": 3,
+    "titulo": "Coronacion con Jaque",
+    "fen": "6k1/4P3/5K2/8/8/8/8/8 w - - 0 1",
+    "solucion": "e7e8q",
+    "objetivoCorto": "Corona tu peon en Dama dando jaque inmediato al Rey negro.",
+    "pistaConceptual": "Lleva el peon de e7 a e8 y elige Dama para dominar el tablero.",
+    "explicacionExito": "Coronacion decisiva! La nueva Dama entra con jaque y remata el final."
+  },
+  {
+    "id": 22,
+    "modulo": 3,
+    "titulo": "Tablas por Ahogado",
+    "fen": "8/8/8/8/8/5qk1/7p/5R1K w - - 0 1",
+    "solucion": "f1f3",
+    "objetivoCorto": "Salva una posicion perdida forzando tablas por ahogado.",
+    "pistaConceptual": "Ofrece tu torre en f3 con jaque; si capturan, tu Rey queda ahogado.",
+    "explicacionExito": "Recurso magistral! Si Qxf3 es ahogado; si huye el rey, capturas la Dama."
+  }
+]

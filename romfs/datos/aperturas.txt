@@ -1,0 +1,12 @@
+e2e4 e7e5 g1f3 b8c6 f1b5|Apertura Espanola (Ruy Lopez)
+e2e4 e7e5 g1f3 b8c6 f1c4|Apertura Italiana
+e2e4 e7e5 g1f3 b8c6 d2d4|Apertura Escocesa
+e2e4 c7c5 g1f3 d7d6 d2d4|Defensa Siciliana
+e2e4 e7e6 d2d4 d7d5|Defensa Francesa
+e2e4 c7c6 d2d4 d7d5|Defensa Caro-Kann
+d2d4 d7d5 c2c4 e7e6|Gambito de Dama Declinado
+d2d4 d7d5 c2c4 d5c4|Gambito de Dama Aceptado
+d2d4 g8f6 c2c4 g7g6 b1c3 f8g7|Defensa India de Rey
+d2d4 g8f6 c2c4 e7e6 b1c3 f8b4|Defensa Nimzoindia
+c2c4 e7e5|Apertura Inglesa
+g1f3 d7d5|Apertura Reti

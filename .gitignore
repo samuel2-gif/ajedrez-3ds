@@ -1,0 +1,17 @@
+# Archivos compilados y temporales
+build/
+*.o
+*.d
+*.elf
+*.3dsx
+*.cia
+*.smdh
+*.lst
+*.map
+romfs/gfx/*.t3x
+__pycache__/
+*.pyc
+
+# Logs temporales y credenciales privadas (NUNCA subir token de Lichess)
+boot_log.txt
+lichess_token.txt

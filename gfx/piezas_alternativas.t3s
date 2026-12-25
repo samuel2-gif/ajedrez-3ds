@@ -1,0 +1,7 @@
+--atlas -f rgba8888 -z auto
+piezas_alternativas/rey_blanco_alt.png
+piezas_alternativas/dama_blanca_alt.png
+piezas_alternativas/alfil_blanco_alt.png
+piezas_alternativas/rey_negro_alt.png
+piezas_alternativas/dama_negra_alt.png
+piezas_alternativas/alfil_negro_alt.png

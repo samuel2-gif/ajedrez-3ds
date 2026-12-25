@@ -1,0 +1,141 @@
+# Ajedrez 3DS (v1.0)
+
+Ajedrez homebrew nativo para **Nintendo 3DS** (Old 3DS, Old 2DS, New 3DS y New 2DS XL) desarrollado en **C++17** con `devkitARM`, `libctru`, `citro2d`, `citro3d`, `ndsp`, `3ds-curl`, `3ds-mbedtls` y **Stockfish 11 clasico** (sin NNUE).
+
+## Caracteristicas principales (v1.0)
+
+- **Jugabilidad tactil estilo Nintendo DS (60 FPS):** arrastrar y soltar piezas con sombra proyectada, modo clasico clic-origen/clic-destino, animaciones suaves, **Modo Tinta** (1024 segmentos borrables con boton, `R` o soplando al microfono) y **Selector Radial de Coronacion**.
+- **IA escalable offline y Creador de Bots:** `OponenteMotorPropio` (Minimax Alfa-Beta ligero) y **Stockfish 11 clasico** con `Skill Level` escalonado (Hash 4 MB Old 3DS / 16 MB New 3DS, limite de tiempo real ~1 s), **Tu Fantasma**, rivales por horario/calendario y **Creador/Editor de Bots** con nombre, frase (`swkbd`) y **foto personalizada desde SD o Camara 3DS**.
+- **Entrenador (Plan Capablanca — 22 lecciones en 4 modulos):** Mates Basicos (6), Tactica Esencial (6), Apertura Solida (5) y Finales Practicos (5), con progreso persistente en SD, retroalimentacion progresiva (pista conceptual → resaltado + prioridad en **Espejo Tactico 3D**), boton `Y` (**Ver Solucion animada**), **Racha Tactica** (18 puzzles), **Diario de Errores (`??`)**, 5 partidas historicas PGN y **Ajedrez a Ciegas**.
+- **Modos Arcade y Personalizacion:** Rey de la Colina, Horda, Niebla de Guerra (cierra la tapa para pasar el turno), Ajedrez Atomico, Rey Armado, Caballo Teletransportador, Peon Escudo, **Podometro diario**, **Editor de Paletas RGB**, **Titulo de Inicio personalizable (`swkbd`)** y **Portada (`menu.t3x`), Piezas, Accesorios y Audio desde SD / Packs QR**.
+- **Multijugador Online y Conectividad 3DS:** **Lichess Board API** (login integrado por teclado `swkbd` o QR + proteccion estricta de **Fair Play**), multijugador local inalambrico (**UDS**), tarjetas **StreetPass** y retos/packs por **Codigo QR**.
+- **Audio real (`ndsp`):** 6 canales PCM (musica en bucle + SFX simultaneos CC0). Requiere tener el *firmware DSP* (`sdmc:/3ds/dspfirm.cdc`, volcado una sola vez con **DSP1** o **Rosalina**); si falta, degrada silenciosamente sin crashear.
+
+---
+
+## Instalacion en consola / emulador
+
+- **`.cia` (Recomendado para consola con CFW):** copia `chess_3ds.cia` a tu tarjeta SD e instalalo con **FBI** para abrirlo directamente desde el HOME Menu con su banner y audio propios.
+- **`.3dsx` (Homebrew Launcher / Azahar):** copia `chess_3ds.3dsx` a `sdmc:/3ds/chess_3ds.3dsx` y ejecutalo desde el Homebrew Launcher o el emulador **Azahar**.
+- **Audio (`dspfirm.cdc`):** asegurate de contar con `sdmc:/3ds/dspfirm.cdc` para habilitar musica y efectos de sonido por hardware DSP.
+
+---
+
+## Compilacion (`.3dsx`)
+
+### Requisitos
+1. Instalar **devkitPro** con `3ds-dev` (`devkitARM`, `libctru`, `citro2d`, `citro3d`, `tex3ds`).
+2. Instalar los portlibs HTTPS desde MSYS2 de devkitPro:
+   ```bash
+   pacman -S --noconfirm --needed 3ds-curl 3ds-mbedtls
+   ```
+
+### Compilar
+Desde la terminal **devkitPro MSYS2** en la raiz del proyecto:
+```bash
+make
+```
+Esto compila automaticamente los 9 atlas `.t3s` hacia `romfs/gfx/*.t3x`, enlaza Stockfish 11, `3ds-curl`/`mbedtls`, `qrcodegen` y `quirc`, y genera **`chess_3ds.3dsx`** con su icono (`icon.png`) y metadatos integrados.
+
+Para limpiar y recompilar desde cero:
+```bash
+make clean && make
+```
+
+### Empaquetado oficial `.cia` (instalable en HOME Menu)
+El proyecto incluye la especificacion completa en `meta/chess_3ds.rsf`, el banner grafico (`gfx/sistema/banner.png`), el audio de banner (`gfx/sistema/banner.wav`) y el target `make cia`.
+
+1. Descarga e instala en tu `PATH` (por ejemplo en `C:\devkitPro\tools\bin`) las dos utilidades estandar de empaquetado 3DS:
+   - **`bannertool`**: https://github.com/Steveice10/bannertool/releases
+   - **`makerom`**: https://github.com/3DSGuy/Project_CTR/releases
+2. Ejecuta desde la raiz del proyecto:
+   ```bash
+   make cia
+   ```
+Esto ejecuta `bannertool makebanner`, `bannertool makesmdh` y `makerom -f cia` para generar **`chess_3ds.cia`** listo para instalar con FBI en Old 3DS / 2DS y New 3DS / New 2DS XL.
+
+---
+
+## Controles
+
+| Control | Accion |
+| --- | --- |
+| **Stylus (pantalla tactil)** | Arrastrar y soltar piezas, tocar origen/destino, navegar menues, dibujar en Modo Tinta o girar el selector radial |
+| **Cruceta (D-Pad) / Circle Pad** | Mover cursor, navegar menues y elegir sector radial de coronacion |
+| **C-Stick (New 3DS)** | Avanzar y retroceder jugadas en el Analizador Post-Partida |
+| **Boton A / B** | Confirmar / Cancelar o volver |
+| **Boton X** | Alternar insignias de analisis offline (bloqueado en online) / Modo Ciegas en Entrenador |
+| **Boton Y** | Guardar partida en PGN (`sdmc:/3ds/chess_3ds/partidas/ultima_partida.pgn`) / Ver Solucion animada en Entrenador |
+| **Boton L (mantener) / Boton tactil Tinta** | Activar Modo Tinta para dibujar notas sobre el tablero |
+| **Boton R / Boton tactil Borrar / Soplar microfono** | Limpiar trazos de tinta del tablero |
+| **SELECT** | Reiniciar partida actual |
+| **START / Boton tactil Pausa** | Abrir menu de Pausa en partida (o salir desde el Menu Principal) |
+| **SELECT + L + R** | Activar / desactivar el **micro-perfilador en vivo** (FPS, CPU ms, GPU ms y Linear RAM libre) |
+| **Cerrar y abrir tapa (o Sleep 2DS)** | Revelar el turno del siguiente jugador en **Niebla de Guerra** |
+| **Slider 3D** | Activar profundidad estereoscopica de piezas amenazadas en el **Entrenador** |
+
+---
+
+## Estructura de la tarjeta SD (`sdmc:/3ds/chess_3ds/`)
+
+```text
+sdmc:/3ds/chess_3ds/
+├── ajustes.cfg                  # Volumen de musica/SFX y pack activo
+├── autosave.json                # Autoguardado automatico tras cada jugada y al suspender
+├── progreso.json                # Victorias, retos, pasos del podometro, cosmeticos y paleta RGB
+├── fantasma.json                # Libro personal de aperturas para "Tu Fantasma"
+├── errores.json                 # Diario de Errores (posiciones ?? guardadas por el Analizador)
+├── streetpass_recibidos.json    # Tarjetas y retos recibidos por StreetPass
+├── lichess_token.txt            # Token personal de Lichess (ver seccion siguiente)
+├── partidas/                    # Partidas exportadas en formato PGN
+└── packs/
+    └── <nombre_tema>/
+        ├── sprites/             # Atlas .t3x personalizados (fallback automatico a romfs:/gfx/)
+        └── audio/               # Archivos .wav PCM 16-bit personalizados (fallback a romfs:/audio/)
+```
+
+### Configuracion de Lichess Online (`lichess_token.txt`)
+1. Inicia sesion en [lichess.org](https://lichess.org), ve a **Preferencias -> Tokens de acceso a la API** y crea un token personal con el permiso **`board:play`**.
+2. Guarda el token (en una sola linea, sin espacios extra) en `sdmc:/3ds/chess_3ds/lichess_token.txt` en la tarjeta SD de tu 3DS.
+3. En el juego, entra en **Online -> Lichess Board API** y pulsa **Validar Token**.
+4. *Nota de la Board API:* las busquedas publicas admiten **Rapida (10+0, 15+10), Clasica (30+0) y Correspondencia**; *blitz* solo esta disponible en retos directos o contra la IA de Lichess.
+
+### Instalacion de Contenido Personalizado por Codigo QR (Bots, Temas y Packs)
+Desde **Menu Principal -> Personalizar -> Escanear QR**, puedes instalar contenido adicional apuntando la camara trasera de la 3DS:
+
+1. **Bot personalizado (100% Offline, se guarda en `sdmc:/3ds/chess_3ds/bots/<id>.json` y aparece en *Vs. Bot*):**
+   ```text
+   CH3D:BOT|{"id":"gambito","nombre":"Gambito","elo":1400,"skill":8,"avatar":2,"frase":"Buena jugada"}
+   ```
+2. **Tema / Paleta de tablero (100% Offline, se guarda en `sdmc:/3ds/chess_3ds/temas/<id>.json`):**
+   ```text
+   CH3D:TEMA|{"id":"bosque","nombre":"Bosque","clara":"D8E8C8","oscura":"4B7344"}
+   ```
+3. **Pack remoto HTTPS de Musica, SFX, Piezas y Accesorios (ej. alojado en GitHub Raw):**
+   ```text
+   CH3D:PACK|https://raw.githubusercontent.com/<usuario>/<repo>/main/pack.json
+   ```
+   Ejemplo de `pack.json` (max. 16 KB; cada archivo `.wav` o `.t3x` tiene limite de 4 MB y solo se permiten URLs `https://`):
+   ```json
+   {
+     "id": "retro_8bit",
+     "nombre": "Pack Retro",
+     "archivos": [
+       {"ruta": "audio/musica_menu.wav", "url": "https://.../musica_menu.wav"},
+       {"ruta": "audio/clic.wav",        "url": "https://.../clic.wav"},
+       {"ruta": "sprites/piezas.t3x",    "url": "https://.../piezas.t3x"},
+       {"ruta": "sprites/cosmeticos.t3x","url": "https://.../cosmeticos.t3x"},
+       {"ruta": "sprites/menu.t3x",      "url": "https://.../menu.t3x"}
+     ]
+   }
+   ```
+   Los archivos descargados se guardan en `sdmc:/3ds/chess_3ds/packs/<id>/` y se seleccionan desde las pestanas **Audio**, **Sprites** (incluyendo **Portada** y **Titulo Inicio**) y **Bots** de **Personalizar**.
+
+---
+
+## Documentacion tecnica y auditoria
+
+- Arquitectura completa: [docs/COMO_FUNCIONA.md](docs/COMO_FUNCIONA.md)
+- Primera auditoria de bugs y rendimiento: [docs/AUDITORIA_RENDIMIENTO_Y_BUGS.md](docs/AUDITORIA_RENDIMIENTO_Y_BUGS.md)
+- Segunda auditoria integral (estetica, rendimiento y bugs): [docs/SEGUNDA_AUDITORIA_FINAL.md](docs/SEGUNDA_AUDITORIA_FINAL.md)
+- Licencia de Stockfish 11: [third_party/stockfish11/COPYING](third_party/stockfish11/COPYING) (GPLv3)

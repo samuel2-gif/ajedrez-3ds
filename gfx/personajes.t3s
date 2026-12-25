@@ -1,0 +1,8 @@
+--atlas -f rgba8888 -z auto
+personajes/entrenador_neutral.png
+personajes/entrenador_celebrando.png
+personajes/rival_elo_1.png
+personajes/rival_elo_2.png
+personajes/rival_elo_3.png
+personajes/rival_elo_4.png
+personajes/rival_elo_5.png

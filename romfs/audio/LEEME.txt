@@ -1,0 +1,4 @@
+Esta carpeta contiene los archivos de audio base (CC0 / dominio publico) empaquetados en romfs:/audio/.
+Coloca aqui pistas libres de derechos (WAV/OGG) para los contextos MENU, PARTIDA_CALMA, PARTIDA_TENSA, ANALISIS, VICTORIA y DERROTA.
+Para temas personalizados por el usuario en la tarjeta SD, el juego buscara primero en:
+sdmc:/3ds/chess_3ds/packs/<tema>/audio/

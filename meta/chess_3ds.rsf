@@ -1,0 +1,195 @@
+#------------------------------------------------------------------------------
+# Especificacion RSF oficial para empaquetado .cia de Ajedrez 3DS (Homebrew)
+# Compatible con Old 3DS / 2DS y New 3DS / New 2DS XL (L2 Cache + 804 MHz)
+#------------------------------------------------------------------------------
+
+BasicInfo:
+  Title                   : "Ajedrez 3DS"
+  CompanyCode             : "00"
+  ProductCode             : "CTR-P-CH3D"
+  ContentType             : Application
+  Logo                    : Homebrew
+
+TitleInfo:
+  UniqueId                : 0xF8A3D
+  Category                : Application
+
+Option:
+  UseOnSD                 : true
+  EnableCompress          : true
+  FreeProductCode         : true
+  EnableCrypt             : false
+  MediaFootPadding        : true
+
+AccessControlInfo:
+  ExtSaveDataId           : 0xF8A3D
+  SystemSaveDataId1       : 0x00000000
+  SystemSaveDataId2       : 0x00000000
+  OtherUserSaveDataId1    : 0x00000
+  OtherUserSaveDataId2    : 0x00000
+  OtherUserSaveDataId3    : 0x00000
+  UseOtherVariationSaveData : false
+
+  # Soporte nativo de tarjeta SD (autosave.json, progreso.json, lichess_token.txt, packs)
+  FileSystemAccess:
+   - DirectSdmc
+
+  # Hardware New 3DS (804 MHz + 2 MB L2 Cache) con retrocompatibilidad Old 3DS
+  IdealProcessor          : 0
+  AffinityMask            : 1
+  Priority                : 16
+  MaxCpu                  : 0x9E
+  DisableDebug            : false
+  EnableForceDebug        : false
+  CanWriteSharedPage      : true
+  CanUsePrivilegedPriority: false
+  CanUseNonAlphabetAndNumber : true
+  PermitMainFunctionArgument : true
+  CanShareDeviceMemory    : true
+  RunnableOnSleep         : false
+  SpecialMemoryArrange    : true
+
+  # Modo de memoria: 64 MB en Old 3DS, 124 MB en New 3DS (modo Dev2/Mode1)
+  MemoryType              : Application
+  SystemMode              : 64MB
+  SystemModeExt           : 124MB
+  CpuSpeed                : 804MHz
+  EnableL2Cache           : true
+
+  CoreVersion             : 2
+  DescVersion             : 2
+  HandleTableSize         : 0x200
+  ResourceLimitCategory   : Application
+  ReleaseKernelMajor      : "02"
+  ReleaseKernelMinor      : "33"
+
+  # Servicios de sistema requeridos por Ajedrez 3DS:
+  # - Audio (dsp::DSP), Red/Lichess (soc:U, http:C, ndm:u, ac:u)
+  # - Wireless Local (uds), StreetPass (cecd:u), Camara QR (cam:u)
+  # - Microfono tinta (mic:u), Podometro (ptm:u)
+  ServiceAccessControl:
+   - apt:U
+   - ac:u
+   - am:app
+   - cam:u
+   - cecd:u
+   - cfg:u
+   - dsp::DSP
+   - frd:u
+   - fs:USER
+   - gsp::Gpu
+   - hid:USER
+   - http:C
+   - ir:USER
+   - mic:u
+   - ndm:u
+   - ptm:u
+   - soc:U
+   - uds
+
+  SystemCallAccess:
+    ControlMemory          : 1
+    QueryMemory            : 2
+    ExitProcess            : 3
+    GetProcessAffinityMask : 4
+    SetProcessAffinityMask : 5
+    GetProcessIdealProcessor : 6
+    SetProcessIdealProcessor : 7
+    CreateThread           : 8
+    ExitThread             : 9
+    SleepThread            : 10
+    GetThreadPriority      : 11
+    SetThreadPriority      : 12
+    GetThreadAffinityMask  : 13
+    SetThreadAffinityMask  : 14
+    GetThreadIdealProcessor : 15
+    SetThreadIdealProcessor : 16
+    GetCurrentProcessorNumber : 17
+    Run                    : 18
+    CreateMutex            : 19
+    ReleaseMutex           : 20
+    CreateSemaphore        : 21
+    ReleaseSemaphore       : 22
+    CreateEvent            : 23
+    SignalEvent            : 24
+    ClearEvent             : 25
+    CreateTimer            : 26
+    SetTimer               : 27
+    CancelTimer            : 28
+    ClearTimer             : 29
+    CreateMemoryBlock      : 30
+    MapMemoryBlock         : 31
+    UnmapMemoryBlock       : 32
+    CreateAddressArbiter   : 33
+    ArbitrateAddress       : 34
+    CloseHandle            : 35
+    WaitSynchronization1   : 36
+    WaitSynchronizationN   : 37
+    SignalAndWait          : 38
+    DuplicateHandle        : 39
+    GetSystemTick          : 40
+    GetHandleInfo          : 41
+    GetSystemInfo          : 42
+    GetProcessInfo         : 43
+    GetThreadInfo          : 44
+    ConnectToPort          : 45
+    SendSyncRequest1       : 46
+    SendSyncRequest2       : 47
+    SendSyncRequest3       : 48
+    SendSyncRequest4       : 49
+    SendSyncRequest        : 50
+    OpenProcess            : 51
+    OpenThread             : 52
+    GetProcessId           : 53
+    GetProcessIdOfThread   : 54
+    GetThreadId            : 55
+    GetResourceLimit       : 56
+    GetResourceLimitLimitValues : 57
+    GetResourceLimitCurrentValues : 58
+    GetThreadContext       : 59
+    Break                  : 60
+    OutputDebugString      : 61
+    ControlPerformanceCounter : 62
+    CreatePort             : 71
+    CreateSessionToPort    : 72
+    CreateSession          : 73
+    AcceptSession          : 74
+    ReplyAndReceive1       : 75
+    ReplyAndReceive2       : 76
+    ReplyAndReceive3       : 77
+    ReplyAndReceive4       : 78
+    ReplyAndReceive        : 79
+    BindInterrupt          : 80
+    UnbindInterrupt        : 81
+    InvalidateProcessDataCache : 82
+    StoreProcessDataCache  : 83
+    FlushProcessDataCache  : 84
+    StartInterProcessDma   : 85
+    StopDma                : 86
+    GetDmaState            : 87
+    RestartDma             : 88
+    DebugActiveProcess     : 96
+    BreakDebugProcess      : 97
+    TerminateDebugProcess  : 98
+    GetProcessDebugEvent   : 99
+    ContinueDebugEvent     : 100
+    GetProcessList         : 101
+    GetThreadList          : 102
+    GetDebugThreadContext  : 103
+    SetDebugThreadContext  : 104
+    QueryDebugProcessMemory : 105
+    ReadProcessMemory      : 106
+    WriteProcessMemory     : 107
+    SetHardwareBreakPoint  : 108
+    GetDeviceAddressSpaceId : 109
+    KernelSetState         : 124
+    SendSyncRequestEx      : 125
+
+SystemControlInfo:
+  SaveDataSize            : 0K
+  RemasterVersion         : 0
+  StackSize               : 0x00040000
+  JumpId                  : 0x000400000F8A3D00L
+
+RomFs:
+  RootPath                : romfs

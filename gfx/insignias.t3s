@@ -1,0 +1,10 @@
+--atlas -f rgba8888 -z auto
+insignias/brillante.png
+insignias/genial.png
+insignias/mejor.png
+insignias/excelente.png
+insignias/bueno.png
+insignias/libro.png
+insignias/imprecision.png
+insignias/error.png
+insignias/error_garrafal.png
