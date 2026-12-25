@@ -1,6 +1,6 @@
 #------------------------------------------------------------------------------
-# Especificacion RSF oficial para empaquetado .cia de Ajedrez 3DS (Homebrew)
-# Compatible con Old 3DS / 2DS (64 MB) y New 3DS / New 2DS XL (124 MB + 804 MHz)
+# Especificacion RSF estandar para empaquetado .cia de Ajedrez 3DS (Homebrew)
+# Compatible con Old 3DS / 2DS y New 3DS / New 2DS XL (ExHeader limpio sin logo)
 #------------------------------------------------------------------------------
 
 BasicInfo:
@@ -8,10 +8,9 @@ BasicInfo:
   CompanyCode             : "00"
   ProductCode             : "CTR-P-CH3D"
   ContentType             : Application
-  Logo                    : Homebrew
 
 TitleInfo:
-  UniqueId                : 0xF8A3D
+  UniqueId                : 0x0A3D5
   Category                : Application
 
 Option:
@@ -22,7 +21,7 @@ Option:
   MediaFootPadding        : true
 
 AccessControlInfo:
-  ExtSaveDataId           : 0xF8A3D
+  ExtSaveDataId           : 0
   SystemSaveDataId1       : 0x00000000
   SystemSaveDataId2       : 0x00000000
   OtherUserSaveDataId1    : 0x00000
@@ -30,14 +29,12 @@ AccessControlInfo:
   OtherUserSaveDataId3    : 0x00000
   UseOtherVariationSaveData : false
 
-  # Acceso directo a SD (autosave.json, progreso.json, lichess_token.txt, packs) y RomFS
   FileSystemAccess:
    - DirectSdmc
 
-  # Parametros de hilo y memoria estandar para aplicaciones 3DS (Priority 48 = 0x30)
   IdealProcessor          : 0
   AffinityMask            : 1
-  Priority                : 48
+  Priority                : 16
   MaxCpu                  : 0x9E
   DisableDebug            : false
   EnableForceDebug        : false
@@ -49,12 +46,9 @@ AccessControlInfo:
   RunnableOnSleep         : false
   SpecialMemoryArrange    : false
 
-  # Modo de memoria: 64 MB en Old 3DS, 124 MB en New 3DS (L2 Cache + 804 MHz)
   MemoryType              : Application
   SystemMode              : 64MB
-  SystemModeExt           : 124MB
-  CpuSpeed                : 804MHz
-  EnableL2Cache           : true
+  SystemModeExt           : Legacy
 
   CoreVersion             : 2
   DescVersion             : 2
@@ -63,10 +57,7 @@ AccessControlInfo:
   ReleaseKernelMajor      : "02"
   ReleaseKernelMinor      : "33"
 
-  # Servicios requeridos por Ajedrez 3DS (19 servicios, limite de makerom = 32):
-  # - Sistema/Graficos/Entrada/FS: apt:U, gsp::Gpu, hid:USER, fs:USER, cfg:u, frd:u, am:u
-  # - Audio/Sensores: dsp::DSP, ptm:u, cam:u, mic:u
-  # - Red/Conectividad: ac:u, soc:u, ssl:C, http:C, nwm::UDS, cecd:u, ndm:u, ir:USER
+  # 19 servicios requeridos por Ajedrez 3DS (limite de makerom = 32, sin duplicados)
   ServiceAccessControl:
    - apt:U
    - gsp::Gpu
@@ -160,7 +151,7 @@ SystemControlInfo:
   SaveDataSize            : 0KB
   RemasterVersion         : 0
   StackSize               : 0x40000
-  JumpId                  : 0x000400000F8A3D00L
+  JumpId                  : 0
 
 RomFs:
   RootPath                : romfs

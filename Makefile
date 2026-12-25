@@ -117,7 +117,7 @@ cia: all
 	@echo "Generando icono SMDH (bannertool makesmdh)..."
 	@bannertool makesmdh -s "$(APP_TITLE)" -l "$(APP_DESCRIPTION)" -p "$(APP_AUTHOR)" -i icon.png -o $(BUILD)/icon.bin
 	@echo "Empaquetando $(TARGET).cia con makerom..."
-	@makerom -f cia -o $(TARGET).cia -elf $(TARGET).elf -rsf meta/chess_3ds.rsf -banner $(BUILD)/banner.bin -icon $(BUILD)/icon.bin -exefslogo -target t
+	makerom -f cia -o $(TARGET).cia -elf $(TARGET).elf -rsf meta/chess_3ds.rsf -icon $(BUILD)/icon.bin -banner $(BUILD)/banner.bin
 	@echo "Paquete generado correctamente: $(TARGET).cia"
 
 $(BUILD):
