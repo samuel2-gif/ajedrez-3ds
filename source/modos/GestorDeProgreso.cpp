@@ -298,13 +298,13 @@ void GestorDeProgreso::establecerCosmeticoEquipado(uint8_t idCosmetico) {
 
 const char* GestorDeProgreso::obtenerNombreCosmetico(int indiceCeroA7) {
     constexpr const char* NOMBRES[TOTAL_COSMETICOS] = {
-        "Gorra Roja",
+        "Sombrero Mago",
         "Corona Real",
         "Gafas Sabias",
-        "Gorro Verde",
-        "Lazo Festivo",
-        "Casco Espacial",
-        "Estrella Dorada",
+        "Boina Pluma",
+        "Lazo Carmesi",
+        "Yelmo Caballero",
+        "Halo Estelar",
         "Insignia Alada"
     };
     if (indiceCeroA7 < 0 || indiceCeroA7 >= TOTAL_COSMETICOS) return "Ninguno";
