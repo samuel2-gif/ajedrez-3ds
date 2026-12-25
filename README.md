@@ -138,4 +138,11 @@ Desde **Menu Principal -> Personalizar -> Escanear QR**, puedes instalar conteni
 - Arquitectura completa: [docs/COMO_FUNCIONA.md](docs/COMO_FUNCIONA.md)
 - Primera auditoria de bugs y rendimiento: [docs/AUDITORIA_RENDIMIENTO_Y_BUGS.md](docs/AUDITORIA_RENDIMIENTO_Y_BUGS.md)
 - Segunda auditoria integral (estetica, rendimiento y bugs): [docs/SEGUNDA_AUDITORIA_FINAL.md](docs/SEGUNDA_AUDITORIA_FINAL.md)
-- Licencia de Stockfish 11: [third_party/stockfish11/COPYING](third_party/stockfish11/COPYING) (GPLv3)
+
+---
+
+## Licencia
+
+**Ajedrez 3DS** se distribuye bajo la licencia **GNU General Public License v3.0 (GPLv3)**, en total compatibilidad con **Stockfish 11** ([third_party/stockfish11/COPYING](third_party/stockfish11/COPYING)).
+
+Este software es de **libre uso, estudio, modificación y distribución**, siempre y cuando cualquier versión modificada o derivada que se distribuya se publique igualmente de manera libre y de código abierto bajo la misma licencia **GPLv3**. Consulta el texto íntegro y literal de la licencia en [LICENSE](LICENSE).
