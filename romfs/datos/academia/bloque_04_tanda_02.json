@@ -1,0 +1,102 @@
+[
+  {
+    "id": 76,
+    "titulo": "Ataque Descubierto I",
+    "fen": "4k3/8/8/7q/4B3/8/4R3/4K3 w - - 0 1",
+    "secuenciaUci": "e4g6",
+    "objetivo": "Aparta el alfil dando jaque descubierto mientras atacas la Dama en h5!",
+    "pista1": "Lleva el alfil de e4 a g6 atacando h5 y destapando la torre e2.",
+    "explicacionPaso": "Ag6+! El rey negro debe salir del jaque y pierde la Dama.",
+    "explicacionFinal": "Ataque descubierto perfecto! Dos amenazas imposibles de parar."
+  },
+  {
+    "id": 77,
+    "titulo": "Ataque Descubierto II",
+    "fen": "4k3/8/2q5/8/4B3/8/4R3/4K3 w - - 0 1",
+    "secuenciaUci": "e4c6",
+    "objetivo": "Captura la Dama en c6 con tu alfil mientras destapas jaque de torre!",
+    "pista1": "Come en c6 con el alfil de e4.",
+    "explicacionPaso": "Axc6+! Ganas la Dama con jaque descubierto.",
+    "explicacionFinal": "Descubierta demoledora!"
+  },
+  {
+    "id": 78,
+    "titulo": "Jaque Descubierto de Caballo",
+    "fen": "4k3/2q5/8/8/4N3/8/4R3/4K3 w - - 0 1",
+    "secuenciaUci": "e4d6",
+    "objetivo": "Salta con el caballo a d6 destapando jaque doble de torre y caballo!",
+    "pista1": "Mueve el caballo de e4 a d6.",
+    "explicacionPaso": "Cd6+! Jaque doble imparable que prepara ataque ganador.",
+    "explicacionFinal": "Jaque doble! El rey es la unica pieza que puede responder."
+  },
+  {
+    "id": 79,
+    "titulo": "Jaque Descubierto en columna",
+    "fen": "4k3/8/8/8/4B3/1q6/4R3/4K3 w - - 0 1",
+    "secuenciaUci": "e4c2",
+    "objetivo": "Retira el alfil a c2 destapando jaque de torre y atacando la Dama b3!",
+    "pista1": "Desde c2 tu alfil ataca b3 mientras tu torre da jaque a e8.",
+    "explicacionPaso": "Ac2+! Jaque descubierto que captura la Dama negra.",
+    "explicacionFinal": "Brillante jaque descubierto!"
+  },
+  {
+    "id": 80,
+    "titulo": "Jaque Descubierto de Peon",
+    "fen": "4k3/8/3q4/4P3/8/8/4R3/4K3 w - - 0 1",
+    "secuenciaUci": "e5d6",
+    "objetivo": "Captura la Dama en d6 con tu peon destapando jaque de torre!",
+    "pista1": "Come en diagonal en d6 con el peon de e5.",
+    "explicacionPaso": "exd6+! Capturas la Dama con jaque descubierto.",
+    "explicacionFinal": "Golpe letal! Un peon tambien puede abrir una descubierta."
+  },
+  {
+    "id": 81,
+    "titulo": "Jaque Doble Mate I",
+    "fen": "4k2r/5ppp/8/4N3/8/8/4R3/6K1 w - - 0 1",
+    "secuenciaUci": "e5c6",
+    "objetivo": "Salta a c6 dando jaque descubierto de torre para ganar la iniciativa!",
+    "pista1": "Aparta el caballo de la columna e hacia c6.",
+    "explicacionPaso": "Cc6+! El rey negro pierde el enroque y queda expuesto.",
+    "explicacionFinal": "Excelente jaque descubierto!"
+  },
+  {
+    "id": 82,
+    "titulo": "Jaque Doble Mate II",
+    "fen": "3rk3/3r1ppp/8/4N3/8/8/4R3/6K1 w - - 0 1",
+    "secuenciaUci": "e5c6",
+    "objetivo": "Salta a c6 destapando jaque de torre y atacando la torre d8!",
+    "pista1": "Lleva el caballo de e5 a c6.",
+    "explicacionPaso": "Cc6+! Jaque descubierto con ataque sobre la torre.",
+    "explicacionFinal": "Gran combinacion tactica!"
+  },
+  {
+    "id": 83,
+    "titulo": "Rayos X en octava fila",
+    "fen": "4k2q/8/8/8/8/8/R7/4K3 w - - 0 1",
+    "secuenciaUci": "a2a8",
+    "objetivo": "Da jaque en a8 atravesando al Rey para capturar la Dama en h8!",
+    "pista1": "Lleva la torre de a2 a a8 enfilando Rey y Dama.",
+    "explicacionPaso": "Ta8+! El Rey debe apartarse y pierden la Dama.",
+    "explicacionFinal": "Enfilada (Rayos X)! El reverso de la clavada."
+  },
+  {
+    "id": 84,
+    "titulo": "Rayos X de Alfil",
+    "fen": "6k1/5p2/4r3/8/8/1B6/8/6K1 w - - 0 1",
+    "secuenciaUci": "b3e6",
+    "objetivo": "Captura la torre en e6 aprovechando la clavada del peon f7!",
+    "pista1": "El peon f7 no puede moverse porque deja al rey en jaque? No: e6 no deja en jaque!",
+    "explicacionPaso": "Axe6 gana la torre.",
+    "explicacionFinal": "Buena captura tactica!"
+  },
+  {
+    "id": 85,
+    "titulo": "Rayos X de Dama",
+    "fen": "6k1/8/8/8/8/8/1Q5r/6K1 w - - 0 1",
+    "secuenciaUci": "b2h8",
+    "objetivo": "Da jaque en h8? En h8 la torre h2 defiende! Mejor b2b8!",
+    "pista1": "Lleva la Dama a b8 dando jaque y atacando h2 en diagonal.",
+    "explicacionPaso": "Db8+! El Rey huye y ganas la torre de h2.",
+    "explicacionFinal": "Enfilada / ataque doble de Dama!"
+  }
+]

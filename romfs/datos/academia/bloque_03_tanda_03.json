@@ -1,0 +1,52 @@
+[
+  {
+    "id": 56,
+    "titulo": "Defensa Siciliana",
+    "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+    "secuenciaUci": "c7c5 g1f3 d7d6 d2d4 c5d4",
+    "objetivo": "Juegan Negras: responde a e4 con la Siciliana (c5, d6, cxd4).",
+    "pista1": "Lucha por d4 desde el flanco con c5, apoya con d6 y cambia en d4.",
+    "explicacionPaso": "c5 lucha asimetricamente por el centro.|Blancas juegan Cf3.|d6 controla e5.|Blancas abren con d4.|cxd4 cambia un peon lateral por uno central!",
+    "explicacionFinal": "Defensa Siciliana! La respuesta mas combativa contra 1.e4."
+  },
+  {
+    "id": 57,
+    "titulo": "Defensa Francesa",
+    "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+    "secuenciaUci": "e7e6 d2d4 d7d5",
+    "objetivo": "Juegan Negras: plantea la solida Defensa Francesa (e6 y d5).",
+    "pista1": "Prepara d5 jugando primero e6 en la jugada 1.",
+    "explicacionPaso": "e6 prepara el golpe central d5.|Blancas ocupan el centro con d4.|d5 contraataca inmediatamente en e4!",
+    "explicacionFinal": "Defensa Francesa! Estructura firme y contrajuego en el flanco de dama."
+  },
+  {
+    "id": 58,
+    "titulo": "Defensa Caro-Kann",
+    "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+    "secuenciaUci": "c7c6 d2d4 d7d5",
+    "objetivo": "Juegan Negras: plantea la Defensa Caro-Kann (c6 y d5).",
+    "pista1": "Apoya d5 con el peon c6 sin encerrar a tu alfil de c8.",
+    "explicacionPaso": "c6 prepara d5 dejando libre el alfil de c8.|Blancas juegan d4.|d5 desafia el centro blanco!",
+    "explicacionFinal": "Defensa Caro-Kann! Muy solida y con excelente final de peones."
+  },
+  {
+    "id": 59,
+    "titulo": "Defensa Escandinava",
+    "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+    "secuenciaUci": "d7d5 e4d5 d8d5",
+    "objetivo": "Juegan Negras: golpea e4 de inmediato con d5 y recaptura con Dama.",
+    "pista1": "Juega d5 en la jugada 1 y recaptura Dxd5.",
+    "explicacionPaso": "d5 desafia e4 sin rodeos.|Blancas capturan exd5.|Dxd5 recupera el peon al instante.",
+    "explicacionFinal": "Defensa Escandinava! Simple, directa y practica."
+  },
+  {
+    "id": 60,
+    "titulo": "Defensa Pirc",
+    "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1",
+    "secuenciaUci": "d7d6 d2d4 g8f6",
+    "objetivo": "Juegan Negras: planteamiento hipermoderno Pirc (d6 y Cf6).",
+    "pista1": "Juega d6 y luego ataca e4 con el caballo a f6.",
+    "explicacionPaso": "d6 controla e5.|Blancas ocupan d4.|Cf6 ataca e4 y prepara fianchetto en g7.",
+    "explicacionFinal": "Defensa Pirc! Invita a las blancas a extenderse para contraatacar."
+  }
+]

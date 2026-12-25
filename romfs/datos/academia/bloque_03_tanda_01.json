@@ -1,0 +1,52 @@
+[
+  {
+    "id": 46,
+    "titulo": "Dominio del Centro (e4)",
+    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    "secuenciaUci": "e2e4",
+    "objetivo": "Ocupa el centro con el peon de rey (e4) y libera Dama y Alfil.",
+    "pista1": "Avanza dos pasos el peon frente al Rey blanco.",
+    "explicacionPaso": "e4 controla d5 y f5 desde la primera jugada.",
+    "explicacionFinal": "Regla de oro de Capablanca: controla el centro desde el inicio."
+  },
+  {
+    "id": 47,
+    "titulo": "Desarrollo con iniciativa",
+    "fen": "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+    "secuenciaUci": "g1f3",
+    "objetivo": "Desarrolla el caballo del flanco de rey atacando el peon de e5.",
+    "pista1": "Saca el caballo de g1 a su mejor casilla natural f3.",
+    "explicacionPaso": "Cf3 desarrolla una pieza y obliga a defender e5.",
+    "explicacionFinal": "Desarrollo ideal! Piezas menores antes que la Dama."
+  },
+  {
+    "id": 48,
+    "titulo": "Enroque Temprano",
+    "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+    "secuenciaUci": "e1g1",
+    "objetivo": "Asegura tu Rey en la apertura con el enroque corto.",
+    "pista1": "Mueve el Rey de e1 a g1.",
+    "explicacionPaso": "O-O pone al Rey a salvo y conecta la torre.",
+    "explicacionFinal": "Muy bien! Enrocar pronto evita ataques tacticos en el centro."
+  },
+  {
+    "id": 49,
+    "titulo": "Defensa Mate del Pastor",
+    "fen": "r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 3 3",
+    "secuenciaUci": "g7g6",
+    "objetivo": "Juegan Negras: detiene el mate en f7 expulsando a la Dama blanca.",
+    "pista1": "Avanza el peon de g7 a g6 para bloquear a la Dama y atacarla.",
+    "explicacionPaso": "g6 bloquea la columna y gana tiempo sobre la Dama.",
+    "explicacionFinal": "Defensa perfecta! Sacar la Dama muy pronto se castiga ganando tiempos."
+  },
+  {
+    "id": 50,
+    "titulo": "Castigar Rey en el Centro",
+    "fen": "r1b1k2r/ppp2ppp/2n5/4q3/2B5/8/PPP2PPP/RNBQ1RK1 w kq - 0 8",
+    "secuenciaUci": "f1e1",
+    "objetivo": "El Rey negro no enroco: trae tu torre a la columna e para clavar su Dama!",
+    "pista1": "Coloca tu torre de f1 en la columna central abierta e1.",
+    "explicacionPaso": "Te1 clava la Dama negra contra su Rey en e8.",
+    "explicacionFinal": "Castigo estrategico! Las columnas centrales abiertas son letales sin enroque."
+  }
+]

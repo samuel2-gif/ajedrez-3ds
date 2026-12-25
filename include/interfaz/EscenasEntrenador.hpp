@@ -22,7 +22,8 @@ namespace Ajedrez3DS {
  */
 enum class ModoEntrenamiento : uint8_t {
     MenuEntrenador = 0,
-    SelectorModulos,
+    SelectorModulos,   // Selector de los 8 Bloques de la Academia
+    SelectorTandas,    // Selector de tandas dentro del bloque elegido
     LeccionesGuiadas,
     RachaTacticaPuzzles,
     DiarioDeErrores,
@@ -39,13 +40,14 @@ enum class ModoAjedrezACiegas : uint8_t {
 };
 
 struct RetoTactico {
-    int         idLeccion = 0; // 1..22 en lecciones.json, 0 en puzzles/errores/QR
-    int         modulo    = 0; // 0..3 (Mates, Tactica, Apertura, Finales)
+    int         idLeccion = 0; // 1..135 en Academia, 0 en puzzles/errores/QR
+    int         modulo    = 0; // 0..7 (Bloques de la Academia)
     std::string titulo;
     std::string objetivoCorto;
     std::string notacionFen;
-    std::string solucionUCI;     // 1 jugada ("e2e4") o secuencia ("b3g8 f8g8 h6f7")
+    std::string solucionUCI;     // 1 a 5 medias jugadas alternadas ("e2e4 e7e5 g1f3 ...")
     std::string pistaConceptual;
+    std::string explicacionPaso; // Explicaciones por paso separadas por '|'
     std::string explicacionExito;
 };
 
@@ -123,11 +125,13 @@ public:
 
 private:
     static std::vector<RetoTactico> cargarRetosDesdeJson(const char* rutaArchivo);
-    void cargarModuloLecciones(int indiceModulo, const GestorDeProgreso& progreso);
+    void cargarTandaAcademia(int indiceBloque, int indiceTandaEnBloque, const GestorDeProgreso& progreso);
     void cargarRetoActual();
     void avanzarSiguienteReto();
     void recalcularMapaAmenazas();
+    void actualizarIndicadorJaque();
     std::string obtenerJugadaSecuencia(const std::string& secuencia, int paso) const;
+    std::string obtenerExplicacionPaso(const std::string& pasosPipe, int paso) const;
     int contarPasosSecuencia(const std::string& secuencia) const;
     void iniciarAnimacionEntrenamiento(const Movimiento& mov, bool esRespuestaRival, bool esVerSolucion);
     void dibujarTextoSimple(C2D_TextBuf buferTexto,
@@ -149,10 +153,13 @@ private:
     // Entrenador / Puzzles / Historicas
     ModoEntrenamiento             modoEntrenamiento_       = ModoEntrenamiento::MenuEntrenador;
     ModoAjedrezACiegas            modoCiegas_              = ModoAjedrezACiegas::Normal;
-    int                           indiceMenuEntrenador_    = 0;
-    int                           indiceModuloSeleccionado_ = 0;
-    int                           indiceHistorica_         = 0;
-    std::vector<RetoTactico>      todasLasLecciones_;
+    int                           indiceMenuEntrenador_     = 0;
+    int                           indiceModuloSeleccionado_ = 0; // Bloque 0..7
+    int                           indiceTandaEnBloque_      = 0; // Tanda 0..3 dentro del bloque
+    int                           tandaGlobalActiva_        = 0; // 0..22
+    int                           indiceHistorica_          = 0;
+    std::string                   bannerLogroTexto_;
+    int                           framesBannerLogro_        = 0;
     std::vector<RetoTactico>      retosActivos_;
     std::vector<PartidaHistorica> partidasHistoricas_;
     std::size_t                   indiceRetoActual_        = 0;

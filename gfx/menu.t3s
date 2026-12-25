@@ -1,4 +1,4 @@
---atlas -f rgba5551 -z auto
+--atlas -f rgba8888 -z auto
 menu/cabecera_logo.png
 menu/fondo_madera_tile.png
 menu/modo_pass_and_play.png

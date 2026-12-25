@@ -1,4 +1,4 @@
---atlas -f rgba4444 -z auto
+--atlas -f rgba8888 -z auto
 ui_hud/overlay_sombra_pieza.png
 ui_hud/overlay_movimiento_legal.png
 ui_hud/overlay_seleccion_dorada.png
@@ -48,3 +48,19 @@ ui_hud/boton_select.png
 ui_hud/boton_dpad.png
 ui_hud/boton_stylus.png
 ui_hud/boton_circlepad.png
+ui_hud/ui_boton_verde.png
+ui_hud/ui_boton_oscuro.png
+ui_hud/ui_boton_activo.png
+ui_hud/ui_boton_bloqueado.png
+ui_hud/ui_pestana_activa.png
+ui_hud/ui_pestana_inactiva.png
+ui_hud/ui_barra_riel.png
+ui_hud/ui_barra_relleno.png
+ui_hud/ui_ctrl_menos.png
+ui_hud/ui_ctrl_mas.png
+ui_hud/ui_ctrl_izq.png
+ui_hud/ui_ctrl_der.png
+ui_hud/ui_panel_superior.png
+ui_hud/ui_cabecera_titulo.png
+ui_hud/ui_tarjeta_info.png
+ui_hud/ui_divisor_dorado.png

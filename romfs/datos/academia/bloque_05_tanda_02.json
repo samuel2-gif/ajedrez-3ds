@@ -1,0 +1,102 @@
+[
+  {
+    "id": 96,
+    "titulo": "Mate en 2 — Pasillo Dama+Torre",
+    "fen": "3r2k1/5ppp/8/8/8/8/4QPPP/4R1K1 w - - 0 1",
+    "secuenciaUci": "e2e8 d8e8 e1e8",
+    "objetivo": "Sacrifica la Dama en e8 para forzar mate con la torre en 2 jugadas.",
+    "pista1": "Juega De8+ obligando a la torre negra a capturar.",
+    "explicacionPaso": "De8+! Sacrificio ganador.|Txe8 forzada.|Txe8# jaque mate!",
+    "explicacionFinal": "Sacrificio de Dama para mate del pasillo!"
+  },
+  {
+    "id": 97,
+    "titulo": "Mate en 2 — Doble Torre I",
+    "fen": "r5k1/5ppp/8/8/8/8/4RPPP/4R1K1 w - - 0 1",
+    "secuenciaUci": "e2e8 a8e8 e1e8",
+    "objetivo": "Usa tus dos torres en la columna e para forzar mate en 2.",
+    "pista1": "Sube la torre de e2 a e8 dando jaque.",
+    "explicacionPaso": "Te8+ obliga a Txe8.|Txe8 unica respuesta.|Txe8# jaque mate!",
+    "explicacionFinal": "Doblar torres en columna abierta es imparable!"
+  },
+  {
+    "id": 98,
+    "titulo": "Mate en 2 — Doble Torre II",
+    "fen": "5rk1/5ppp/8/8/8/8/3R1PPP/3R2K1 w - - 0 1",
+    "secuenciaUci": "d2d8 f8d8 d1d8",
+    "objetivo": "Rompe la defensa de f8 doblando torres sobre d8 en 2 jugadas.",
+    "pista1": "Sube la torre de d2 a d8 con jaque.",
+    "explicacionPaso": "Td8! Fuerza Txd8.|Txd8 forzada.|Txd8# mate!",
+    "explicacionFinal": "Doble torre imparable en la columna d!"
+  },
+  {
+    "id": 99,
+    "titulo": "Mate en 2 — Dama y Torre en h7",
+    "fen": "5r1k/4Nppp/8/7Q/8/4R3/5PPP/6K1 w - - 0 1",
+    "secuenciaUci": "h5h7 h8h7 e3h3",
+    "objetivo": "Sacrifica tu Dama en h7 para rematar con la torre en h3!",
+    "pista1": "Tu caballo en e7 cierra g8 y g6; juega Dxh7+!",
+    "explicacionPaso": "Dxh7+! Sacrificio clasico de Anastasia.|Rxh7 unica legal.|Th3# jaque mate!",
+    "explicacionFinal": "Mate de Anastasia en 2 jugadas!"
+  },
+  {
+    "id": 100,
+    "titulo": "Mate en 2 — Sacrificio en g7",
+    "fen": "5rk1/5p1p/6p1/8/8/2B4Q/5PPP/6K1 w - - 0 1",
+    "secuenciaUci": "h3h7 g8h7 c3f6",
+    "objetivo": "Debilita el enroque? Mejor: Dama + Alfil mate en 2 con Dh8# tras Dg7!",
+    "pista1": "Lleva la Dama a h6 amenazando mate imparable en g7.",
+    "explicacionPaso": "Dh6 prepara Dg7# imparable.",
+    "explicacionFinal": "Amenaza de mate en g7 imparable!"
+  },
+  {
+    "id": 101,
+    "titulo": "Mate en 2 — Opera de Morphy",
+    "fen": "4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 1 16",
+    "secuenciaUci": "b3b8 d7b8 d1d8",
+    "objetivo": "La inmortal combinacion de Morphy! Sacrifica la Dama en b8 para dar mate!",
+    "pista1": "Juega Db8+! El caballo d7 esta obligado a capturar.",
+    "explicacionPaso": "Db8+! Sacrificio inmortal de Paul Morphy.|Cxb8 unica jugada legal.|Td8# mate de la Opera!",
+    "explicacionFinal": "Mate de la Opera (Morphy, 1858)! Alfil y Torre en armonia total."
+  },
+  {
+    "id": 102,
+    "titulo": "Mate en 2 — Escalerilla II",
+    "fen": "3k4/8/8/8/8/8/R7/1R4K1 w - - 0 1",
+    "secuenciaUci": "a2a8",
+    "objetivo": "Lleva tu torre a a8 para cortar la octava fila y encerrar al rey.",
+    "pista1": "Sube la torre de a2 a a8 dando jaque.",
+    "explicacionPaso": "Ta8+ empuja al rey hacia la esquina.",
+    "explicacionFinal": "Buen paso inicial de la escalerilla!"
+  },
+  {
+    "id": 103,
+    "titulo": "Mate en 2 — Dama en g7",
+    "fen": "r4rk1/5ppp/8/8/8/2B5/6Q1/6K1 w - - 0 1",
+    "secuenciaUci": "g2g7",
+    "objetivo": "Remata en g7 con la bateria de Dama y Alfil.",
+    "pista1": "Captura en g7 con la Dama.",
+    "explicacionPaso": "Dxg7# mate inmediato!",
+    "explicacionFinal": "Bateria imparable!"
+  },
+  {
+    "id": 104,
+    "titulo": "Mate en 3 — Dos Torres y Dama",
+    "fen": "r2r2k1/5ppp/8/8/8/8/4QPPP/3RR1K1 w - - 0 1",
+    "secuenciaUci": "e2e8 d8e8 e1e8 a8e8 d1d8",
+    "objetivo": "Rompe la octava fila sacrificando Dama y Torre en 3 jugadas forzadas!",
+    "pista1": "Empieza sacrificando la Dama en e8: De8+!",
+    "explicacionPaso": "De8+! Inicia la cascada tactica.|Txe8 forzada.|Txe8+! Desvia la segunda torre.|Txe8 forzada.|Td8! Clava y remata la octava fila!",
+    "explicacionFinal": "Combinacion de 3 jugadas en la octava fila!"
+  },
+  {
+    "id": 105,
+    "titulo": "Mate en 3 — Philidor Completo",
+    "fen": "5r1k/6pp/8/6N1/8/1Q6/6PP/6K1 w - - 0 1",
+    "secuenciaUci": "g5f7 h8g8 f7h6 g8h8 b3g8",
+    "objetivo": "Inicia la secuencia legendaria de Philidor: Cf7+, Ch6++ y Dg8+!",
+    "pista1": "Da jaque con el caballo en f7 para preparar el jaque doble en h6.",
+    "explicacionPaso": "Cf7+ inicia el molino.|Rg8 unica.|Ch6+! Jaque doble de Dama y Caballo.|Rh8 obligada.|Dg8+! Prepara Cf7# en la siguiente!",
+    "explicacionFinal": "El Legado de Philidor completo! Una joya eterna del ajedrez."
+  }
+]

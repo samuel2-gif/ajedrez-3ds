@@ -1,0 +1,52 @@
+[
+  {
+    "id": 131,
+    "titulo": "Tablas por Ahogado I",
+    "fen": "8/8/8/8/8/5qk1/7p/5R1K w - - 0 1",
+    "secuenciaUci": "f1f3",
+    "objetivo": "Salva una posicion perdida ofreciendo tu torre en f3 para ahogarte!",
+    "pista1": "Da jaque en f3: si Dxf3, tu Rey en h1 queda ahogado!",
+    "explicacionPaso": "Tf3+! Si capturan es ahogado; si huye el rey, comes la Dama.",
+    "explicacionFinal": "Recurso de ahogado magistral! Nunca te rindas sin buscar ahogado."
+  },
+  {
+    "id": 132,
+    "titulo": "Tablas por Ahogado II",
+    "fen": "8/8/8/8/8/4q1k1/7p/4R2K w - - 0 1",
+    "secuenciaUci": "e1e3",
+    "objetivo": "Captura la Dama en e3 con tu torre para salvar la partida!",
+    "pista1": "Tu torre en e1 ataca directamente a la Dama negra en e3.",
+    "explicacionPaso": "Txe3! Salvas la partida capturando la Dama enemiga.",
+    "explicacionFinal": "Excelente recurso tactico en el final!"
+  },
+  {
+    "id": 133,
+    "titulo": "Zugzwang en final de peones",
+    "fen": "8/8/8/4k3/8/4P3/4K3/8 w - - 0 1",
+    "secuenciaUci": "e2d3",
+    "objetivo": "Activa tu Rey hacia el frente para ganar terreno sobre el rey rival.",
+    "pista1": "Lleva el Rey blanco a d3 o f3.",
+    "explicacionPaso": "Rd3 avanza el Rey al centro.",
+    "explicacionFinal": "En el final, el Rey es una pieza fuerte de ataque!"
+  },
+  {
+    "id": 134,
+    "titulo": "Carrera de Peones",
+    "fen": "8/1P5k/8/8/8/8/6p1/6K1 w - - 0 1",
+    "secuenciaUci": "b7b8q",
+    "objetivo": "Corona primero en b8 para frenar al peon negro de g2!",
+    "pista1": "Lleva tu peon de b7 a b8 pidiendo Dama.",
+    "explicacionPaso": "b8=D! Llegas primero y controlas el tablero.",
+    "explicacionFinal": "En una carrera de peones, un solo tiempo decide la partida!"
+  },
+  {
+    "id": 135,
+    "titulo": "Rey activo al centro",
+    "fen": "4k3/ppp2ppp/8/8/8/8/PPP2PPP/4K3 w - - 0 1",
+    "secuenciaUci": "e1e2",
+    "objetivo": "Al llegar al final sin damas, activa tu Rey rapidamente hacia el centro!",
+    "pista1": "Da un paso al centro llevando el Rey de e1 a e2.",
+    "explicacionPaso": "Re2 inicia la marcha del Rey hacia las casillas centrales.",
+    "explicacionFinal": "Regla de oro de Capablanca: en el final, el Rey debe ir al centro!"
+  }
+]

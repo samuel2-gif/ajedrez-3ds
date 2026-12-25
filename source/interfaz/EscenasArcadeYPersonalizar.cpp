@@ -35,7 +35,7 @@ struct InfoVariante {
 
 constexpr InfoVariante VARIANTES_ARCADE[5] = {
     {"Rey de la Colina", "Lleva tu Rey a d4, e4, d5 o e5 para ganar al instante.", IndiceSpriteMutador::ReyDeLaColina},
-    {"Horda",            "36 peones blancos contra el ejercito negro completo.",    IndiceSpriteMutador::Escudo},
+    {"Horda",            "36 peones blancos contra el ejercito negro completo.",    IndiceSpriteMutador::Horda},
     {"Niebla de Guerra", "Solo ves tus casillas. Cierra la tapa para pasar turno.", IndiceSpriteMutador::NieblaDeGuerra},
     {"Ajedrez Atomico",  "Cada captura detona 3x3 eliminando piezas (no peones).", IndiceSpriteMutador::Bomba},
     {"Rey Armado",       "El Rey dispara a distancia 2 con 2 cartuchos tacticos.", IndiceSpriteMutador::Escopeta}
@@ -159,57 +159,84 @@ AccionSelectorArcade EscenasArcadeYPersonalizar::actualizarSelectorArcade(const 
 
 void EscenasArcadeYPersonalizar::dibujarSelectorArcadeSuperior(C2D_TextBuf buferTexto,
                                                                const GestorDeSprites& gestorSprites) {
-    C2D_DrawRectSolid(0.0f, 0.0f, 0.05f, 400.0f, 240.0f, COLOR_FONDO);
-    InterfazPantallas::dibujarPanelNineSlice(20.0f, 22.0f, 360.0f, 196.0f, 0.35f, gestorSprites);
+    InterfazPantallas::dibujarPanelSuperiorDecorado(0.0f, 0.0f, 400.0f, 240.0f, 0.20f, gestorSprites);
 
     const InfoVariante& v = VARIANTES_ARCADE[indiceVarianteArcade_];
+
+    // Tarjeta superior biselada 16-bit: icono Arcade 48x48 + titulo grande
+    InterfazPantallas::dibujarTarjetaInfo(20.0f, 16.0f, 360.0f, 68.0f, 0.40f, gestorSprites);
     if (gestorSprites.tieneHojaMutadores()) {
-        C2D_DrawImageAt(gestorSprites.obtenerImagenMutador(v.icono), 42.0f, 48.0f, 0.60f, nullptr, 1.8f, 1.8f);
+        C2D_Image icoAr = gestorSprites.obtenerImagenMutador(v.icono);
+        const float escAr = (icoAr.subtex != nullptr && icoAr.subtex->width > 0)
+                                ? (48.0f / static_cast<float>(icoAr.subtex->width))
+                                : 1.0f;
+        C2D_DrawImageAt(icoAr, 34.0f, 26.0f, 0.60f, nullptr, escAr, escAr);
     }
+    dibujarTextoSimple(buferTexto, 94.0f, 24.0f, 0.66f, COLOR_TEXTO_DORADO, v.nombre, 0.70f);
+    dibujarTextoSimple(buferTexto, 94.0f, 54.0f, 0.48f, COLOR_TEXTO_SUAVE, "Modo Arcade Offline (Pass & Play)", 0.70f);
 
-    dibujarTextoSimple(buferTexto, 108.0f, 46.0f, 0.60f, COLOR_TEXTO_OSCURO, v.nombre, 0.70f);
-    dibujarTextoSimple(buferTexto, 42.0f, 108.0f, 0.43f, COLOR_TEXTO_OSCURO, v.reglaCorta, 0.70f);
-
-    C2D_DrawRectSolid(42.0f, 138.0f, 0.50f, 316.0f, 56.0f, COLOR_BOTON_OSCURO);
-    dibujarTextoSimple(buferTexto, 52.0f, 146.0f, 0.40f, COLOR_TEXTO_DORADO,
-                       "Solo offline / Pass & Play (Fair Play bloquea mutadores online).", 0.70f);
-    dibujarTextoSimple(buferTexto, 52.0f, 168.0f, 0.38f, COLOR_TEXTO_SUAVE,
-                       "Puedes combinar Caballo Teletransportador y Peon Escudo.", 0.70f);
+    // Sub-tarjeta biselada inferior con reglas en letra grande y word-wrap estricto
+    InterfazPantallas::dibujarTarjetaInfo(20.0f, 92.0f, 360.0f, 132.0f, 0.40f, gestorSprites);
+    float yDesc = InterfazPantallas::dibujarTextoEnvuelto(
+        buferTexto, 36.0f, 102.0f, 328.0f, 0.54f, COLOR_TEXTO_CREMA, v.reglaCorta, 2, 20.0f, 0.70f
+    );
+    InterfazPantallas::dibujarDivisorDorado(36.0f, yDesc + 2.0f, 328.0f, 10.0f, 0.55f, gestorSprites);
+    yDesc += 14.0f;
+    yDesc = InterfazPantallas::dibujarTextoEnvuelto(
+        buferTexto, 36.0f, yDesc, 328.0f, 0.48f, COLOR_TEXTO_DORADO,
+        "Solo offline (Fair Play bloquea mutadores online).", 2, 17.0f, 0.70f
+    );
+    InterfazPantallas::dibujarTextoEnvuelto(
+        buferTexto, 36.0f, yDesc + 2.0f, 328.0f, 0.48f, COLOR_TEXTO_SUAVE,
+        "Combina Caballo Teletransporte y Peon Escudo.", 2, 17.0f, 0.70f
+    );
 }
 
 void EscenasArcadeYPersonalizar::dibujarSelectorArcadeInferior(C2D_TextBuf buferTexto,
                                                                const GestorDeSprites& gestorSprites) {
     C2D_DrawRectSolid(0.0f, 0.0f, 0.05f, 320.0f, 240.0f, COLOR_FONDO);
-    dibujarTextoSimple(buferTexto, 64.0f, 4.0f, 0.44f, COLOR_TEXTO_DORADO, "Modos Arcade y Mutadores", 0.60f);
+    dibujarTextoSimple(buferTexto, 44.0f, 2.0f, 0.52f, COLOR_TEXTO_DORADO, "Modos Arcade y Mutadores", 0.60f);
 
     for (int i = 0; i < 5; ++i) {
         const float by = 24.0f + i * 24.0f;
         const bool activo = (i == indiceVarianteArcade_);
-        C2D_DrawRectSolid(14.0f, by, 0.35f, 292.0f, 21.0f, activo ? COLOR_TARJETA_ACTIVA : COLOR_TARJETA);
-        if (activo) dibujarMarco(14.0f, by, 292.0f, 21.0f, 1.5f, 0.40f, COLOR_BORDE_DORADO);
+        InterfazPantallas::dibujarBotonTexturizado(
+            14.0f, by, 292.0f, 21.0f, 0.35f,
+            activo ? IndiceSpriteUiHud::UiBotonActivo : IndiceSpriteUiHud::UiBotonOscuro,
+            gestorSprites
+        );
         if (gestorSprites.tieneHojaMutadores()) {
-            C2D_DrawImageAt(gestorSprites.obtenerImagenMutador(VARIANTES_ARCADE[i].icono),
-                            18.0f, by + 2.0f, 0.45f, nullptr, 0.60f, 0.60f);
+            C2D_Image icoFila = gestorSprites.obtenerImagenMutador(VARIANTES_ARCADE[i].icono);
+            const float escFila = (icoFila.subtex != nullptr && icoFila.subtex->width > 0)
+                                      ? (18.0f / static_cast<float>(icoFila.subtex->width))
+                                      : 0.60f;
+            C2D_DrawImageAt(icoFila, 20.0f, by + 1.5f, 0.45f, nullptr, escFila, escFila);
         }
-        dibujarTextoSimple(buferTexto, 42.0f, by + 3.0f, 0.40f, COLOR_TEXTO_CLARO, VARIANTES_ARCADE[i].nombre, 0.55f);
+        dibujarTextoSimple(buferTexto, 44.0f, by + 2.0f, 0.48f, COLOR_TEXTO_CLARO, VARIANTES_ARCADE[i].nombre, 0.55f);
     }
 
-    // Mutadores combinables
-    C2D_DrawRectSolid(14.0f, 154.0f, 0.35f, 142.0f, 28.0f,
-                      toggleCaballoTeletransporte_ ? COLOR_BOTON_VERDE : COLOR_BOTON_OSCURO);
-    dibujarTextoSimple(buferTexto, 20.0f, 161.0f, 0.35f, COLOR_TEXTO_CLARO,
-                       toggleCaballoTeletransporte_ ? "Caballo Tele: SI" : "Caballo Tele: NO", 0.55f);
+    // Mutadores combinables (botones texturizados con letra >= 0.48f y padding >= 10 px)
+    InterfazPantallas::dibujarBotonTexturizado(
+        14.0f, 154.0f, 142.0f, 28.0f, 0.35f,
+        toggleCaballoTeletransporte_ ? IndiceSpriteUiHud::UiBotonVerde : IndiceSpriteUiHud::UiBotonOscuro,
+        gestorSprites
+    );
+    dibujarTextoSimple(buferTexto, 24.0f, 160.0f, 0.48f, COLOR_TEXTO_CLARO,
+                       toggleCaballoTeletransporte_ ? "Cab. Tele: SI" : "Cab. Tele: NO", 0.55f);
 
-    C2D_DrawRectSolid(164.0f, 154.0f, 0.35f, 142.0f, 28.0f,
-                      togglePeonEscudo_ ? COLOR_BOTON_VERDE : COLOR_BOTON_OSCURO);
-    dibujarTextoSimple(buferTexto, 172.0f, 161.0f, 0.35f, COLOR_TEXTO_CLARO,
-                       togglePeonEscudo_ ? "Peon Escudo: SI" : "Peon Escudo: NO", 0.55f);
+    InterfazPantallas::dibujarBotonTexturizado(
+        164.0f, 154.0f, 142.0f, 28.0f, 0.35f,
+        togglePeonEscudo_ ? IndiceSpriteUiHud::UiBotonVerde : IndiceSpriteUiHud::UiBotonOscuro,
+        gestorSprites
+    );
+    dibujarTextoSimple(buferTexto, 174.0f, 160.0f, 0.48f, COLOR_TEXTO_CLARO,
+                       togglePeonEscudo_ ? "Escudo: SI" : "Escudo: NO", 0.55f);
 
-    C2D_DrawRectSolid(14.0f, 196.0f, 0.40f, 120.0f, 28.0f, COLOR_BOTON_OSCURO);
-    dibujarTextoSimple(buferTexto, 52.0f, 202.0f, 0.45f, COLOR_TEXTO_CLARO, "Volver", 0.55f);
+    InterfazPantallas::dibujarBotonTexturizado(14.0f, 196.0f, 120.0f, 28.0f, 0.40f, IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
+    dibujarTextoSimple(buferTexto, 48.0f, 201.0f, 0.52f, COLOR_TEXTO_CLARO, "Volver", 0.55f);
 
-    C2D_DrawRectSolid(148.0f, 196.0f, 0.40f, 158.0f, 28.0f, COLOR_BOTON_VERDE);
-    dibujarTextoSimple(buferTexto, 186.0f, 202.0f, 0.46f, COLOR_TEXTO_CLARO, "Jugar Arcade", 0.55f);
+    InterfazPantallas::dibujarBotonTexturizado(148.0f, 196.0f, 158.0f, 28.0f, 0.40f, IndiceSpriteUiHud::UiBotonVerde, gestorSprites);
+    dibujarTextoSimple(buferTexto, 174.0f, 201.0f, 0.52f, COLOR_TEXTO_CLARO, "Jugar Arcade", 0.55f);
 }
 
 // ============================================================================
@@ -230,21 +257,20 @@ void EscenasArcadeYPersonalizar::dibujarPrivacidadNieblaInferior(C2D_TextBuf buf
                                                                  const GestorDeSprites& gestorSprites,
                                                                  const char* nombreSiguienteJugador) {
     C2D_DrawRectSolid(0.0f, 0.0f, 0.90f, 320.0f, 240.0f, C2D_Color32(12, 15, 22, 250));
-    InterfazPantallas::dibujarPanelNineSlice(24.0f, 34.0f, 272.0f, 172.0f, 0.92f, gestorSprites);
+    InterfazPantallas::dibujarPanelNineSlice(20.0f, 28.0f, 280.0f, 184.0f, 0.92f, gestorSprites);
+    InterfazPantallas::dibujarCajaInterior(30.0f, 38.0f, 260.0f, 164.0f, 0.93f);
 
-    dibujarTextoSimple(buferTexto, 66.0f, 52.0f, 0.54f, COLOR_TEXTO_OSCURO, "Niebla de Guerra", 0.95f);
+    dibujarTextoSimple(buferTexto, 72.0f, 48.0f, 0.54f, COLOR_TEXTO_DORADO, "Niebla de Guerra", 0.95f);
 
     char lineaTurno[64];
     std::snprintf(lineaTurno, sizeof(lineaTurno), "Pasale la consola a: %s", nombreSiguienteJugador);
-    dibujarTextoSimple(buferTexto, 44.0f, 84.0f, 0.43f, COLOR_TEXTO_OSCURO, lineaTurno, 0.95f);
-    dibujarTextoSimple(buferTexto, 44.0f, 108.0f, 0.37f, COLOR_TEXTO_OSCURO,
-                       "Cierra y abre la tapa (o Sleep 2DS)", 0.95f);
-    dibujarTextoSimple(buferTexto, 44.0f, 126.0f, 0.37f, COLOR_TEXTO_OSCURO,
-                       "o pulsa Listo si juegas en emulador.", 0.95f);
+    InterfazPantallas::dibujarTextoEnvuelto(buferTexto, 40.0f, 78.0f, 240.0f, 0.43f, COLOR_TEXTO_CREMA, lineaTurno, 2, 17.0f, 0.95f);
+    InterfazPantallas::dibujarTextoEnvuelto(buferTexto, 40.0f, 104.0f, 240.0f, 0.38f, COLOR_TEXTO_SUAVE,
+                                            "Cierra y abre la tapa (o Sleep 2DS), o pulsa Listo en emulador.", 2, 16.0f, 0.95f);
 
-    C2D_DrawRectSolid(80.0f, 152.0f, 0.94f, 160.0f, 34.0f, COLOR_BOTON_VERDE);
-    dibujarMarco(80.0f, 152.0f, 160.0f, 34.0f, 2.0f, 0.96f, COLOR_BORDE_DORADO);
-    dibujarTextoSimple(buferTexto, 134.0f, 160.0f, 0.50f, COLOR_TEXTO_CLARO, "Listo", 0.98f);
+    C2D_DrawRectSolid(80.0f, 154.0f, 0.94f, 160.0f, 34.0f, COLOR_BOTON_VERDE);
+    dibujarMarco(80.0f, 154.0f, 160.0f, 34.0f, 2.0f, 0.96f, COLOR_BORDE_DORADO);
+    dibujarTextoSimple(buferTexto, 134.0f, 162.0f, 0.50f, COLOR_TEXTO_CLARO, "Listo", 0.98f);
 }
 
 // ============================================================================
@@ -830,30 +856,32 @@ void EscenasArcadeYPersonalizar::dibujarPersonalizarSuperior(C2D_TextBuf buferTe
                                                              const GestorDeProgreso& progreso,
                                                              const GestorQR& gestorQr,
                                                              const GestorPacksSD& gestorPacks) {
-    C2D_DrawRectSolid(0.0f, 0.0f, 0.05f, 400.0f, 240.0f, COLOR_FONDO);
-    InterfazPantallas::dibujarPanelNineSlice(14.0f, 14.0f, 372.0f, 212.0f, 0.25f, gestorSprites);
-    // Caja interior oscura semitransparente para maximo contraste de texto blanco
-    C2D_DrawRectSolid(23.0f, 23.0f, 0.35f, 354.0f, 194.0f, COLOR_FONDO_INTERIOR);
+    InterfazPantallas::dibujarPanelSuperiorDecorado(0.0f, 0.0f, 400.0f, 240.0f, 0.20f, gestorSprites);
 
-    dibujarTextoSimple(buferTexto, 32.0f, 29.0f, 0.56f, COLOR_TEXTO_DORADO, "Personalizar y Packs QR", 0.70f);
+    // Cabecera ornamental para Personalizar y Packs QR
+    InterfazPantallas::dibujarCabeceraTitulo(32.0f, 12.0f, 336.0f, 40.0f, 0.40f, gestorSprites);
+    dibujarTextoSimple(buferTexto, 66.0f, 20.0f, 0.66f, COLOR_TEXTO_DORADO, "Personalizar y Packs", 0.70f);
 
+    // Franja biselada de estadisticas y podometro
+    InterfazPantallas::dibujarTarjetaInfo(22.0f, 56.0f, 356.0f, 44.0f, 0.40f, gestorSprites);
     char lineaStats[96];
-    std::snprintf(lineaStats, sizeof(lineaStats), "Victorias: %d | Retos: %d | Puntos: %d",
+    std::snprintf(lineaStats, sizeof(lineaStats), "Vic:%d | Retos:%d | Logros:%d/8",
                   progreso.obtenerPartidasGanadas(),
                   progreso.obtenerRetosResueltos(),
-                  progreso.obtenerPuntosTotalesDesbloqueo());
-    dibujarTextoSimple(buferTexto, 32.0f, 56.0f, 0.45f, COLOR_TEXTO_CREMA, lineaStats, 0.70f);
+                  progreso.contarLogrosBloque());
+    dibujarTextoSimple(buferTexto, 34.0f, 61.0f, 0.48f, COLOR_TEXTO_CREMA, lineaStats, 0.70f);
 
     char lineaPasos[96];
-    std::snprintf(lineaPasos, sizeof(lineaPasos), "Podometro hoy: %d/1000 (%s)",
+    std::snprintf(lineaPasos, sizeof(lineaPasos), "Pasos hoy: %d/1000 (%s)",
                   progreso.obtenerPasosCanjeadosHoy(),
                   progreso.estaPodometroDisponible() ? "PTMU" : "emulador");
-    dibujarTextoSimple(buferTexto, 32.0f, 76.0f, 0.42f, COLOR_TEXTO_SUAVE, lineaPasos, 0.70f);
+    dibujarTextoSimple(buferTexto, 34.0f, 80.0f, 0.46f, COLOR_TEXTO_SUAVE, lineaPasos, 0.70f);
 
     // Vista previa en vivo del tablero 2x2 tintado + Rey con cosmetico + trazo de tinta
+    InterfazPantallas::dibujarTarjetaInfo(22.0f, 106.0f, 102.0f, 114.0f, 0.40f, gestorSprites);
     const PaletaTemaRGB& pal = progreso.obtenerPaleta();
-    const float prevX = 34.0f;
-    const float prevY = 104.0f;
+    const float prevX = 31.0f;
+    const float prevY = 121.0f;
     for (int f = 0; f < 2; ++f) {
         for (int c = 0; c < 2; ++c) {
             const bool clara = ((f + c) % 2) == 0;
@@ -898,26 +926,27 @@ void EscenasArcadeYPersonalizar::dibujarPersonalizarSuperior(C2D_TextBuf buferTe
         return;
     }
 
-    // Panel derecho: estado de escaneo QR, descarga HTTPS o detalles de Bot QR
-    C2D_DrawRectSolid(132.0f, 102.0f, 0.45f, 236.0f, 104.0f, COLOR_BOTON_OSCURO);
+    // Panel derecho biselado 16-bit: estado de escaneo QR, descarga HTTPS o detalles de Bot QR
+    InterfazPantallas::dibujarTarjetaInfo(130.0f, 106.0f, 248.0f, 114.0f, 0.45f, gestorSprites);
     const EstadoDescargaPack estadoPack = gestorPacks.obtenerEstadoDescarga();
     if (estadoPack != EstadoDescargaPack::Inactivo) {
-        dibujarTextoSimple(buferTexto, 140.0f, 110.0f, 0.45f, COLOR_TEXTO_DORADO, "Instalador Pack HTTPS", 0.70f);
-        dibujarTextoSimple(buferTexto, 140.0f, 132.0f, 0.40f, COLOR_TEXTO_CREMA, gestorPacks.obtenerMensajeEstado().c_str(), 0.70f);
+        dibujarTextoSimple(buferTexto, 142.0f, 114.0f, 0.52f, COLOR_TEXTO_DORADO, "Pack HTTPS", 0.70f);
+        InterfazPantallas::dibujarTextoEnvuelto(buferTexto, 142.0f, 136.0f, 224.0f, 0.48f, COLOR_TEXTO_CREMA,
+                                                gestorPacks.obtenerMensajeEstado().c_str(), 2, 17.0f, 0.70f);
         if (estadoPack == EstadoDescargaPack::DescargandoArchivos) {
             int act = 0, tot = 1, pct = 0;
             gestorPacks.obtenerProgreso(act, tot, pct);
             char prog[48];
             std::snprintf(prog, sizeof(prog), "Archivo %d/%d (%d%%)", act, tot, pct);
-            dibujarTextoSimple(buferTexto, 140.0f, 158.0f, 0.42f, COLOR_TEXTO_EXITO, prog, 0.70f);
-            C2D_DrawRectSolid(140.0f, 180.0f, 0.55f, 218.0f, 14.0f, COLOR_FONDO);
-            C2D_DrawRectSolid(142.0f, 182.0f, 0.60f, 214.0f * (static_cast<float>(pct) / 100.0f), 10.0f, COLOR_BOTON_VERDE);
+            dibujarTextoSimple(buferTexto, 142.0f, 172.0f, 0.48f, COLOR_TEXTO_EXITO, prog, 0.70f);
+            InterfazPantallas::dibujarBarraProgresoTexturizada(142.0f, 194.0f, 222.0f, 16.0f,
+                                                               static_cast<float>(pct) / 100.0f, 0.55f, gestorSprites);
         }
     } else if (gestorQr.estaEscaneando()) {
-        dibujarTextoSimple(buferTexto, 140.0f, 110.0f, 0.45f, COLOR_TEXTO_EXITO, "Camara QR Activa", 0.70f);
-        dibujarTextoSimple(buferTexto, 140.0f, 134.0f, 0.40f, COLOR_TEXTO_CREMA, "Apunta a un QR:", 0.70f);
-        dibujarTextoSimple(buferTexto, 140.0f, 154.0f, 0.38f, COLOR_TEXTO_SUAVE, "CH3D:BOT| / TEMA| / PACK|", 0.70f);
-        dibujarTextoSimple(buferTexto, 140.0f, 178.0f, 0.38f, COLOR_TEXTO_DORADO, "Pulsa B para cancelar.", 0.70f);
+        dibujarTextoSimple(buferTexto, 142.0f, 114.0f, 0.52f, COLOR_TEXTO_EXITO, "Camara QR Activa", 0.70f);
+        dibujarTextoSimple(buferTexto, 142.0f, 140.0f, 0.48f, COLOR_TEXTO_CREMA, "Apunta a un QR:", 0.70f);
+        dibujarTextoSimple(buferTexto, 142.0f, 162.0f, 0.44f, COLOR_TEXTO_SUAVE, "CH3D:BOT| / TEMA| / PACK|", 0.70f);
+        dibujarTextoSimple(buferTexto, 142.0f, 188.0f, 0.46f, COLOR_TEXTO_DORADO, "Pulsa B para cancelar.", 0.70f);
     } else if (pestanaPersonalizar_ == 4 && !listaBotsSD_.empty()) {
         const auto& bot = listaBotsSD_[static_cast<std::size_t>(indiceBotSel_)];
         const std::string& fotoActiva = creandoBot_
@@ -926,20 +955,20 @@ void EscenasArcadeYPersonalizar::dibujarPersonalizarSuperior(C2D_TextBuf buferTe
                                                    : std::string())
                                             : bot.foto;
         if (!fotoActiva.empty() && fotoBotPreview_.cargarDesdeNombreSD(fotoActiva)) {
-            C2D_DrawImageAt(fotoBotPreview_.obtenerImagen(), 304.0f, 110.0f, 0.70f, nullptr, 0.85f, 0.85f);
+            C2D_DrawImageAt(fotoBotPreview_.obtenerImagen(), 312.0f, 114.0f, 0.70f, nullptr, 0.85f, 0.85f);
         }
-        dibujarTextoSimple(buferTexto, 140.0f, 110.0f, 0.46f, COLOR_TEXTO_DORADO, bot.nombre.c_str(), 0.70f);
+        dibujarTextoSimple(buferTexto, 142.0f, 114.0f, 0.54f, COLOR_TEXTO_DORADO, bot.nombre.c_str(), 0.70f);
         char infoBot[64];
         std::snprintf(infoBot, sizeof(infoBot), "ELO %d | Skill %d", bot.elo, bot.skill);
-        dibujarTextoSimple(buferTexto, 140.0f, 134.0f, 0.42f, COLOR_TEXTO_EXITO, infoBot, 0.70f);
-        dibujarTextoSimple(buferTexto, 140.0f, 156.0f, 0.40f, COLOR_TEXTO_CREMA, bot.frase.c_str(), 0.70f);
-        dibujarTextoSimple(buferTexto, 140.0f, 180.0f, 0.38f, COLOR_TEXTO_SUAVE,
-                           bot.foto.empty() ? "Foto: Modelo generico" : ("Foto: " + bot.foto).c_str(), 0.70f);
+        dibujarTextoSimple(buferTexto, 142.0f, 140.0f, 0.48f, COLOR_TEXTO_EXITO, infoBot, 0.70f);
+        InterfazPantallas::dibujarTextoEnvuelto(buferTexto, 142.0f, 162.0f, 224.0f, 0.48f, COLOR_TEXTO_CREMA,
+                                                bot.frase.c_str(), 2, 17.0f, 0.70f);
     } else {
-        dibujarTextoSimple(buferTexto, 140.0f, 110.0f, 0.45f, COLOR_TEXTO_DORADO, "Estado / Vista previa", 0.70f);
-        dibujarTextoSimple(buferTexto, 140.0f, 134.0f, 0.40f, COLOR_TEXTO_CREMA, mensajePersonalizar_.c_str(), 0.70f);
-        dibujarTextoSimple(buferTexto, 140.0f, 166.0f, 0.38f, COLOR_TEXTO_SUAVE, "D-Pad Izq/Der: cambiar pestana", 0.70f);
-        dibujarTextoSimple(buferTexto, 140.0f, 184.0f, 0.38f, COLOR_TEXTO_EXITO, "Guardado en progreso.json", 0.70f);
+        dibujarTextoSimple(buferTexto, 142.0f, 114.0f, 0.52f, COLOR_TEXTO_DORADO, "Estado / Vista previa", 0.70f);
+        InterfazPantallas::dibujarTextoEnvuelto(
+            buferTexto, 142.0f, 138.0f, 224.0f, 0.48f, COLOR_TEXTO_CREMA, mensajePersonalizar_.c_str(), 2, 18.0f, 0.70f
+        );
+        dibujarTextoSimple(buferTexto, 142.0f, 184.0f, 0.44f, COLOR_TEXTO_EXITO, "Guardado en progreso.json", 0.70f);
     }
 }
 
@@ -950,14 +979,17 @@ void EscenasArcadeYPersonalizar::dibujarPersonalizarInferior(C2D_TextBuf buferTe
                                                              const GestorPacksSD& gestorPacks) {
     C2D_DrawRectSolid(0.0f, 0.0f, 0.05f, 320.0f, 240.0f, COLOR_FONDO);
 
-    // 5 pestanas superiores
+    // 5 pestanas superiores dedicadas (texturizadas activa vs inactiva)
     const char* nombresPestana[5] = {"Acc.", "RGB", "Audio", "Sprites", "Bots"};
     for (int t = 0; t < 5; ++t) {
         const float tx = 8.0f + t * 61.0f;
         const bool act = (pestanaPersonalizar_ == t);
-        C2D_DrawRectSolid(tx, 6.0f, 0.35f, 59.0f, 24.0f, act ? COLOR_TARJETA_ACTIVA : COLOR_BOTON_OSCURO);
-        if (act) dibujarMarco(tx, 6.0f, 59.0f, 24.0f, 1.5f, 0.40f, COLOR_BORDE_DORADO);
-        dibujarTextoSimple(buferTexto, tx + 8.0f, 11.0f, 0.40f, COLOR_TEXTO_CREMA, nombresPestana[t], 0.55f);
+        InterfazPantallas::dibujarBotonTexturizado(
+            tx, 6.0f, 59.0f, 24.0f, 0.35f,
+            act ? IndiceSpriteUiHud::UiPestanaActiva : IndiceSpriteUiHud::UiPestanaInactiva,
+            gestorSprites
+        );
+        dibujarTextoSimple(buferTexto, tx + 6.0f, 10.0f, 0.46f, COLOR_TEXTO_CREMA, nombresPestana[t], 0.55f);
     }
 
     if (pestanaPersonalizar_ == 0) {
@@ -967,10 +999,12 @@ void EscenasArcadeYPersonalizar::dibujarPersonalizarInferior(C2D_TextBuf buferTe
             const bool desbloqueado = (i == 0) || progreso.estaCosmeticoDesbloqueado(i - 1);
             const bool equipado     = (progreso.obtenerCosmeticoEquipado() == i);
 
-            C2D_DrawRectSolid(cx, cy, 0.30f, 90.0f, 46.0f,
-                              !desbloqueado ? COLOR_BOTON_BLOQ : (equipado ? COLOR_BOTON_VERDE : COLOR_TARJETA));
-            if (equipado || i == indiceCosmeticoSeleccionado_) {
-                dibujarMarco(cx, cy, 90.0f, 46.0f, 2.0f, 0.35f, COLOR_BORDE_DORADO);
+            const IndiceSpriteUiHud texCard = !desbloqueado
+                                                  ? IndiceSpriteUiHud::UiBotonBloqueado
+                                                  : (equipado ? IndiceSpriteUiHud::UiBotonVerde : IndiceSpriteUiHud::UiBotonOscuro);
+            InterfazPantallas::dibujarBotonTexturizado(cx, cy, 90.0f, 46.0f, 0.30f, texCard, gestorSprites);
+            if (i == indiceCosmeticoSeleccionado_) {
+                dibujarMarco(cx, cy, 90.0f, 46.0f, 1.5f, 0.35f, COLOR_BORDE_DORADO);
             }
 
             if (i == 0) {
@@ -1019,24 +1053,28 @@ void EscenasArcadeYPersonalizar::dibujarPersonalizarInferior(C2D_TextBuf buferTe
             std::snprintf(lbl, sizeof(lbl), "%s: %u", nombresCanal[c], static_cast<unsigned>(vals[c]));
             dibujarTextoSimple(buferTexto, 58.0f, y - 14.0f, 0.38f, COLOR_TEXTO_SUAVE, lbl, 0.55f);
 
-            C2D_DrawRectSolid(20.0f, y, 0.40f, 32.0f, 26.0f, COLOR_BOTON_OSCURO);
-            C2D_DrawRectSolid(268.0f, y, 0.40f, 32.0f, 26.0f, COLOR_BOTON_OSCURO);
-            dibujarTextoSimple(buferTexto, 33.0f, y + 4.0f, 0.48f, COLOR_TEXTO_CREMA, "-", 0.55f);
-            dibujarTextoSimple(buferTexto, 279.0f, y + 4.0f, 0.48f, COLOR_TEXTO_CREMA, "+", 0.55f);
+            InterfazPantallas::dibujarBotonTexturizado(20.0f, y, 32.0f, 26.0f, 0.40f, IndiceSpriteUiHud::UiCtrlMenos, gestorSprites);
+            InterfazPantallas::dibujarBotonTexturizado(268.0f, y, 32.0f, 26.0f, 0.40f, IndiceSpriteUiHud::UiCtrlMas, gestorSprites);
 
-            C2D_DrawRectSolid(58.0f, y + 4.0f, 0.40f, 204.0f, 18.0f, COLOR_TARJETA);
-            const float w = 200.0f * (static_cast<float>(vals[c]) / 255.0f);
-            C2D_DrawRectSolid(60.0f, y + 6.0f, 0.45f, w, 14.0f, coloresBarra[c]);
+            InterfazPantallas::dibujarBotonTexturizado(58.0f, y + 4.0f, 204.0f, 18.0f, 0.40f, IndiceSpriteUiHud::UiBarraRiel, gestorSprites);
+            const float w = 198.0f * (static_cast<float>(vals[c]) / 255.0f);
+            if (w > 1.0f) {
+                C2D_DrawRectSolid(61.0f, y + 6.0f, 0.45f, w, 14.0f, coloresBarra[c]);
+            }
         }
     } else if (pestanaPersonalizar_ == 2) {
         // Pestana 2: Musica y SFX desde SD
-        C2D_DrawRectSolid(14.0f, 36.0f, 0.35f, 110.0f, 22.0f, (subgrupoLista_ == 0) ? COLOR_TARJETA_ACTIVA : COLOR_BOTON_OSCURO);
+        InterfazPantallas::dibujarBotonTexturizado(14.0f, 36.0f, 110.0f, 22.0f, 0.35f,
+                                                   (subgrupoLista_ == 0) ? IndiceSpriteUiHud::UiPestanaActiva : IndiceSpriteUiHud::UiPestanaInactiva,
+                                                   gestorSprites);
         dibujarTextoSimple(buferTexto, 36.0f, 40.0f, 0.40f, COLOR_TEXTO_CREMA, "Musica", 0.55f);
 
-        C2D_DrawRectSolid(130.0f, 36.0f, 0.35f, 100.0f, 22.0f, (subgrupoLista_ == 1) ? COLOR_TARJETA_ACTIVA : COLOR_BOTON_OSCURO);
+        InterfazPantallas::dibujarBotonTexturizado(130.0f, 36.0f, 100.0f, 22.0f, 0.35f,
+                                                   (subgrupoLista_ == 1) ? IndiceSpriteUiHud::UiPestanaActiva : IndiceSpriteUiHud::UiPestanaInactiva,
+                                                   gestorSprites);
         dibujarTextoSimple(buferTexto, 158.0f, 40.0f, 0.40f, COLOR_TEXTO_CREMA, "SFX", 0.55f);
 
-        C2D_DrawRectSolid(236.0f, 36.0f, 0.35f, 70.0f, 22.0f, COLOR_BOTON_VERDE);
+        InterfazPantallas::dibujarBotonTexturizado(236.0f, 36.0f, 70.0f, 22.0f, 0.35f, IndiceSpriteUiHud::UiBotonVerde, gestorSprites);
         dibujarTextoSimple(buferTexto, 242.0f, 40.0f, 0.38f, COLOR_TEXTO_CREMA, "Y:Test", 0.55f);
 
         const auto& lista = (subgrupoLista_ == 0) ? listaMusicaSD_ : listaSfxSD_;
@@ -1044,23 +1082,29 @@ void EscenasArcadeYPersonalizar::dibujarPersonalizarInferior(C2D_TextBuf buferTe
         for (int i = 0; i < static_cast<int>(lista.size()) && i < 5; ++i) {
             const float by = 64.0f + i * 27.0f;
             const bool act = (i == sel);
-            C2D_DrawRectSolid(14.0f, by, 0.35f, 292.0f, 24.0f, act ? COLOR_BOTON_VERDE : COLOR_TARJETA);
-            if (act) dibujarMarco(14.0f, by, 292.0f, 24.0f, 1.5f, 0.40f, COLOR_BORDE_DORADO);
+            InterfazPantallas::dibujarBotonTexturizado(14.0f, by, 292.0f, 24.0f, 0.35f,
+                                                       act ? IndiceSpriteUiHud::UiBotonVerde : IndiceSpriteUiHud::UiBotonOscuro,
+                                                       gestorSprites);
             dibujarTextoSimple(buferTexto, 22.0f, by + 4.0f, 0.42f, COLOR_TEXTO_CREMA, lista[static_cast<std::size_t>(i)].etiqueta.c_str(), 0.55f);
         }
     } else if (pestanaPersonalizar_ == 3) {
         // Pestana 3: Piezas, Accesorios, Portada (menu.t3x) y Titulo Inicio (swkbd)
-        C2D_DrawRectSolid(10.0f, 36.0f, 0.35f, 66.0f, 22.0f, (subgrupoLista_ == 0) ? COLOR_TARJETA_ACTIVA : COLOR_BOTON_OSCURO);
+        InterfazPantallas::dibujarBotonTexturizado(10.0f, 36.0f, 66.0f, 22.0f, 0.35f,
+                                                   (subgrupoLista_ == 0) ? IndiceSpriteUiHud::UiPestanaActiva : IndiceSpriteUiHud::UiPestanaInactiva,
+                                                   gestorSprites);
         dibujarTextoSimple(buferTexto, 19.0f, 40.0f, 0.38f, COLOR_TEXTO_CREMA, "Piezas", 0.55f);
 
-        C2D_DrawRectSolid(80.0f, 36.0f, 0.35f, 66.0f, 22.0f, (subgrupoLista_ == 1) ? COLOR_TARJETA_ACTIVA : COLOR_BOTON_OSCURO);
+        InterfazPantallas::dibujarBotonTexturizado(80.0f, 36.0f, 66.0f, 22.0f, 0.35f,
+                                                   (subgrupoLista_ == 1) ? IndiceSpriteUiHud::UiPestanaActiva : IndiceSpriteUiHud::UiPestanaInactiva,
+                                                   gestorSprites);
         dibujarTextoSimple(buferTexto, 94.0f, 40.0f, 0.38f, COLOR_TEXTO_CREMA, "Acc.", 0.55f);
 
-        C2D_DrawRectSolid(150.0f, 36.0f, 0.35f, 72.0f, 22.0f, (subgrupoLista_ == 2) ? COLOR_TARJETA_ACTIVA : COLOR_BOTON_OSCURO);
+        InterfazPantallas::dibujarBotonTexturizado(150.0f, 36.0f, 72.0f, 22.0f, 0.35f,
+                                                   (subgrupoLista_ == 2) ? IndiceSpriteUiHud::UiPestanaActiva : IndiceSpriteUiHud::UiPestanaInactiva,
+                                                   gestorSprites);
         dibujarTextoSimple(buferTexto, 158.0f, 40.0f, 0.38f, COLOR_TEXTO_CREMA, "Portada", 0.55f);
 
-        C2D_DrawRectSolid(226.0f, 36.0f, 0.35f, 84.0f, 22.0f, COLOR_BOTON_VERDE);
-        dibujarMarco(226.0f, 36.0f, 84.0f, 22.0f, 1.5f, 0.40f, COLOR_BORDE_DORADO);
+        InterfazPantallas::dibujarBotonTexturizado(226.0f, 36.0f, 84.0f, 22.0f, 0.35f, IndiceSpriteUiHud::UiBotonVerde, gestorSprites);
         dibujarTextoSimple(buferTexto, 232.0f, 40.0f, 0.36f, COLOR_TEXTO_CREMA, "Titulo Inicio", 0.55f);
 
         const auto& lista = (subgrupoLista_ == 0)
@@ -1072,30 +1116,33 @@ void EscenasArcadeYPersonalizar::dibujarPersonalizarInferior(C2D_TextBuf buferTe
         for (int i = 0; i < static_cast<int>(lista.size()) && i < 5; ++i) {
             const float by = 64.0f + i * 27.0f;
             const bool act = (i == sel);
-            C2D_DrawRectSolid(14.0f, by, 0.35f, 292.0f, 24.0f, act ? COLOR_BOTON_VERDE : COLOR_TARJETA);
-            if (act) dibujarMarco(14.0f, by, 292.0f, 24.0f, 1.5f, 0.40f, COLOR_BORDE_DORADO);
+            InterfazPantallas::dibujarBotonTexturizado(14.0f, by, 292.0f, 24.0f, 0.35f,
+                                                       act ? IndiceSpriteUiHud::UiBotonVerde : IndiceSpriteUiHud::UiBotonOscuro,
+                                                       gestorSprites);
             dibujarTextoSimple(buferTexto, 22.0f, by + 4.0f, 0.42f, COLOR_TEXTO_CREMA, lista[static_cast<std::size_t>(i)].etiqueta.c_str(), 0.55f);
         }
     } else if (pestanaPersonalizar_ == 4) {
         // Pestana 4: Botones [+Crear] [Editar] [Jugar] [QR] + Lista de Bots instalados
-        C2D_DrawRectSolid(10.0f, 36.0f, 0.35f, 68.0f, 22.0f, COLOR_TARJETA_ACTIVA);
+        InterfazPantallas::dibujarBotonTexturizado(10.0f, 36.0f, 68.0f, 22.0f, 0.35f, IndiceSpriteUiHud::UiBotonActivo, gestorSprites);
         dibujarTextoSimple(buferTexto, 16.0f, 40.0f, 0.38f, COLOR_TEXTO_CREMA, "+Crear", 0.55f);
 
-        C2D_DrawRectSolid(82.0f, 36.0f, 0.35f, 68.0f, 22.0f,
-                          listaBotsSD_.empty() ? COLOR_BOTON_BLOQ : COLOR_BOTON_OSCURO);
+        InterfazPantallas::dibujarBotonTexturizado(82.0f, 36.0f, 68.0f, 22.0f, 0.35f,
+                                                   listaBotsSD_.empty() ? IndiceSpriteUiHud::UiBotonBloqueado : IndiceSpriteUiHud::UiBotonOscuro,
+                                                   gestorSprites);
         dibujarTextoSimple(buferTexto, 92.0f, 40.0f, 0.38f, COLOR_TEXTO_CREMA, "Editar", 0.55f);
 
-        C2D_DrawRectSolid(154.0f, 36.0f, 0.35f, 88.0f, 22.0f,
-                          listaBotsSD_.empty() ? COLOR_BOTON_BLOQ : COLOR_BOTON_VERDE);
-        if (!listaBotsSD_.empty()) dibujarMarco(154.0f, 36.0f, 88.0f, 22.0f, 1.5f, 0.40f, COLOR_BORDE_DORADO);
+        InterfazPantallas::dibujarBotonTexturizado(154.0f, 36.0f, 88.0f, 22.0f, 0.35f,
+                                                   listaBotsSD_.empty() ? IndiceSpriteUiHud::UiBotonBloqueado : IndiceSpriteUiHud::UiBotonVerde,
+                                                   gestorSprites);
         dibujarTextoSimple(buferTexto, 164.0f, 40.0f, 0.38f, COLOR_TEXTO_CREMA, "Jugar (A)", 0.55f);
 
-        C2D_DrawRectSolid(246.0f, 36.0f, 0.35f, 64.0f, 22.0f,
-                          listaBotsSD_.empty() ? COLOR_BOTON_BLOQ : COLOR_BOTON_OSCURO);
+        InterfazPantallas::dibujarBotonTexturizado(246.0f, 36.0f, 64.0f, 22.0f, 0.35f,
+                                                   listaBotsSD_.empty() ? IndiceSpriteUiHud::UiBotonBloqueado : IndiceSpriteUiHud::UiBotonOscuro,
+                                                   gestorSprites);
         dibujarTextoSimple(buferTexto, 256.0f, 40.0f, 0.38f, COLOR_TEXTO_DORADO, "Ver QR", 0.55f);
 
         if (listaBotsSD_.empty()) {
-            C2D_DrawRectSolid(14.0f, 68.0f, 0.35f, 292.0f, 96.0f, COLOR_TARJETA);
+            InterfazPantallas::dibujarCajaInterior(14.0f, 68.0f, 292.0f, 96.0f, 0.35f);
             dibujarTextoSimple(buferTexto, 26.0f, 82.0f, 0.45f, COLOR_TEXTO_DORADO, "No hay Bots personalizados.", 0.55f);
             dibujarTextoSimple(buferTexto, 26.0f, 108.0f, 0.40f, COLOR_TEXTO_CREMA, "Pulsa '+Crear' arriba o", 0.55f);
             dibujarTextoSimple(buferTexto, 26.0f, 128.0f, 0.40f, COLOR_TEXTO_CREMA, "'Escanear QR' abajo.", 0.55f);
@@ -1103,8 +1150,9 @@ void EscenasArcadeYPersonalizar::dibujarPersonalizarInferior(C2D_TextBuf buferTe
             for (int i = 0; i < static_cast<int>(listaBotsSD_.size()) && i < 5; ++i) {
                 const float by = 64.0f + i * 27.0f;
                 const bool act = (i == indiceBotSel_);
-                C2D_DrawRectSolid(14.0f, by, 0.35f, 292.0f, 24.0f, act ? COLOR_TARJETA_ACTIVA : COLOR_TARJETA);
-                if (act) dibujarMarco(14.0f, by, 292.0f, 24.0f, 1.5f, 0.40f, COLOR_BORDE_DORADO);
+                InterfazPantallas::dibujarBotonTexturizado(14.0f, by, 292.0f, 24.0f, 0.35f,
+                                                           act ? IndiceSpriteUiHud::UiBotonActivo : IndiceSpriteUiHud::UiBotonOscuro,
+                                                           gestorSprites);
                 char lineaBot[80];
                 std::snprintf(lineaBot, sizeof(lineaBot), "%s (%d ELO | Nv.%d)",
                               listaBotsSD_[static_cast<std::size_t>(i)].nombre.c_str(),
@@ -1118,44 +1166,38 @@ void EscenasArcadeYPersonalizar::dibujarPersonalizarInferior(C2D_TextBuf buferTe
         if (creandoBot_) {
             C2D_DrawRectSolid(0.0f, 0.0f, 0.85f, 320.0f, 240.0f, C2D_Color32(10, 12, 16, 210));
             InterfazPantallas::dibujarPanelNineSlice(8.0f, 8.0f, 304.0f, 224.0f, 0.87f, gestorSprites);
-            C2D_DrawRectSolid(14.0f, 14.0f, 0.89f, 292.0f, 212.0f, COLOR_FONDO_INTERIOR);
+            InterfazPantallas::dibujarCajaInterior(14.0f, 14.0f, 292.0f, 212.0f, 0.89f);
 
             dibujarTextoSimple(buferTexto, 72.0f, 15.0f, 0.48f, COLOR_TEXTO_DORADO,
                                botEditId_.empty() ? "Crear Bot Propio" : "Editar Bot Propio", 0.95f);
 
-            C2D_DrawRectSolid(16.0f, 36.0f, 0.91f, 288.0f, 24.0f, COLOR_BOTON_OSCURO);
+            InterfazPantallas::dibujarBotonTexturizado(16.0f, 36.0f, 288.0f, 24.0f, 0.91f, IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
             char lblNom[64];
             std::snprintf(lblNom, sizeof(lblNom), "Nombre: %s", botNuevoNombre_.c_str());
             dibujarTextoSimple(buferTexto, 24.0f, 40.0f, 0.42f, COLOR_TEXTO_CREMA, lblNom, 0.95f);
 
-            C2D_DrawRectSolid(16.0f, 64.0f, 0.91f, 288.0f, 24.0f, COLOR_BOTON_OSCURO);
+            InterfazPantallas::dibujarBotonTexturizado(16.0f, 64.0f, 288.0f, 24.0f, 0.91f, IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
             char lblFra[80];
             std::snprintf(lblFra, sizeof(lblFra), "Frase: %s", botNuevoFrase_.c_str());
             dibujarTextoSimple(buferTexto, 24.0f, 68.0f, 0.40f, COLOR_TEXTO_CREMA, lblFra, 0.95f);
 
             // Avatar (- / +)
-            C2D_DrawRectSolid(16.0f, 92.0f, 0.91f, 40.0f, 24.0f, COLOR_BOTON_OSCURO);
-            C2D_DrawRectSolid(264.0f, 92.0f, 0.91f, 40.0f, 24.0f, COLOR_BOTON_OSCURO);
-            dibujarTextoSimple(buferTexto, 31.0f, 95.0f, 0.46f, COLOR_TEXTO_CREMA, "-", 0.95f);
-            dibujarTextoSimple(buferTexto, 279.0f, 95.0f, 0.46f, COLOR_TEXTO_CREMA, "+", 0.95f);
+            InterfazPantallas::dibujarBotonTexturizado(16.0f, 92.0f, 40.0f, 24.0f, 0.91f, IndiceSpriteUiHud::UiCtrlMenos, gestorSprites);
+            InterfazPantallas::dibujarBotonTexturizado(264.0f, 92.0f, 40.0f, 24.0f, 0.91f, IndiceSpriteUiHud::UiCtrlMas, gestorSprites);
             char lblAv[40];
             std::snprintf(lblAv, sizeof(lblAv), "Modelo generico #%d/5", botNuevoAvatar_ + 1);
             dibujarTextoSimple(buferTexto, 72.0f, 96.0f, 0.42f, COLOR_TEXTO_DORADO, lblAv, 0.95f);
 
             // Fuerza / Skill Level 0..20 (- / +)
-            C2D_DrawRectSolid(16.0f, 120.0f, 0.91f, 40.0f, 24.0f, COLOR_BOTON_OSCURO);
-            C2D_DrawRectSolid(264.0f, 120.0f, 0.91f, 40.0f, 24.0f, COLOR_BOTON_OSCURO);
-            dibujarTextoSimple(buferTexto, 31.0f, 123.0f, 0.46f, COLOR_TEXTO_CREMA, "-", 0.95f);
-            dibujarTextoSimple(buferTexto, 279.0f, 123.0f, 0.46f, COLOR_TEXTO_CREMA, "+", 0.95f);
+            InterfazPantallas::dibujarBotonTexturizado(16.0f, 120.0f, 40.0f, 24.0f, 0.91f, IndiceSpriteUiHud::UiCtrlMenos, gestorSprites);
+            InterfazPantallas::dibujarBotonTexturizado(264.0f, 120.0f, 40.0f, 24.0f, 0.91f, IndiceSpriteUiHud::UiCtrlMas, gestorSprites);
             char lblSk[48];
             std::snprintf(lblSk, sizeof(lblSk), "Skill %d (~%d ELO)", botNuevoSkill_, 600 + botNuevoSkill_ * 100);
             dibujarTextoSimple(buferTexto, 76.0f, 124.0f, 0.42f, COLOR_TEXTO_EXITO, lblSk, 0.95f);
 
-            // Foto SD (- / +) y Boton Foto Camara (cam:u)
-            C2D_DrawRectSolid(16.0f, 148.0f, 0.91f, 34.0f, 26.0f, COLOR_BOTON_OSCURO);
-            C2D_DrawRectSolid(174.0f, 148.0f, 0.91f, 34.0f, 26.0f, COLOR_BOTON_OSCURO);
-            dibujarTextoSimple(buferTexto, 29.0f, 152.0f, 0.46f, COLOR_TEXTO_CREMA, "<", 0.95f);
-            dibujarTextoSimple(buferTexto, 187.0f, 152.0f, 0.46f, COLOR_TEXTO_CREMA, ">", 0.95f);
+            // Foto SD (< / >) y Boton Foto Camara (cam:u)
+            InterfazPantallas::dibujarBotonTexturizado(16.0f, 148.0f, 34.0f, 26.0f, 0.91f, IndiceSpriteUiHud::UiCtrlIzq, gestorSprites);
+            InterfazPantallas::dibujarBotonTexturizado(174.0f, 148.0f, 34.0f, 26.0f, 0.91f, IndiceSpriteUiHud::UiCtrlDer, gestorSprites);
 
             const std::string fotoTxt = (!fotosDisponiblesSD_.empty() &&
                                          indiceFotoBotSel_ < static_cast<int>(fotosDisponiblesSD_.size()) &&
@@ -1164,30 +1206,29 @@ void EscenasArcadeYPersonalizar::dibujarPersonalizarInferior(C2D_TextBuf buferTe
                                             : "Sin foto SD";
             dibujarTextoSimple(buferTexto, 56.0f, 154.0f, 0.36f, COLOR_TEXTO_CREMA, fotoTxt.c_str(), 0.95f);
 
-            C2D_DrawRectSolid(212.0f, 148.0f, 0.91f, 92.0f, 26.0f, COLOR_TARJETA_ACTIVA);
-            dibujarMarco(212.0f, 148.0f, 92.0f, 26.0f, 1.5f, 0.93f, COLOR_BORDE_DORADO);
+            InterfazPantallas::dibujarBotonTexturizado(212.0f, 148.0f, 92.0f, 26.0f, 0.91f, IndiceSpriteUiHud::UiBotonActivo, gestorSprites);
             dibujarTextoSimple(buferTexto, 218.0f, 153.0f, 0.36f, COLOR_TEXTO_DORADO, "Foto Camara", 0.95f);
 
-            C2D_DrawRectSolid(16.0f, 186.0f, 0.92f, 132.0f, 30.0f, COLOR_BOTON_OSCURO);
+            InterfazPantallas::dibujarBotonTexturizado(16.0f, 186.0f, 132.0f, 30.0f, 0.92f, IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
             dibujarTextoSimple(buferTexto, 44.0f, 192.0f, 0.45f, COLOR_TEXTO_CREMA, "Cancelar", 0.96f);
 
-            C2D_DrawRectSolid(160.0f, 186.0f, 0.92f, 144.0f, 30.0f, COLOR_BOTON_VERDE);
-            dibujarMarco(160.0f, 186.0f, 144.0f, 30.0f, 1.5f, 0.94f, COLOR_BORDE_DORADO);
+            InterfazPantallas::dibujarBotonTexturizado(160.0f, 186.0f, 144.0f, 30.0f, 0.92f, IndiceSpriteUiHud::UiBotonVerde, gestorSprites);
             dibujarTextoSimple(buferTexto, 182.0f, 192.0f, 0.45f, COLOR_TEXTO_CREMA, "Guardar Bot", 0.96f);
             return;
         }
     }
 
     // Barra inferior fija: [Restablecer] [Escanear QR] [Guardar]
-    C2D_DrawRectSolid(8.0f, 206.0f, 0.40f, 88.0f, 26.0f, COLOR_BOTON_OSCURO);
+    InterfazPantallas::dibujarBotonTexturizado(8.0f, 206.0f, 88.0f, 26.0f, 0.40f, IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
     dibujarTextoSimple(buferTexto, 14.0f, 211.0f, 0.40f, COLOR_TEXTO_CREMA, "Restablec.", 0.55f);
 
-    C2D_DrawRectSolid(102.0f, 206.0f, 0.40f, 114.0f, 26.0f, gestorQr.estaEscaneando() ? COLOR_TARJETA_ACTIVA : COLOR_BOTON_OSCURO);
-    dibujarMarco(102.0f, 206.0f, 114.0f, 26.0f, 1.5f, 0.45f, COLOR_BORDE_DORADO);
+    InterfazPantallas::dibujarBotonTexturizado(102.0f, 206.0f, 114.0f, 26.0f, 0.40f,
+                                               gestorQr.estaEscaneando() ? IndiceSpriteUiHud::UiBotonActivo : IndiceSpriteUiHud::UiBotonOscuro,
+                                               gestorSprites);
     dibujarTextoSimple(buferTexto, 110.0f, 211.0f, 0.40f, COLOR_TEXTO_DORADO,
                        gestorQr.estaEscaneando() ? "Detener QR" : "Escanear QR", 0.55f);
 
-    C2D_DrawRectSolid(222.0f, 206.0f, 0.40f, 90.0f, 26.0f, COLOR_BOTON_VERDE);
+    InterfazPantallas::dibujarBotonTexturizado(222.0f, 206.0f, 90.0f, 26.0f, 0.40f, IndiceSpriteUiHud::UiBotonVerde, gestorSprites);
     dibujarTextoSimple(buferTexto, 236.0f, 211.0f, 0.42f, COLOR_TEXTO_CREMA, "Guardar", 0.55f);
 
     // Overlay de confirmacion / progreso de descarga de Pack HTTPS
@@ -1195,7 +1236,7 @@ void EscenasArcadeYPersonalizar::dibujarPersonalizarInferior(C2D_TextBuf buferTe
     if (estadoPack == EstadoDescargaPack::EsperandoConfirmacion) {
         C2D_DrawRectSolid(0.0f, 0.0f, 0.88f, 320.0f, 240.0f, C2D_Color32(10, 12, 16, 190));
         InterfazPantallas::dibujarPanelNineSlice(20.0f, 44.0f, 280.0f, 152.0f, 0.90f, gestorSprites);
-        C2D_DrawRectSolid(29.0f, 53.0f, 0.92f, 262.0f, 134.0f, COLOR_FONDO_INTERIOR);
+        InterfazPantallas::dibujarCajaInterior(29.0f, 53.0f, 262.0f, 134.0f, 0.92f);
 
         const ManifiestoPackQR man = gestorPacks.obtenerManifiestoPendiente();
         dibujarTextoSimple(buferTexto, 40.0f, 62.0f, 0.50f, COLOR_TEXTO_DORADO, "Confirmar descarga", 0.96f);
@@ -1206,22 +1247,20 @@ void EscenasArcadeYPersonalizar::dibujarPersonalizarInferior(C2D_TextBuf buferTe
         std::snprintf(lineaInc, sizeof(lineaInc), "Incluye: %s (%u)", man.resumenContenido.c_str(), static_cast<unsigned>(man.archivos.size()));
         dibujarTextoSimple(buferTexto, 40.0f, 114.0f, 0.42f, COLOR_TEXTO_EXITO, lineaInc, 0.96f);
 
-        C2D_DrawRectSolid(40.0f, 152.0f, 0.94f, 114.0f, 30.0f, COLOR_BOTON_OSCURO);
+        InterfazPantallas::dibujarBotonTexturizado(40.0f, 152.0f, 114.0f, 30.0f, 0.94f, IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
         dibujarTextoSimple(buferTexto, 58.0f, 158.0f, 0.44f, COLOR_TEXTO_CREMA, "B: Cancelar", 0.98f);
 
-        C2D_DrawRectSolid(166.0f, 152.0f, 0.94f, 114.0f, 30.0f, COLOR_BOTON_VERDE);
-        dibujarMarco(166.0f, 152.0f, 114.0f, 30.0f, 1.5f, 0.96f, COLOR_BORDE_DORADO);
+        InterfazPantallas::dibujarBotonTexturizado(166.0f, 152.0f, 114.0f, 30.0f, 0.94f, IndiceSpriteUiHud::UiBotonVerde, gestorSprites);
         dibujarTextoSimple(buferTexto, 178.0f, 158.0f, 0.44f, COLOR_TEXTO_CREMA, "A: Descargar", 0.98f);
     } else if (estadoPack == EstadoDescargaPack::DescargandoManifiesto || estadoPack == EstadoDescargaPack::DescargandoArchivos) {
         C2D_DrawRectSolid(0.0f, 0.0f, 0.88f, 320.0f, 240.0f, C2D_Color32(10, 12, 16, 190));
         InterfazPantallas::dibujarPanelNineSlice(24.0f, 60.0f, 272.0f, 132.0f, 0.90f, gestorSprites);
-        C2D_DrawRectSolid(33.0f, 69.0f, 0.92f, 254.0f, 114.0f, COLOR_FONDO_INTERIOR);
+        InterfazPantallas::dibujarCajaInterior(33.0f, 69.0f, 254.0f, 114.0f, 0.92f);
 
         dibujarTextoSimple(buferTexto, 44.0f, 80.0f, 0.48f, COLOR_TEXTO_DORADO, "Descargando Pack...", 0.96f);
         dibujarTextoSimple(buferTexto, 44.0f, 108.0f, 0.40f, COLOR_TEXTO_CREMA, gestorPacks.obtenerMensajeEstado().c_str(), 0.96f);
 
-        C2D_DrawRectSolid(96.0f, 154.0f, 0.94f, 128.0f, 28.0f, COLOR_BOTON_OSCURO);
-        dibujarMarco(96.0f, 154.0f, 128.0f, 28.0f, 1.5f, 0.96f, COLOR_BORDE_DORADO);
+        InterfazPantallas::dibujarBotonTexturizado(96.0f, 154.0f, 128.0f, 28.0f, 0.94f, IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
         dibujarTextoSimple(buferTexto, 118.0f, 159.0f, 0.44f, COLOR_TEXTO_CREMA, "B: Cancelar", 0.98f);
     }
 }

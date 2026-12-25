@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <citro2d.h>
 #include <cstdint>
 #include <string>
@@ -63,7 +64,9 @@ struct PaletaTemaRGB {
  */
 class GestorDeProgreso {
 public:
-    static constexpr int TOTAL_COSMETICOS = 8;
+    static constexpr int TOTAL_COSMETICOS       = 8;
+    static constexpr int TOTAL_BLOQUES_ACADEMIA = 8;
+    static constexpr int TOTAL_TANDAS_ACADEMIA  = 23;
 
     bool cargarDesdeSD();
     bool guardarEnSD() const;
@@ -82,6 +85,24 @@ public:
     bool estaLeccionCompletada(int idLeccion) const;
     bool fueLeccionSinPistas(int idLeccion) const;
     int  contarLeccionesCompletadasEnRango(int idInicio, int idFin) const;
+
+    // Progreso modular de la Academia de 8 Bloques (23 tandas, 135 lecciones + 8 Logros Reales)
+    void registrarLeccionAcademia(int bloque,
+                                  int tandaGlobal,
+                                  int indiceEnTanda,
+                                  int totalEnTanda,
+                                  int tandaInicioBloque,
+                                  int cantidadTandasBloque,
+                                  bool& outTandaRecienCompletada,
+                                  bool& outLogroBloqueRecienDesbloqueado);
+    bool estaLeccionTandaCompletada(int tandaGlobal, int indiceEnTanda) const;
+    int  contarLeccionesTandaCompletadas(int tandaGlobal, int totalEnTanda) const;
+    int  contarLeccionesBloqueCompletadas(int tandaInicioBloque, int cantidadTandasBloque, int tamanoTanda) const;
+    bool estaTandaCompletada(int tandaGlobal) const;
+    bool estaTandaDesbloqueada(int tandaGlobal, int tandaInicioBloque) const;
+    bool tieneLogroBloque(int bloque) const;
+    int  contarLogrosBloque() const;
+    static const char* obtenerNombreLogroBloque(int bloque);
 
     bool estaCosmeticoDesbloqueado(int indiceCeroA7) const;
     int  obtenerPuntosTotalesDesbloqueo() const;
@@ -131,6 +152,9 @@ private:
     uint32_t      mascaraDesbloqueados_        = 0x03; // Primeros 2 cosmeticos disponibles desde el inicio
     uint32_t      mascaraLeccionesCompletadas_ = 0;    // Bit (id-1): leccion completada
     uint32_t      mascaraLeccionesSinPistas_   = 0;    // Bit (id-1): completada sin errores ni solucion
+    uint32_t      mascaraTandasCompletadas_    = 0;    // Bits 0..22: tanda completada en Academia
+    uint8_t       mascaraLogrosBloque_         = 0;    // Bits 0..7: logro real por bloque completado
+    std::array<uint16_t, TOTAL_TANDAS_ACADEMIA> mascaraLeccionesTanda_{};
     PaletaTemaRGB paleta_;
 
     std::string   rutaMusicaPersonalizada_;

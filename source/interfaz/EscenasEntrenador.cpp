@@ -62,19 +62,38 @@ int extraerEnteroJsonSimple(const std::string& bloque, const std::string& clave,
     return std::atoi(bloque.c_str() + pos + 1);
 }
 
-struct InfoModuloEntrenador {
+struct InfoBloqueAcademia {
     const char* nombreCorto;
     const char* subtitulo;
-    int         idInicio;
-    int         idFin;
+    int         tandaInicioGlobal; // 0..22
+    int         cantidadTandas;    // 2, 3 o 4
+    int         tamanoTanda;       // 5 o 10
 };
 
-constexpr InfoModuloEntrenador MODULOS_ENTRENADOR[4] = {
-    {"1. Mates Basicos",    "Metodo Capablanca: escalerilla, pasillo y coz", 1,  6},
-    {"2. Tactica Esencial", "Horquilla, clavada, descubierta y atraccion",   7, 12},
-    {"3. Apertura Solida",  "Centro, desarrollo, enroque y defensa",        13, 17},
-    {"4. Finales Practicos","Cuadrado, oposicion, peon pasado y ahogado",   18, 22}
+constexpr InfoBloqueAcademia BLOQUES_ACADEMIA[8] = {
+    {"0. Primeros Pasos", "Movimiento, capturas, valor y defensa basica.",          0, 3,  5},
+    {"1. Jaque y Reglas", "3 salidas de jaque, mate/ahogado, enroque y al paso.",   3, 3,  5},
+    {"2. Mates Clasicos", "Capablanca: escalerilla, pasillo, arabe, coz y Boden.",  6, 3,  5},
+    {"3. Aperturas",      "Centro y lineas reales: Italiana, Espanola, Siciliana.", 9, 4,  5},
+    {"4. Tactica I",      "Horquillas, clavadas, descubiertas, doble jaque y X.",  13, 2, 10},
+    {"5. Tactica II",     "Desviacion, atraccion, sobrecarga y mates en 2-3.",     15, 2, 10},
+    {"6. Estrategia",     "Columnas abiertas, puestos avanzados y ataque al rey.", 17, 3,  5},
+    {"7. Finales Libro",  "Cuadrado, oposicion, Philidor, Lucena y ahogado.",      20, 3,  5}
 };
+
+constexpr int TOTAL_LECCIONES_ACADEMIA = 135;
+
+int contarTotalLeccionesAcademiaCompletadas(const GestorDeProgreso& progreso) {
+    int suma = 0;
+    for (int b = 0; b < 8; ++b) {
+        suma += progreso.contarLeccionesBloqueCompletadas(
+            BLOQUES_ACADEMIA[b].tandaInicioGlobal,
+            BLOQUES_ACADEMIA[b].cantidadTandas,
+            BLOQUES_ACADEMIA[b].tamanoTanda
+        );
+    }
+    return suma;
+}
 
 const uint32_t COLOR_CAJA_DIALOGO = C2D_Color32(24, 15, 10, 224);
 
@@ -242,80 +261,87 @@ AccionSelectorBot EscenasEntrenador::actualizarSelectorBot(const EstadoEntrada& 
 
 void EscenasEntrenador::dibujarSelectorBotSuperior(C2D_TextBuf buferTexto,
                                                    const GestorDeSprites& gestorSprites) {
-    C2D_DrawRectSolid(0.0f, 0.0f, 0.05f, 400.0f, 240.0f, COLOR_FONDO);
+    InterfazPantallas::dibujarPanelSuperiorDecorado(0.0f, 0.0f, 400.0f, 240.0f, 0.20f, gestorSprites);
     const auto& listaActiva = (pestanaSelectorBot_ == 0) ? catalogoRivalesBase_ : catalogoMisBots_;
-    InterfazPantallas::dibujarPanelNineSlice(20.0f, 22.0f, 360.0f, 196.0f, 0.35f, gestorSprites);
 
     if (listaActiva.empty() || indiceRivalSeleccionado_ >= static_cast<int>(listaActiva.size())) {
-        C2D_DrawRectSolid(32.0f, 34.0f, 0.45f, 336.0f, 172.0f, COLOR_BOTON_OSCURO);
-        dibujarTextoSimple(buferTexto, 52.0f, 70.0f, 0.54f, COLOR_TEXTO_DORADO, "No tienes Bots propios aun", 0.70f);
-        dibujarTextoSimple(buferTexto, 52.0f, 108.0f, 0.44f, COLOR_TEXTO_CLARO,
-                           "Ve a Personalizar -> Bots para crear", 0.70f);
-        dibujarTextoSimple(buferTexto, 52.0f, 130.0f, 0.44f, COLOR_TEXTO_CLARO,
-                           "uno o escanear un codigo QR.", 0.70f);
+        InterfazPantallas::dibujarCabeceraTitulo(36.0f, 18.0f, 328.0f, 42.0f, 0.45f, gestorSprites);
+        dibujarTextoSimple(buferTexto, 84.0f, 27.0f, 0.66f, COLOR_TEXTO_DORADO, "Mis Bots Propios", 0.70f);
+        InterfazPantallas::dibujarTarjetaInfo(26.0f, 74.0f, 348.0f, 136.0f, 0.45f, gestorSprites);
+        dibujarTextoSimple(buferTexto, 44.0f, 92.0f, 0.56f, COLOR_TEXTO_DORADO, "No tienes Bots propios aun", 0.70f);
+        InterfazPantallas::dibujarTextoEnvuelto(buferTexto, 44.0f, 124.0f, 312.0f, 0.52f, COLOR_TEXTO_CLARO,
+                                                "Ve a Personalizar -> Bots para crear uno o escanear un QR.", 2, 20.0f, 0.70f);
         return;
     }
 
     const PerfilRivalBot& rival = listaActiva[static_cast<std::size_t>(indiceRivalSeleccionado_)];
 
+    InterfazPantallas::dibujarTarjetaInfo(20.0f, 16.0f, 360.0f, 108.0f, 0.45f, gestorSprites);
     bool dibujoFotoPropia = false;
     if (rival.rutaFotoPersonalizada != nullptr && rival.rutaFotoPersonalizada[0] != '\0') {
         if (fotoBotPreview_.cargarDesdeNombreSD(rival.rutaFotoPersonalizada)) {
-            C2D_DrawImageAt(fotoBotPreview_.obtenerImagen(), 40.0f, 48.0f, 0.60f, nullptr, 1.125f, 1.125f);
+            C2D_DrawImageAt(fotoBotPreview_.obtenerImagen(), 34.0f, 32.0f, 0.60f, nullptr, 1.15f, 1.15f);
             dibujoFotoPropia = true;
         }
     }
     if (!dibujoFotoPropia && gestorSprites.tieneHojaPersonajes()) {
-        C2D_DrawImageAt(gestorSprites.obtenerImagenPersonaje(rival.avatar), 40.0f, 48.0f, 0.60f, nullptr, 1.5f, 1.5f);
+        const IndiceSpritePersonaje avatarVis = rival.desbloqueadoAhora
+                                                    ? rival.avatar
+                                                    : IndiceSpritePersonaje::RivalBloqueado;
+        C2D_DrawImageAt(gestorSprites.obtenerImagenPersonaje(avatarVis), 34.0f, 32.0f, 0.60f, nullptr, 1.55f, 1.55f);
     }
 
-    dibujarTextoSimple(buferTexto, 126.0f, 46.0f, 0.62f, COLOR_TEXTO_OSCURO, rival.nombre, 0.70f);
+    dibujarTextoSimple(buferTexto, 120.0f, 26.0f, 0.66f, COLOR_TEXTO_DORADO, rival.nombre, 0.70f);
 
     char lineaElo[64];
-    std::snprintf(lineaElo, sizeof(lineaElo), "ELO: %d | Stockfish Nv.%d", rival.eloEstimado, rival.nivelSkillStockfish);
-    dibujarTextoSimple(buferTexto, 126.0f, 74.0f, 0.44f, COLOR_TEXTO_OSCURO, lineaElo, 0.70f);
+    std::snprintf(lineaElo, sizeof(lineaElo), "ELO %d | Stockfish Nv.%d", rival.eloEstimado, rival.nivelSkillStockfish);
+    dibujarTextoSimple(buferTexto, 120.0f, 58.0f, 0.50f, COLOR_TEXTO_CLARO, lineaElo, 0.70f);
 
     if (rival.etiquetaHorario != nullptr) {
         char lineaHora[80];
         std::snprintf(lineaHora, sizeof(lineaHora), "%s: %s",
                       rival.etiquetaHorario,
-                      rival.desbloqueadoAhora ? "DISPONIBLE" : "Cerrado por horario");
+                      rival.desbloqueadoAhora ? "DISPONIBLE" : "Cerrado");
         if (!rival.desbloqueadoAhora) {
-            C2D_DrawRectSolid(122.0f, 96.0f, 0.55f, 240.0f, 20.0f, COLOR_FONDO_ALERTA);
+            C2D_DrawRectSolid(118.0f, 84.0f, 0.55f, 246.0f, 24.0f, COLOR_FONDO_ALERTA);
         }
-        dibujarTextoSimple(buferTexto, 126.0f, 98.0f, 0.44f,
-                           rival.desbloqueadoAhora ? COLOR_TEXTO_OSCURO : COLOR_TEXTO_ALERTA,
+        dibujarTextoSimple(buferTexto, 120.0f, 86.0f, 0.48f,
+                           rival.desbloqueadoAhora ? COLOR_TEXTO_EXITO : COLOR_TEXTO_ALERTA,
                            lineaHora, 0.70f);
     }
 
-    C2D_DrawRectSolid(40.0f, 134.0f, 0.50f, 320.0f, 58.0f, COLOR_BOTON_OSCURO);
-    dibujarTextoSimple(buferTexto, 52.0f, 144.0f, 0.43f, COLOR_TEXTO_DORADO, rival.dialogoInicio, 0.70f);
-    dibujarTextoSimple(buferTexto, 52.0f, 168.0f, 0.37f, COLOR_TEXTO_SUAVE,
-                       "Toca un rival y pulsa Jugar (o A). B: Volver al menu.", 0.70f);
+    InterfazPantallas::dibujarTarjetaInfo(20.0f, 132.0f, 360.0f, 92.0f, 0.50f, gestorSprites);
+    InterfazPantallas::dibujarTextoEnvuelto(buferTexto, 36.0f, 142.0f, 328.0f, 0.52f, COLOR_TEXTO_DORADO, rival.dialogoInicio, 2, 20.0f, 0.70f);
+    dibujarTextoSimple(buferTexto, 36.0f, 192.0f, 0.46f, COLOR_TEXTO_SUAVE,
+                       "Toca un rival y pulsa Jugar (A) | B: Volver", 0.70f);
 }
 
 void EscenasEntrenador::dibujarSelectorBotInferior(C2D_TextBuf buferTexto,
                                                    const GestorDeSprites& gestorSprites) {
     C2D_DrawRectSolid(0.0f, 0.0f, 0.05f, 320.0f, 240.0f, COLOR_FONDO);
 
-    // Pestanas superiores: Escalera ELO vs Mis Bots (N)
-    C2D_DrawRectSolid(14.0f, 4.0f, 0.35f, 142.0f, 20.0f,
-                      (pestanaSelectorBot_ == 0) ? COLOR_TARJETA_ACTIVA : COLOR_BOTON_OSCURO);
-    if (pestanaSelectorBot_ == 0) dibujarMarco(14.0f, 4.0f, 142.0f, 20.0f, 1.5f, 0.40f, COLOR_BORDE_DORADO);
-    dibujarTextoSimple(buferTexto, 30.0f, 6.0f, 0.38f, COLOR_TEXTO_CLARO, "Escalera ELO", 0.60f);
+    // Pestanas superiores texturizadas: Escalera ELO vs Mis Bots (N)
+    InterfazPantallas::dibujarBotonTexturizado(
+        14.0f, 4.0f, 142.0f, 20.0f, 0.35f,
+        (pestanaSelectorBot_ == 0) ? IndiceSpriteUiHud::UiPestanaActiva : IndiceSpriteUiHud::UiPestanaInactiva,
+        gestorSprites
+    );
+    dibujarTextoSimple(buferTexto, 24.0f, 5.0f, 0.46f, COLOR_TEXTO_CLARO, "Escalera ELO", 0.60f);
 
-    C2D_DrawRectSolid(164.0f, 4.0f, 0.35f, 142.0f, 20.0f,
-                      (pestanaSelectorBot_ == 1) ? COLOR_TARJETA_ACTIVA : COLOR_BOTON_OSCURO);
-    if (pestanaSelectorBot_ == 1) dibujarMarco(164.0f, 4.0f, 142.0f, 20.0f, 1.5f, 0.40f, COLOR_BORDE_DORADO);
+    InterfazPantallas::dibujarBotonTexturizado(
+        164.0f, 4.0f, 142.0f, 20.0f, 0.35f,
+        (pestanaSelectorBot_ == 1) ? IndiceSpriteUiHud::UiPestanaActiva : IndiceSpriteUiHud::UiPestanaInactiva,
+        gestorSprites
+    );
     char lblMisBots[32];
     std::snprintf(lblMisBots, sizeof(lblMisBots), "Mis Bots (%u)", static_cast<unsigned>(catalogoMisBots_.size()));
-    dibujarTextoSimple(buferTexto, 184.0f, 6.0f, 0.38f, COLOR_TEXTO_DORADO, lblMisBots, 0.60f);
+    dibujarTextoSimple(buferTexto, 178.0f, 5.0f, 0.46f, COLOR_TEXTO_DORADO, lblMisBots, 0.60f);
 
     const auto& listaActiva = (pestanaSelectorBot_ == 0) ? catalogoRivalesBase_ : catalogoMisBots_;
     const int total = static_cast<int>(listaActiva.size());
 
     if (total == 0) {
-        C2D_DrawRectSolid(18.0f, 44.0f, 0.30f, 284.0f, 120.0f, COLOR_TARJETA);
+        InterfazPantallas::dibujarCajaInterior(18.0f, 44.0f, 284.0f, 120.0f, 0.30f);
         dibujarTextoSimple(buferTexto, 36.0f, 76.0f, 0.45f, COLOR_TEXTO_DORADO, "Sin bots creados aun.", 0.55f);
         dibujarTextoSimple(buferTexto, 36.0f, 106.0f, 0.40f, COLOR_TEXTO_CLARO, "Crea uno en Personalizar -> Bots.", 0.55f);
     } else {
@@ -325,18 +351,19 @@ void EscenasEntrenador::dibujarSelectorBotInferior(C2D_TextBuf buferTexto,
             const float ty = 28.0f + (i / 3) * 55.0f;
             const bool activo = (i == indiceRivalSeleccionado_);
 
-            const uint32_t fondo = !r.desbloqueadoAhora ? COLOR_BOTON_BLOQ
-                                                        : (activo ? COLOR_TARJETA_ACTIVA : COLOR_TARJETA);
-            C2D_DrawRectSolid(tx, ty, 0.30f, 92.0f, 49.0f, fondo);
-            if (activo) {
-                dibujarMarco(tx, ty, 92.0f, 49.0f, 2.0f, 0.35f, COLOR_BORDE_DORADO);
-            }
+            const IndiceSpriteUiHud texBot = !r.desbloqueadoAhora
+                                                 ? IndiceSpriteUiHud::UiBotonBloqueado
+                                                 : (activo ? IndiceSpriteUiHud::UiBotonActivo : IndiceSpriteUiHud::UiBotonOscuro);
+            InterfazPantallas::dibujarBotonTexturizado(tx, ty, 92.0f, 49.0f, 0.30f, texBot, gestorSprites);
 
             if (gestorSprites.tieneHojaPersonajes()) {
-                C2D_DrawImageAt(gestorSprites.obtenerImagenPersonaje(r.avatar),
-                                tx + 4.0f, ty + 7.0f, 0.45f, nullptr, 0.72f, 0.72f);
+                const IndiceSpritePersonaje avatarTarjeta = r.desbloqueadoAhora
+                                                                ? r.avatar
+                                                                : IndiceSpritePersonaje::RivalBloqueado;
+                C2D_DrawImageAt(gestorSprites.obtenerImagenPersonaje(avatarTarjeta),
+                                tx + 3.0f, ty + 4.0f, 0.45f, nullptr, 0.85f, 0.85f);
             }
-            dibujarTextoSimple(buferTexto, tx + 42.0f, ty + 8.0f, 0.31f,
+            dibujarTextoSimple(buferTexto, tx + 46.0f, ty + 8.0f, 0.31f,
                                r.desbloqueadoAhora ? COLOR_TEXTO_CLARO : COLOR_TEXTO_SUAVE, r.nombre, 0.55f);
 
             char eloTxt[24];
@@ -347,14 +374,18 @@ void EscenasEntrenador::dibujarSelectorBotInferior(C2D_TextBuf buferTexto,
         }
     }
 
-    // Botones Volver y Jugar
-    C2D_DrawRectSolid(16.0f, 200.0f, 0.40f, 120.0f, 28.0f, COLOR_BOTON_OSCURO);
+    // Botones Volver y Jugar (texturizados)
+    InterfazPantallas::dibujarBotonTexturizado(16.0f, 200.0f, 120.0f, 28.0f, 0.40f, IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
     dibujarTextoSimple(buferTexto, 54.0f, 206.0f, 0.45f, COLOR_TEXTO_CLARO, "Volver", 0.55f);
 
     const bool puedeJugar = !listaActiva.empty() &&
                             indiceRivalSeleccionado_ < total &&
                             listaActiva[static_cast<std::size_t>(indiceRivalSeleccionado_)].desbloqueadoAhora;
-    C2D_DrawRectSolid(152.0f, 200.0f, 0.40f, 152.0f, 28.0f, puedeJugar ? COLOR_BOTON_VERDE : COLOR_BOTON_BLOQ);
+    InterfazPantallas::dibujarBotonTexturizado(
+        152.0f, 200.0f, 152.0f, 28.0f, 0.40f,
+        puedeJugar ? IndiceSpriteUiHud::UiBotonVerde : IndiceSpriteUiHud::UiBotonBloqueado,
+        gestorSprites
+    );
     dibujarTextoSimple(buferTexto, 198.0f, 206.0f, 0.46f, COLOR_TEXTO_CLARO, "Jugar", 0.55f);
 }
 
@@ -418,14 +449,15 @@ void EscenasEntrenador::dibujarAnalisisSuperior(C2D_TextBuf buferTexto,
         const float fraccion = (total > 0) ? (static_cast<float>(actual) / static_cast<float>(total)) : 0.0f;
 
         InterfazPantallas::dibujarPanelNineSlice(42.0f, 46.0f, 316.0f, 148.0f, 0.35f, gestorSprites);
-        dibujarTextoSimple(buferTexto, 66.0f, 66.0f, 0.56f, COLOR_TEXTO_OSCURO, "Analizando partida...", 0.70f);
-        dibujarTextoSimple(buferTexto, 66.0f, 94.0f, 0.42f, COLOR_TEXTO_OSCURO,
-                           "Stockfish 11 evalua en segundo plano (60 FPS).", 0.70f);
+        InterfazPantallas::dibujarCajaInterior(54.0f, 58.0f, 292.0f, 124.0f, 0.45f);
+        dibujarTextoSimple(buferTexto, 66.0f, 66.0f, 0.54f, COLOR_TEXTO_DORADO, "Analizando partida...", 0.70f);
+        InterfazPantallas::dibujarTextoEnvuelto(buferTexto, 66.0f, 94.0f, 268.0f, 0.41f, COLOR_TEXTO_CLARO,
+                                                "Stockfish 11 evalua en segundo plano (60 FPS).", 1, 16.0f, 0.70f);
 
         char progresoTxt[64];
         std::snprintf(progresoTxt, sizeof(progresoTxt), "Jugada %u de %u",
                       static_cast<unsigned>(actual), static_cast<unsigned>(total));
-        dibujarTextoSimple(buferTexto, 66.0f, 120.0f, 0.44f, COLOR_TEXTO_OSCURO, progresoTxt, 0.70f);
+        dibujarTextoSimple(buferTexto, 66.0f, 120.0f, 0.44f, COLOR_TEXTO_CLARO, progresoTxt, 0.70f);
 
         C2D_DrawRectSolid(66.0f, 146.0f, 0.55f, 268.0f, 18.0f, COLOR_BOTON_OSCURO);
         C2D_DrawRectSolid(68.0f, 148.0f, 0.60f, 264.0f * fraccion, 14.0f, COLOR_BOTON_VERDE);
@@ -439,7 +471,8 @@ void EscenasEntrenador::dibujarAnalisisSuperior(C2D_TextBuf buferTexto,
     dibujarMarco(12.0f, 16.0f, 20.0f, 208.0f, 1.5f, 0.55f, COLOR_BORDE_DORADO);
 
     InterfazPantallas::dibujarPanelNineSlice(42.0f, 16.0f, 344.0f, 208.0f, 0.35f, gestorSprites);
-    dibujarTextoSimple(buferTexto, 60.0f, 30.0f, 0.54f, COLOR_TEXTO_OSCURO, analizador.obtenerTituloPartida().c_str(), 0.70f);
+    InterfazPantallas::dibujarCajaInterior(52.0f, 26.0f, 324.0f, 188.0f, 0.45f);
+    dibujarTextoSimple(buferTexto, 62.0f, 32.0f, 0.52f, COLOR_TEXTO_DORADO, analizador.obtenerTituloPartida().c_str(), 0.70f);
 
     char textoEval[24];
     if (paso.jugadasParaMate > 0) {
@@ -455,28 +488,28 @@ void EscenasEntrenador::dibujarAnalisisSuperior(C2D_TextBuf buferTexto,
                   static_cast<unsigned>(analizador.obtenerIndiceActual()),
                   static_cast<unsigned>(analizador.obtenerTotalPasos() > 0 ? analizador.obtenerTotalPasos() - 1 : 0),
                   textoEval);
-    dibujarTextoSimple(buferTexto, 60.0f, 60.0f, 0.46f, COLOR_TEXTO_OSCURO, lineaPaso, 0.70f);
+    dibujarTextoSimple(buferTexto, 62.0f, 60.0f, 0.45f, COLOR_TEXTO_CLARO, lineaPaso, 0.70f);
 
     char lineaJugada[80];
     std::snprintf(lineaJugada, sizeof(lineaJugada), "Jugada: %s  ->  %s",
                   paso.movimientoJugado.esValido() ? paso.movimientoJugado.aFormatoUCI().c_str() : "--",
                   nombreClasificacion(paso.clasificacion));
-    dibujarTextoSimple(buferTexto, 60.0f, 88.0f, 0.45f, COLOR_TEXTO_OSCURO, lineaJugada, 0.70f);
+    dibujarTextoSimple(buferTexto, 62.0f, 88.0f, 0.44f, COLOR_TEXTO_CLARO, lineaJugada, 0.70f);
 
     char lineaMejor[80];
-    std::snprintf(lineaMejor, sizeof(lineaMejor), "Mejor sugerida (flecha verde): %s",
+    std::snprintf(lineaMejor, sizeof(lineaMejor), "Mejor sugerida (flecha): %s",
                   paso.mejorJugadaSugerida.esValido() ? paso.mejorJugadaSugerida.aFormatoUCI().c_str() : "--");
-    dibujarTextoSimple(buferTexto, 60.0f, 114.0f, 0.43f, COLOR_TEXTO_OSCURO, lineaMejor, 0.70f);
+    dibujarTextoSimple(buferTexto, 62.0f, 114.0f, 0.43f, COLOR_TEXTO_EXITO, lineaMejor, 0.70f);
 
     if (!paso.nombreApertura.empty()) {
         std::string textoAp = "Apertura: " + paso.nombreApertura;
-        dibujarTextoSimple(buferTexto, 60.0f, 140.0f, 0.42f, COLOR_TEXTO_OSCURO, textoAp.c_str(), 0.70f);
+        InterfazPantallas::dibujarTextoEnvuelto(buferTexto, 62.0f, 140.0f, 304.0f, 0.41f, COLOR_TEXTO_DORADO, textoAp.c_str(), 1, 16.0f, 0.70f);
     }
 
-    dibujarTextoSimple(buferTexto, 60.0f, 174.0f, 0.39f, COLOR_TEXTO_OSCURO,
-                       "Errores (?\?) guardados en el Diario de Errores.", 0.70f);
-    dibujarTextoSimple(buferTexto, 60.0f, 196.0f, 0.37f, COLOR_TEXTO_OSCURO,
-                       "D-Pad / C-Stick / Botones tactiles: navegar  |  B: Volver", 0.70f);
+    dibujarTextoSimple(buferTexto, 62.0f, 170.0f, 0.38f, COLOR_TEXTO_SUAVE,
+                       "Errores (?\?) guardados en Diario de Errores.", 0.70f);
+    dibujarTextoSimple(buferTexto, 62.0f, 192.0f, 0.37f, COLOR_TEXTO_SUAVE,
+                       "D-Pad / C-Stick / Tactil: navegar | B: Volver", 0.70f);
 }
 
 void EscenasEntrenador::dibujarAnalisisInferior(C2D_TextBuf buferTexto,
@@ -487,8 +520,9 @@ void EscenasEntrenador::dibujarAnalisisInferior(C2D_TextBuf buferTexto,
 
     if (analizador.estaAnalizando()) {
         InterfazPantallas::dibujarPanelNineSlice(28.0f, 64.0f, 264.0f, 134.0f, 0.35f, gestorSprites);
-        dibujarTextoSimple(buferTexto, 52.0f, 88.0f, 0.48f, COLOR_TEXTO_OSCURO, "Procesando jugadas...", 0.70f);
-        dibujarTextoSimple(buferTexto, 44.0f, 114.0f, 0.38f, COLOR_TEXTO_OSCURO,
+        InterfazPantallas::dibujarCajaInterior(38.0f, 74.0f, 244.0f, 114.0f, 0.45f);
+        dibujarTextoSimple(buferTexto, 52.0f, 84.0f, 0.48f, COLOR_TEXTO_DORADO, "Procesando jugadas...", 0.70f);
+        dibujarTextoSimple(buferTexto, 44.0f, 112.0f, 0.38f, COLOR_TEXTO_CLARO,
                            "Puedes cancelar en cualquier momento.", 0.70f);
         C2D_DrawRectSolid(96.0f, 152.0f, 0.55f, 128.0f, 34.0f, COLOR_BOTON_OSCURO);
         dibujarMarco(96.0f, 152.0f, 128.0f, 34.0f, 2.0f, 0.60f, COLOR_BORDE_DORADO);
@@ -568,17 +602,18 @@ std::vector<RetoTactico> EscenasEntrenador::cargarRetosDesdeJson(const char* rut
         reto.idLeccion        = extraerEnteroJsonSimple(bloque, "id", 0);
         reto.modulo           = extraerEnteroJsonSimple(bloque, "modulo", 0);
         reto.titulo           = extraerCampoJsonSimple(bloque, "titulo");
-        reto.objetivoCorto    = extraerCampoJsonSimple(bloque, "objetivoCorto");
-        if (reto.objetivoCorto.empty()) {
-            reto.objetivoCorto = extraerCampoJsonSimple(bloque, "descripcion");
-        }
+        reto.objetivoCorto    = extraerCampoJsonSimple(bloque, "objetivo");
+        if (reto.objetivoCorto.empty()) reto.objetivoCorto = extraerCampoJsonSimple(bloque, "objetivoCorto");
+        if (reto.objetivoCorto.empty()) reto.objetivoCorto = extraerCampoJsonSimple(bloque, "descripcion");
         reto.notacionFen      = extraerCampoJsonSimple(bloque, "fen");
-        reto.solucionUCI      = extraerCampoJsonSimple(bloque, "solucion");
-        reto.pistaConceptual  = extraerCampoJsonSimple(bloque, "pistaConceptual");
-        if (reto.pistaConceptual.empty()) {
-            reto.pistaConceptual = extraerCampoJsonSimple(bloque, "pista");
-        }
-        reto.explicacionExito = extraerCampoJsonSimple(bloque, "explicacionExito");
+        reto.solucionUCI      = extraerCampoJsonSimple(bloque, "secuenciaUci");
+        if (reto.solucionUCI.empty()) reto.solucionUCI = extraerCampoJsonSimple(bloque, "solucion");
+        reto.pistaConceptual  = extraerCampoJsonSimple(bloque, "pista1");
+        if (reto.pistaConceptual.empty()) reto.pistaConceptual = extraerCampoJsonSimple(bloque, "pistaConceptual");
+        if (reto.pistaConceptual.empty()) reto.pistaConceptual = extraerCampoJsonSimple(bloque, "pista");
+        reto.explicacionPaso  = extraerCampoJsonSimple(bloque, "explicacionPaso");
+        reto.explicacionExito = extraerCampoJsonSimple(bloque, "explicacionFinal");
+        if (reto.explicacionExito.empty()) reto.explicacionExito = extraerCampoJsonSimple(bloque, "explicacionExito");
         if (reto.explicacionExito.empty()) {
             reto.explicacionExito = "Correcto! Excelente vision tactica.";
         }
@@ -661,36 +696,68 @@ void EscenasEntrenador::recalcularMapaAmenazas() {
     }
 }
 
+std::string EscenasEntrenador::obtenerExplicacionPaso(const std::string& pasosPipe, int paso) const {
+    if (pasosPipe.empty() || paso < 0) return "";
+    int actual = 0;
+    std::size_t inicio = 0;
+    while (inicio <= pasosPipe.size()) {
+        std::size_t sep = pasosPipe.find('|', inicio);
+        if (sep == std::string::npos) sep = pasosPipe.size();
+        if (actual == paso) {
+            return pasosPipe.substr(inicio, sep - inicio);
+        }
+        if (sep >= pasosPipe.size()) break;
+        ++actual;
+        inicio = sep + 1;
+    }
+    return "";
+}
+
+void EscenasEntrenador::actualizarIndicadorJaque() {
+    const ColorPieza turno = tableroEntrenamiento_.obtenerTurnoActual();
+    if (ValidadorReglas::reyEstaEnJaque(tableroEntrenamiento_, turno)) {
+        estadoVisualEntrenamiento_.casillaReyEnJaque = tableroEntrenamiento_.encontrarRey(turno);
+    } else {
+        estadoVisualEntrenamiento_.casillaReyEnJaque = Casilla{-1, -1};
+    }
+}
+
 void EscenasEntrenador::prepararMenuEntrenador() {
     modoEntrenamiento_        = ModoEntrenamiento::MenuEntrenador;
     indiceMenuEntrenador_     = 0;
     indiceModuloSeleccionado_ = 0;
+    indiceTandaEnBloque_      = 0;
     entrenadorCelebrando_     = false;
     casillaPistaOrigen_       = Casilla{-1, -1};
-    todasLasLecciones_        = cargarRetosDesdeJson(Constantes::RUTA_ROMFS_LECCIONES);
+    framesBannerLogro_        = 0;
     partidasHistoricas_       = AnalizadorPartida::cargarPartidasHistoricas();
     tableroEntrenamiento_.reiniciarPosicionInicial();
     recalcularMapaAmenazas();
-    mensajeEntrenador_        = "Elige un modulo de estudio, puzzles o partidas clasicas.";
+    actualizarIndicadorJaque();
+    mensajeEntrenador_        = "Academia Capablanca (8 bloques, 135 lecciones), puzzles e historicas.";
 }
 
-void EscenasEntrenador::cargarModuloLecciones(int indiceModulo, const GestorDeProgreso& progreso) {
-    if (todasLasLecciones_.empty()) {
-        todasLasLecciones_ = cargarRetosDesdeJson(Constantes::RUTA_ROMFS_LECCIONES);
-    }
-    retosActivos_.clear();
-    for (const auto& lec : todasLasLecciones_) {
-        if (lec.modulo == indiceModulo) {
-            retosActivos_.push_back(lec);
-        }
-    }
-    indiceModuloSeleccionado_ = indiceModulo;
+void EscenasEntrenador::cargarTandaAcademia(int indiceBloque,
+                                            int indiceTandaEnBloque,
+                                            const GestorDeProgreso& progreso) {
+    if (indiceBloque < 0 || indiceBloque >= 8) return;
+    const InfoBloqueAcademia& info = BLOQUES_ACADEMIA[indiceBloque];
+    if (indiceTandaEnBloque < 0 || indiceTandaEnBloque >= info.cantidadTandas) return;
+
+    char ruta[96];
+    std::snprintf(ruta, sizeof(ruta), "romfs:/datos/academia/bloque_%02d_tanda_%02d.json",
+                  indiceBloque, indiceTandaEnBloque + 1);
+
+    retosActivos_             = cargarRetosDesdeJson(ruta);
+    indiceModuloSeleccionado_ = indiceBloque;
+    indiceTandaEnBloque_      = indiceTandaEnBloque;
+    tandaGlobalActiva_        = info.tandaInicioGlobal + indiceTandaEnBloque;
     modoEntrenamiento_        = ModoEntrenamiento::LeccionesGuiadas;
 
-    // Abrir en la primera leccion aun no completada de este modulo
+    // Abrir en la primera leccion pendiente de esta tanda
     indiceRetoActual_ = 0;
     for (std::size_t i = 0; i < retosActivos_.size(); ++i) {
-        if (!progreso.estaLeccionCompletada(retosActivos_[i].idLeccion)) {
+        if (!progreso.estaLeccionTandaCompletada(tandaGlobalActiva_, static_cast<int>(i))) {
             indiceRetoActual_ = i;
             break;
         }
@@ -722,6 +789,7 @@ void EscenasEntrenador::cargarRetoExterno(const std::string& titulo,
         notacionFen,
         solucionUCI.empty() ? "e2e4" : solucionUCI,
         "Observa las piezas amenazadas y busca el golpe decisivo.",
+        "",
         "Reto completado! Excelente calculo."
     });
     indiceRetoActual_     = 0;
@@ -754,6 +822,7 @@ void EscenasEntrenador::cargarRetoActual() {
     const RetoTactico& reto = retosActivos_[indiceRetoActual_];
     tableroEntrenamiento_.cargarDesdeFEN(reto.notacionFen);
     recalcularMapaAmenazas();
+    actualizarIndicadorJaque();
     mensajeEntrenador_ = !reto.objetivoCorto.empty() ? reto.objetivoCorto : ("Encuentra la mejor jugada: " + reto.titulo);
 }
 
@@ -787,7 +856,7 @@ AccionEscenaEntrenador EscenasEntrenador::actualizarEntrenador(const EstadoEntra
         if (activar) {
             if (indiceMenuEntrenador_ == 0) {
                 modoEntrenamiento_ = ModoEntrenamiento::SelectorModulos;
-                mensajeEntrenador_ = MODULOS_ENTRENADOR[indiceModuloSeleccionado_].subtitulo;
+                mensajeEntrenador_ = BLOQUES_ACADEMIA[indiceModuloSeleccionado_].subtitulo;
                 return AccionEscenaEntrenador::SonidoClic;
             }
             if (indiceMenuEntrenador_ == 1) {
@@ -805,6 +874,7 @@ AccionEscenaEntrenador EscenasEntrenador::actualizarEntrenador(const EstadoEntra
                         "Evitaste " + e.jugadaErroneaUCI + "? Encuentra la mejor!",
                         e.notacionFen, e.mejorJugadaUCI,
                         "Analiza tus piezas amenazadas en el Espejo 3D.",
+                        "",
                         "Bien corregido! Asi se evita repetir el error."
                     });
                 }
@@ -825,39 +895,87 @@ AccionEscenaEntrenador EscenasEntrenador::actualizarEntrenador(const EstadoEntra
         return AccionEscenaEntrenador::Ninguna;
     }
 
-    // 1b. Selector de 4 Modulos del Plan de Estudios
+    // 1b. Selector de 8 Bloques de la Academia (cuadricula 2x4)
     if (modoEntrenamiento_ == ModoEntrenamiento::SelectorModulos) {
         if (entrada.botonCancelar) {
             modoEntrenamiento_ = ModoEntrenamiento::MenuEntrenador;
-            mensajeEntrenador_ = "Elige un modulo de estudio, puzzles o partidas clasicas.";
+            mensajeEntrenador_ = "Academia Capablanca (8 bloques, 135 lecciones), puzzles e historicas.";
+            return AccionEscenaEntrenador::SonidoClic;
+        }
+        if (entrada.desplazamientoCursorX != 0) {
+            indiceModuloSeleccionado_ = (indiceModuloSeleccionado_ + entrada.desplazamientoCursorX + 8) % 8;
+            mensajeEntrenador_ = BLOQUES_ACADEMIA[indiceModuloSeleccionado_].subtitulo;
             return AccionEscenaEntrenador::SonidoClic;
         }
         if (entrada.desplazamientoCursorY != 0) {
-            indiceModuloSeleccionado_ = (indiceModuloSeleccionado_ + entrada.desplazamientoCursorY + 4) % 4;
-            mensajeEntrenador_ = MODULOS_ENTRENADOR[indiceModuloSeleccionado_].subtitulo;
+            indiceModuloSeleccionado_ = (indiceModuloSeleccionado_ + entrada.desplazamientoCursorY * 2 + 8) % 8;
+            mensajeEntrenador_ = BLOQUES_ACADEMIA[indiceModuloSeleccionado_].subtitulo;
             return AccionEscenaEntrenador::SonidoClic;
         }
-        bool abrirModulo = entrada.botonConfirmar;
+        bool abrirBloque = entrada.botonConfirmar;
         if (entrada.toqueNuevo) {
             const uint16_t px = entrada.posicionToqueX;
             const uint16_t py = entrada.posicionToqueY;
-            for (int i = 0; i < 4; ++i) {
-                const float by = 32.0f + i * 42.0f;
-                if (enRect(px, py, 20.0f, by, 280.0f, 36.0f)) {
+            for (int i = 0; i < 8; ++i) {
+                const float bx = 14.0f + (i % 2) * 148.0f;
+                const float by = 30.0f + (i / 2) * 42.0f;
+                if (enRect(px, py, bx, by, 144.0f, 37.0f)) {
                     indiceModuloSeleccionado_ = i;
-                    abrirModulo = true;
+                    mensajeEntrenador_ = BLOQUES_ACADEMIA[i].subtitulo;
+                    abrirBloque = true;
+                    break;
+                }
+            }
+            if (enRect(px, py, 14.0f, 204.0f, 112.0f, 24.0f)) {
+                modoEntrenamiento_ = ModoEntrenamiento::MenuEntrenador;
+                return AccionEscenaEntrenador::SonidoClic;
+            }
+        }
+        if (abrirBloque) {
+            indiceTandaEnBloque_ = 0;
+            modoEntrenamiento_   = ModoEntrenamiento::SelectorTandas;
+            return AccionEscenaEntrenador::SonidoClic;
+        }
+        return AccionEscenaEntrenador::Ninguna;
+    }
+
+    // 1c. Selector de Tandas dentro del Bloque seleccionado
+    if (modoEntrenamiento_ == ModoEntrenamiento::SelectorTandas) {
+        const InfoBloqueAcademia& info = BLOQUES_ACADEMIA[indiceModuloSeleccionado_];
+        if (entrada.botonCancelar) {
+            modoEntrenamiento_ = ModoEntrenamiento::SelectorModulos;
+            return AccionEscenaEntrenador::SonidoClic;
+        }
+        if (entrada.desplazamientoCursorY != 0) {
+            indiceTandaEnBloque_ = (indiceTandaEnBloque_ + entrada.desplazamientoCursorY + info.cantidadTandas) % info.cantidadTandas;
+            return AccionEscenaEntrenador::SonidoClic;
+        }
+        bool abrirTanda = entrada.botonConfirmar;
+        if (entrada.toqueNuevo) {
+            const uint16_t px = entrada.posicionToqueX;
+            const uint16_t py = entrada.posicionToqueY;
+            for (int t = 0; t < info.cantidadTandas; ++t) {
+                const float by = 38.0f + t * 40.0f;
+                if (enRect(px, py, 20.0f, by, 280.0f, 34.0f)) {
+                    indiceTandaEnBloque_ = t;
+                    abrirTanda = true;
                     break;
                 }
             }
             if (enRect(px, py, 20.0f, 204.0f, 112.0f, 24.0f)) {
-                modoEntrenamiento_ = ModoEntrenamiento::MenuEntrenador;
-                mensajeEntrenador_ = "Elige un modulo de estudio, puzzles o partidas clasicas.";
+                modoEntrenamiento_ = ModoEntrenamiento::SelectorModulos;
                 return AccionEscenaEntrenador::SonidoClic;
             }
         }
-        if (abrirModulo) {
-            cargarModuloLecciones(indiceModuloSeleccionado_, progreso);
-            return AccionEscenaEntrenador::SonidoClic;
+        if (abrirTanda) {
+            const int tGlobal = info.tandaInicioGlobal + indiceTandaEnBloque_;
+            if (progreso.estaTandaDesbloqueada(tGlobal, info.tandaInicioGlobal)) {
+                cargarTandaAcademia(indiceModuloSeleccionado_, indiceTandaEnBloque_, progreso);
+                return AccionEscenaEntrenador::SonidoClic;
+            } else {
+                mensajeEntrenador_ = "Completa la tanda anterior para desbloquear esta tanda.";
+                return AccionEscenaEntrenador::SonidoError;
+            }
         }
         return AccionEscenaEntrenador::Ninguna;
     }
@@ -897,6 +1015,7 @@ AccionEscenaEntrenador EscenasEntrenador::actualizarEntrenador(const EstadoEntra
 
     // 3. Modos con tablero activo (Lecciones, Racha Tactica, Diario de Errores)
     ++framesDesdeInicioReto_;
+    if (framesBannerLogro_ > 0) --framesBannerLogro_;
 
     // Temporizador contrarreloj en Racha Tactica
     if (modoEntrenamiento_ == ModoEntrenamiento::RachaTacticaPuzzles && vidasRestantes_ > 0 && segundosRacha_ > 0) {
@@ -936,15 +1055,17 @@ AccionEscenaEntrenador EscenasEntrenador::actualizarEntrenador(const EstadoEntra
                 tableroEntrenamiento_.aplicarMovimiento(validado);
                 estadoVisualEntrenamiento_.ultimoMovimiento = validado;
                 recalcularMapaAmenazas();
+                actualizarIndicadorJaque();
             }
 
             const RetoTactico& reto = retosActivos_[indiceRetoActual_];
             const int totalPasos = contarPasosSecuencia(reto.solucionUCI);
 
             if (animacionEsVerSolucion_) {
+                const std::string expPaso = obtenerExplicacionPaso(reto.explicacionPaso, pasoSecuenciaActual_);
+                if (!expPaso.empty()) mensajeEntrenador_ = expPaso;
                 ++pasoSecuenciaActual_;
                 if (pasoSecuenciaActual_ < totalPasos) {
-                    // Continuar la secuencia demostrativa tras una breve pausa
                     pausaAntesRespuestaRival_ = 16;
                 } else {
                     retoResueltoActual_   = true;
@@ -957,9 +1078,12 @@ AccionEscenaEntrenador EscenasEntrenador::actualizarEntrenador(const EstadoEntra
             }
 
             if (animacionEsRespuestaRival_) {
+                const std::string expRival = obtenerExplicacionPaso(reto.explicacionPaso, pasoSecuenciaActual_);
                 animacionEsRespuestaRival_ = false;
                 ++pasoSecuenciaActual_;
-                mensajeEntrenador_ = "Tu turno! Remata la combinacion.";
+                mensajeEntrenador_ = !expRival.empty()
+                                         ? (expRival + " Tu turno!")
+                                         : "Tu turno! Continua la secuencia.";
                 return AccionEscenaEntrenador::SonidoClic;
             }
         }
@@ -991,7 +1115,7 @@ AccionEscenaEntrenador EscenasEntrenador::actualizarEntrenador(const EstadoEntra
 
     if (entrada.botonSalir) {
         modoEntrenamiento_ = (modoEntrenamiento_ == ModoEntrenamiento::LeccionesGuiadas)
-                                 ? ModoEntrenamiento::SelectorModulos
+                                 ? ModoEntrenamiento::SelectorTandas
                                  : ModoEntrenamiento::MenuEntrenador;
         return AccionEscenaEntrenador::SonidoClic;
     }
@@ -1004,13 +1128,16 @@ AccionEscenaEntrenador EscenasEntrenador::actualizarEntrenador(const EstadoEntra
         return AccionEscenaEntrenador::SonidoClic;
     }
 
-    // Boton Y ("Ver Solucion"): anima suavemente la jugada correcta y muestra explicacionExito
+    // Boton Y ("Ver Solucion"): anima suavemente la jugada correcta (siempre verificada legal)
     auto lanzarVerSolucion = [&]() -> AccionEscenaEntrenador {
         if (retosActivos_.empty() || retoResueltoActual_) return AccionEscenaEntrenador::Ninguna;
         const RetoTactico& reto = retosActivos_[indiceRetoActual_];
         const std::string uci = obtenerJugadaSecuencia(reto.solucionUCI, pasoSecuenciaActual_);
         const Movimiento mov = Movimiento::desdeFormatoUCI(uci);
-        if (!mov.esValido()) return AccionEscenaEntrenador::Ninguna;
+        Movimiento legalVerif;
+        if (!mov.esValido() || !ValidadorReglas::esMovimientoLegal(tableroEntrenamiento_, mov.posicionOrigen, mov.posicionDestino, legalVerif)) {
+            return AccionEscenaEntrenador::Ninguna;
+        }
         usoVerSolucion_ = true;
         estadoVisualEntrenamiento_.casillaSeleccionada = Casilla{-1, -1};
         estadoVisualEntrenamiento_.movimientosLegalesSeleccionados.limpiar();
@@ -1046,7 +1173,7 @@ AccionEscenaEntrenador EscenasEntrenador::actualizarEntrenador(const EstadoEntra
         }
         if (enRect(px, py, 278.0f, 184.0f, 38.0f, 38.0f)) {
             modoEntrenamiento_ = (modoEntrenamiento_ == ModoEntrenamiento::LeccionesGuiadas)
-                                     ? ModoEntrenamiento::SelectorModulos
+                                     ? ModoEntrenamiento::SelectorTandas
                                      : ModoEntrenamiento::MenuEntrenador;
             return AccionEscenaEntrenador::SonidoClic;
         }
@@ -1086,15 +1213,50 @@ AccionEscenaEntrenador EscenasEntrenador::actualizarEntrenador(const EstadoEntra
     }
 
     if (objetivo.esValida()) {
-        const ColorPieza turno = tableroEntrenamiento_.obtenerTurnoActual();
+        const ColorPieza turno   = tableroEntrenamiento_.obtenerTurnoActual();
+        const bool reyEnJaqueNow = ValidadorReglas::reyEstaEnJaque(tableroEntrenamiento_, turno);
+        actualizarIndicadorJaque();
+
         if (estadoVisualEntrenamiento_.casillaSeleccionada.esValida()) {
-            Movimiento validado;
-            if (ValidadorReglas::esMovimientoLegal(tableroEntrenamiento_,
-                                                   estadoVisualEntrenamiento_.casillaSeleccionada,
-                                                   objetivo,
-                                                   validado)) {
+            const Pieza& piezaDestino = tableroEntrenamiento_.obtenerPieza(objetivo);
+            const bool tocoOtraPropia = !piezaDestino.estaVacia() && piezaDestino.color == turno;
+
+            if (!tocoOtraPropia) {
+                // VALIDACION ESTRICTA: toda jugada pasa por generarTodosLosMovimientosLegales()
+                ListaMovimientos todosLegales;
+                ValidadorReglas::generarTodosLosMovimientosLegales(tableroEntrenamiento_, todosLegales);
+
                 const RetoTactico& reto = retosActivos_[indiceRetoActual_];
                 const std::string esperada = obtenerJugadaSecuencia(reto.solucionUCI, pasoSecuenciaActual_);
+                const Movimiento movEsperado = Movimiento::desdeFormatoUCI(esperada);
+
+                bool esLegal = false;
+                Movimiento validado;
+                for (std::size_t i = 0; i < todosLegales.cantidad; ++i) {
+                    const Movimiento& cand = todosLegales.elementos[i];
+                    if (cand.posicionOrigen == estadoVisualEntrenamiento_.casillaSeleccionada &&
+                        cand.posicionDestino == objetivo) {
+                        // Si hay coronacion y la solucion pide una pieza concreta, elegir esa opcion legal
+                        if (!esLegal || (movEsperado.coronacion != TipoPieza::Ninguna &&
+                                         cand.coronacion == movEsperado.coronacion)) {
+                            validado = cand;
+                            esLegal  = true;
+                        }
+                    }
+                }
+
+                if (!esLegal) {
+                    estadoVisualEntrenamiento_.casillaSeleccionada = Casilla{-1, -1};
+                    estadoVisualEntrenamiento_.movimientosLegalesSeleccionados.limpiar();
+                    if (reyEnJaqueNow) {
+                        estadoVisualEntrenamiento_.casillaReyEnJaque = tableroEntrenamiento_.encontrarRey(turno);
+                        mensajeEntrenador_ = "Estas en jaque! Debes mover el rey, bloquear el ataque o capturar la pieza atacante.";
+                    } else {
+                        mensajeEntrenador_ = "Movimiento ilegal (revisa clavadas, trayectorias o reglas del ajedrez).";
+                    }
+                    return AccionEscenaEntrenador::SonidoError;
+                }
+
                 const std::string jugadaUsuario = validado.aFormatoUCI();
                 const bool acierto = (esperada.size() >= 5)
                                          ? (jugadaUsuario == esperada)
@@ -1107,13 +1269,15 @@ AccionEscenaEntrenador EscenasEntrenador::actualizarEntrenador(const EstadoEntra
                     estadoVisualEntrenamiento_.movimientosLegalesSeleccionados.limpiar();
                     casillaPistaOrigen_ = Casilla{-1, -1};
                     recalcularMapaAmenazas();
+                    actualizarIndicadorJaque();
 
                     const int totalPasos = contarPasosSecuencia(reto.solucionUCI);
                     if (pasoSecuenciaActual_ + 1 < totalPasos) {
-                        // Secuencia de 2 jugadas: preparar respuesta automatica del rival
+                        // Secuencia multi-jugada: mostrar explicacion del paso y preparar respuesta del libro
+                        const std::string expPaso = obtenerExplicacionPaso(reto.explicacionPaso, pasoSecuenciaActual_);
                         ++pasoSecuenciaActual_;
                         pausaAntesRespuestaRival_ = 18;
-                        mensajeEntrenador_        = "Bien! El rival responde...";
+                        mensajeEntrenador_ = !expPaso.empty() ? expPaso : "Bien! El rival responde...";
                         return AccionEscenaEntrenador::SonidoClic;
                     }
 
@@ -1124,8 +1288,27 @@ AccionEscenaEntrenador EscenasEntrenador::actualizarEntrenador(const EstadoEntra
                     mensajeEntrenador_    = reto.explicacionExito;
 
                     if (modoEntrenamiento_ == ModoEntrenamiento::LeccionesGuiadas && reto.idLeccion > 0) {
-                        const bool sinPistas = (fallosEnRetoActual_ == 0 && !usoVerSolucion_);
-                        progreso.registrarLeccionCompletada(reto.idLeccion, sinPistas);
+                        const InfoBloqueAcademia& infoB = BLOQUES_ACADEMIA[indiceModuloSeleccionado_];
+                        bool tandaCompletada = false;
+                        bool logroDesbloqueado = false;
+                        progreso.registrarLeccionAcademia(
+                            indiceModuloSeleccionado_,
+                            tandaGlobalActiva_,
+                            static_cast<int>(indiceRetoActual_),
+                            static_cast<int>(retosActivos_.size()),
+                            infoB.tandaInicioGlobal,
+                            infoB.cantidadTandas,
+                            tandaCompletada,
+                            logroDesbloqueado
+                        );
+                        if (logroDesbloqueado) {
+                            bannerLogroTexto_ = std::string("LOGRO DESBLOQUEADO: ") +
+                                                GestorDeProgreso::obtenerNombreLogroBloque(indiceModuloSeleccionado_) + "!";
+                            framesBannerLogro_ = 240;
+                        } else if (tandaCompletada) {
+                            bannerLogroTexto_  = "Tanda completada! Siguiente tanda desbloqueada.";
+                            framesBannerLogro_ = 180;
+                        }
                     } else {
                         progreso.registrarRetoResuelto();
                         if (modoEntrenamiento_ == ModoEntrenamiento::RachaTacticaPuzzles) {
@@ -1139,11 +1322,14 @@ AccionEscenaEntrenador EscenasEntrenador::actualizarEntrenador(const EstadoEntra
                     if (modoEntrenamiento_ == ModoEntrenamiento::RachaTacticaPuzzles && vidasRestantes_ > 0) {
                         --vidasRestantes_;
                     }
-                    // Retroalimentacion progresiva:
-                    // 1.er fallo: pistaConceptual; 2.o+ fallo: resalta casilla origen + Espejo 3D prioritario
                     if (fallosEnRetoActual_ >= 2) {
-                        const Movimiento movEsp = Movimiento::desdeFormatoUCI(esperada);
-                        casillaPistaOrigen_ = movEsp.posicionOrigen;
+                        Movimiento verifPista;
+                        if (ValidadorReglas::esMovimientoLegal(tableroEntrenamiento_,
+                                                               movEsperado.posicionOrigen,
+                                                               movEsperado.posicionDestino,
+                                                               verifPista)) {
+                            casillaPistaOrigen_ = verifPista.posicionOrigen;
+                        }
                     }
                     mensajeEntrenador_ = !reto.pistaConceptual.empty()
                                              ? reto.pistaConceptual
@@ -1157,12 +1343,17 @@ AccionEscenaEntrenador EscenasEntrenador::actualizarEntrenador(const EstadoEntra
 
         const Pieza& pieza = tableroEntrenamiento_.obtenerPieza(objetivo);
         if (!pieza.estaVacia() && pieza.color == turno) {
+            ListaMovimientos legalesPieza;
+            ValidadorReglas::generarMovimientosLegalesDesde(tableroEntrenamiento_, objetivo, legalesPieza);
+            if (legalesPieza.cantidad == 0 && reyEnJaqueNow) {
+                estadoVisualEntrenamiento_.casillaReyEnJaque = tableroEntrenamiento_.encontrarRey(turno);
+                estadoVisualEntrenamiento_.casillaSeleccionada = Casilla{-1, -1};
+                estadoVisualEntrenamiento_.movimientosLegalesSeleccionados.limpiar();
+                mensajeEntrenador_ = "Estas en jaque! Debes mover el rey, bloquear el ataque o capturar la pieza atacante.";
+                return AccionEscenaEntrenador::SonidoError;
+            }
             estadoVisualEntrenamiento_.casillaSeleccionada = objetivo;
-            ValidadorReglas::generarMovimientosLegalesDesde(
-                tableroEntrenamiento_,
-                objetivo,
-                estadoVisualEntrenamiento_.movimientosLegalesSeleccionados
-            );
+            estadoVisualEntrenamiento_.movimientosLegalesSeleccionados = legalesPieza;
             return AccionEscenaEntrenador::SonidoClic;
         }
     }
@@ -1205,55 +1396,41 @@ void EscenasEntrenador::dibujarEntrenadorSuperior(C2D_TextBuf buferTexto,
         std::snprintf(stats, sizeof(stats), "Racha:%d Vidas:%d %02d:%02d",
                       rachaAciertos_, vidasRestantes_, segundosRacha_ / 60, segundosRacha_ % 60);
         dibujarTextoSimple(buferTexto, 24.0f, 80.0f, 0.40f, COLOR_TEXTO_DORADO, stats, 0.70f);
-    } else if (modoEntrenamiento_ == ModoEntrenamiento::SelectorModulos) {
-        const InfoModuloEntrenador& mod = MODULOS_ENTRENADOR[indiceModuloSeleccionado_];
-        const int comp = progreso.contarLeccionesCompletadasEnRango(mod.idInicio, mod.idFin);
-        const int tot  = mod.idFin - mod.idInicio + 1;
+    } else if (modoEntrenamiento_ == ModoEntrenamiento::SelectorModulos ||
+               modoEntrenamiento_ == ModoEntrenamiento::SelectorTandas) {
+        const InfoBloqueAcademia& blk = BLOQUES_ACADEMIA[indiceModuloSeleccionado_];
+        const int comp = progreso.contarLeccionesBloqueCompletadas(blk.tandaInicioGlobal, blk.cantidadTandas, blk.tamanoTanda);
+        const int tot  = blk.cantidadTandas * blk.tamanoTanda;
         char lineaMod[48];
-        std::snprintf(lineaMod, sizeof(lineaMod), "%s (%d/%d)", mod.nombreCorto, comp, tot);
-        dibujarTextoSimple(buferTexto, 22.0f, 80.0f, 0.40f, COLOR_TEXTO_DORADO, lineaMod, 0.70f);
+        std::snprintf(lineaMod, sizeof(lineaMod), "%.18s %d/%d", blk.nombreCorto, comp, tot);
+        dibujarTextoSimple(buferTexto, 22.0f, 80.0f, 0.39f, COLOR_TEXTO_DORADO, lineaMod, 0.70f);
     } else if (estaEnTableroEntrenamiento() && !retosActivos_.empty()) {
-        char tit[40];
+        char tit[44];
         std::snprintf(tit, sizeof(tit), "%u/%u %.22s",
                       static_cast<unsigned>(indiceRetoActual_ + 1),
                       static_cast<unsigned>(retosActivos_.size()),
                       retosActivos_[indiceRetoActual_].titulo.c_str());
-        dibujarTextoSimple(buferTexto, 22.0f, 80.0f, 0.40f, COLOR_TEXTO_DORADO, tit, 0.70f);
+        dibujarTextoSimple(buferTexto, 22.0f, 80.0f, 0.39f, COLOR_TEXTO_DORADO, tit, 0.70f);
     } else {
-        const int totalComp = progreso.contarLeccionesCompletadasEnRango(1, 22);
-        char progTxt[40];
-        std::snprintf(progTxt, sizeof(progTxt), "Plan Capablanca: %d/22", totalComp);
-        dibujarTextoSimple(buferTexto, 22.0f, 80.0f, 0.40f, COLOR_TEXTO_DORADO, progTxt, 0.70f);
+        const int totalComp = contarTotalLeccionesAcademiaCompletadas(progreso);
+        char progTxt[44];
+        std::snprintf(progTxt, sizeof(progTxt), "Academia: %d/%d | %d/8*",
+                      totalComp, TOTAL_LECCIONES_ACADEMIA, progreso.contarLogrosBloque());
+        dibujarTextoSimple(buferTexto, 22.0f, 80.0f, 0.39f, COLOR_TEXTO_DORADO, progTxt, 0.70f);
     }
 
-    // Caja oscura de dialogo con texto blanco crema y salto de linea automatico (nunca rebasa 186 px)
-    C2D_DrawRectSolid(18.0f, 102.0f, 0.45f, 192.0f, 86.0f, COLOR_CAJA_DIALOGO);
-    {
-        const std::string& msg = mensajeEntrenador_;
-        std::size_t inicio = 0;
-        float yLinea = 107.0f;
-        constexpr std::size_t MAX_CHARS_LINEA = 23;
-        for (int renglon = 0; renglon < 4 && inicio < msg.size(); ++renglon) {
-            while (inicio < msg.size() && msg[inicio] == ' ') ++inicio;
-            if (inicio >= msg.size()) break;
-            std::size_t fin = inicio + MAX_CHARS_LINEA;
-            if (fin >= msg.size()) {
-                fin = msg.size();
-            } else {
-                const std::size_t ultimoEspacio = msg.rfind(' ', fin);
-                if (ultimoEspacio != std::string::npos && ultimoEspacio > inicio) {
-                    fin = ultimoEspacio;
-                }
-            }
-            char buferLinea[32];
-            std::size_t len = fin - inicio;
-            if (len >= sizeof(buferLinea)) len = sizeof(buferLinea) - 1;
-            std::snprintf(buferLinea, sizeof(buferLinea), "%.*s", static_cast<int>(len), msg.c_str() + inicio);
-            dibujarTextoSimple(buferTexto, 24.0f, yLinea, 0.41f, COLOR_TEXTO_CLARO, buferLinea, 0.70f);
-            yLinea += 19.0f;
-            inicio = fin;
-        }
+    // Banner dorado flotante de Tanda completada o Logro Real desbloqueado
+    if (framesBannerLogro_ > 0 && !bannerLogroTexto_.empty()) {
+        C2D_DrawRectSolid(10.0f, 206.0f, 0.90f, 380.0f, 26.0f, C2D_Color32(42, 32, 12, 245));
+        dibujarMarco(10.0f, 206.0f, 380.0f, 26.0f, 2.0f, 0.92f, COLOR_BORDE_DORADO);
+        dibujarTextoSimple(buferTexto, 20.0f, 211.0f, 0.42f, COLOR_TEXTO_DORADO, bannerLogroTexto_.c_str(), 0.95f);
     }
+
+    // Caja biselada 16-bit de dialogo con word-wrap real por pixeles y letra comoda
+    InterfazPantallas::dibujarTarjetaInfo(14.0f, 100.0f, 200.0f, 90.0f, 0.45f, gestorSprites);
+    InterfazPantallas::dibujarTextoEnvuelto(
+        buferTexto, 24.0f, 108.0f, 180.0f, 0.48f, COLOR_TEXTO_CLARO, mensajeEntrenador_.c_str(), 4, 18.0f, 0.70f
+    );
 
     // Pie de controles legible en franja oscura
     C2D_DrawRectSolid(18.0f, 192.0f, 0.42f, 192.0f, 24.0f, COLOR_CAJA_DIALOGO);
@@ -1290,9 +1467,10 @@ void EscenasEntrenador::dibujarEntrenadorInferior(C2D_TextBuf buferTexto,
 
     if (modoEntrenamiento_ == ModoEntrenamiento::MenuEntrenador) {
         InterfazPantallas::dibujarPanelNineSlice(12.0f, 12.0f, 296.0f, 216.0f, 0.25f, gestorSprites);
-        const int compTotal = progreso.contarLeccionesCompletadasEnRango(1, 22);
-        char lblPlan[48];
-        std::snprintf(lblPlan, sizeof(lblPlan), "Plan de Estudios (%d/22)", compTotal);
+        const int compTotal = contarTotalLeccionesAcademiaCompletadas(progreso);
+        char lblPlan[52];
+        std::snprintf(lblPlan, sizeof(lblPlan), "Academia (%d/%d | %d/8)",
+                      compTotal, TOTAL_LECCIONES_ACADEMIA, progreso.contarLogrosBloque());
         const char* opciones[5] = {
             lblPlan,
             "Racha Tactica (Puzzles)",
@@ -1303,53 +1481,113 @@ void EscenasEntrenador::dibujarEntrenadorInferior(C2D_TextBuf buferTexto,
         for (int i = 0; i < 5; ++i) {
             const float by = 36.0f + i * 38.0f;
             const bool activo = (i == indiceMenuEntrenador_);
-            C2D_DrawRectSolid(28.0f, by, 0.45f, 264.0f, 32.0f, activo ? COLOR_TARJETA_ACTIVA : COLOR_BOTON_OSCURO);
-            if (activo) dibujarMarco(28.0f, by, 264.0f, 32.0f, 2.0f, 0.50f, COLOR_BORDE_DORADO);
-            dibujarTextoSimple(buferTexto, 42.0f, by + 7.0f, 0.46f, COLOR_TEXTO_CLARO, opciones[i], 0.60f);
+            InterfazPantallas::dibujarBotonTexturizado(
+                28.0f, by, 264.0f, 32.0f, 0.45f,
+                activo ? IndiceSpriteUiHud::UiBotonActivo : IndiceSpriteUiHud::UiBotonOscuro,
+                gestorSprites
+            );
+            dibujarTextoSimple(buferTexto, 42.0f, by + 7.0f, 0.45f, COLOR_TEXTO_CLARO, opciones[i], 0.60f);
         }
         return;
     }
 
     if (modoEntrenamiento_ == ModoEntrenamiento::SelectorModulos) {
-        InterfazPantallas::dibujarPanelNineSlice(10.0f, 8.0f, 300.0f, 224.0f, 0.25f, gestorSprites);
-        C2D_DrawRectSolid(20.0f, 12.0f, 0.40f, 280.0f, 16.0f, COLOR_CAJA_DIALOGO);
-        dibujarTextoSimple(buferTexto, 28.0f, 12.0f, 0.42f, COLOR_TEXTO_DORADO, "Elige un Modulo (Capablanca)", 0.60f);
+        InterfazPantallas::dibujarPanelNineSlice(6.0f, 6.0f, 308.0f, 228.0f, 0.25f, gestorSprites);
+        InterfazPantallas::dibujarCajaInterior(14.0f, 10.0f, 292.0f, 16.0f, 0.40f);
+        dibujarTextoSimple(buferTexto, 22.0f, 10.0f, 0.40f, COLOR_TEXTO_DORADO, "Academia 8 Bloques (Capablanca)", 0.60f);
 
-        for (int i = 0; i < 4; ++i) {
-            const InfoModuloEntrenador& mod = MODULOS_ENTRENADOR[i];
-            const int comp = progreso.contarLeccionesCompletadasEnRango(mod.idInicio, mod.idFin);
-            const int tot  = mod.idFin - mod.idInicio + 1;
-            const float by = 32.0f + i * 42.0f;
+        for (int i = 0; i < 8; ++i) {
+            const InfoBloqueAcademia& blk = BLOQUES_ACADEMIA[i];
+            const int comp = progreso.contarLeccionesBloqueCompletadas(blk.tandaInicioGlobal, blk.cantidadTandas, blk.tamanoTanda);
+            const int tot  = blk.cantidadTandas * blk.tamanoTanda;
+            const bool logro = progreso.tieneLogroBloque(i);
+            const float bx = 14.0f + (i % 2) * 148.0f;
+            const float by = 30.0f + (i / 2) * 42.0f;
             const bool activo = (i == indiceModuloSeleccionado_);
 
-            C2D_DrawRectSolid(20.0f, by, 0.45f, 280.0f, 36.0f, activo ? COLOR_TARJETA_ACTIVA : COLOR_BOTON_OSCURO);
-            if (activo) dibujarMarco(20.0f, by, 280.0f, 36.0f, 2.0f, 0.50f, COLOR_BORDE_DORADO);
+            InterfazPantallas::dibujarBotonTexturizado(
+                bx, by, 144.0f, 37.0f, 0.45f,
+                activo ? IndiceSpriteUiHud::UiBotonActivo : IndiceSpriteUiHud::UiBotonOscuro,
+                gestorSprites
+            );
 
-            dibujarTextoSimple(buferTexto, 30.0f, by + 9.0f, 0.46f, COLOR_TEXTO_CLARO, mod.nombreCorto, 0.60f);
+            dibujarTextoSimple(buferTexto, bx + 6.0f, by + 3.0f, 0.36f, COLOR_TEXTO_CLARO, blk.nombreCorto, 0.60f);
 
-            char badge[16];
-            std::snprintf(badge, sizeof(badge), "%d/%d", comp, tot);
-            const uint32_t colorBadge = (comp == tot) ? COLOR_TEXTO_EXITO : COLOR_TEXTO_DORADO;
-            dibujarTextoSimple(buferTexto, 256.0f, by + 9.0f, 0.46f, colorBadge, badge, 0.60f);
+            char badge[24];
+            std::snprintf(badge, sizeof(badge), logro ? "%d/%d [LOGRO]" : "%d/%d", comp, tot);
+            dibujarTextoSimple(buferTexto, bx + 6.0f, by + 18.0f, 0.34f, logro ? COLOR_TEXTO_EXITO : COLOR_TEXTO_DORADO, badge, 0.60f);
+
+            // Barra de progreso texturizada por bloque
+            const float frac = (tot > 0) ? (static_cast<float>(comp) / static_cast<float>(tot)) : 0.0f;
+            InterfazPantallas::dibujarBarraProgresoTexturizada(bx + 6.0f, by + 30.0f, 132.0f, 5.0f, frac, 0.50f, gestorSprites);
         }
 
-        C2D_DrawRectSolid(20.0f, 204.0f, 0.45f, 112.0f, 22.0f, COLOR_BOTON_OSCURO);
+        InterfazPantallas::dibujarBotonTexturizado(14.0f, 204.0f, 112.0f, 22.0f, 0.45f, IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
+        dibujarTextoSimple(buferTexto, 42.0f, 206.0f, 0.42f, COLOR_TEXTO_CLARO, "Volver", 0.60f);
+        return;
+    }
+
+    if (modoEntrenamiento_ == ModoEntrenamiento::SelectorTandas) {
+        const InfoBloqueAcademia& blk = BLOQUES_ACADEMIA[indiceModuloSeleccionado_];
+        InterfazPantallas::dibujarPanelNineSlice(10.0f, 8.0f, 300.0f, 224.0f, 0.25f, gestorSprites);
+        InterfazPantallas::dibujarCajaInterior(20.0f, 12.0f, 280.0f, 20.0f, 0.40f);
+        char cabTanda[64];
+        std::snprintf(cabTanda, sizeof(cabTanda), "%s - Tandas (%d)", blk.nombreCorto, blk.cantidadTandas);
+        dibujarTextoSimple(buferTexto, 28.0f, 14.0f, 0.41f, COLOR_TEXTO_DORADO, cabTanda, 0.60f);
+
+        for (int t = 0; t < blk.cantidadTandas; ++t) {
+            const int tGlobal = blk.tandaInicioGlobal + t;
+            const bool abierta = progreso.estaTandaDesbloqueada(tGlobal, blk.tandaInicioGlobal);
+            const bool hecha   = progreso.estaTandaCompletada(tGlobal);
+            const int comp     = progreso.contarLeccionesTandaCompletadas(tGlobal, blk.tamanoTanda);
+            const float by     = 38.0f + t * 40.0f;
+            const bool activo  = (t == indiceTandaEnBloque_);
+
+            const IndiceSpriteUiHud texTanda = !abierta ? IndiceSpriteUiHud::UiBotonBloqueado
+                                                        : (hecha ? IndiceSpriteUiHud::UiBotonVerde
+                                                                 : (activo ? IndiceSpriteUiHud::UiBotonActivo : IndiceSpriteUiHud::UiBotonOscuro));
+            InterfazPantallas::dibujarBotonTexturizado(20.0f, by, 280.0f, 34.0f, 0.45f, texTanda, gestorSprites);
+
+            char lblT[48];
+            std::snprintf(lblT, sizeof(lblT), "Tanda %d (%d lecciones)", t + 1, blk.tamanoTanda);
+            dibujarTextoSimple(buferTexto, 30.0f, by + 8.0f, 0.44f, abierta ? COLOR_TEXTO_CLARO : COLOR_TEXTO_SUAVE, lblT, 0.60f);
+
+            char estadoT[24];
+            if (!abierta) std::snprintf(estadoT, sizeof(estadoT), "Bloq.");
+            else if (hecha) std::snprintf(estadoT, sizeof(estadoT), "OK %d/%d", comp, blk.tamanoTanda);
+            else std::snprintf(estadoT, sizeof(estadoT), "%d/%d", comp, blk.tamanoTanda);
+            dibujarTextoSimple(buferTexto, 232.0f, by + 8.0f, 0.42f,
+                               !abierta ? COLOR_TEXTO_ALERTA : (hecha ? COLOR_TEXTO_EXITO : COLOR_TEXTO_DORADO),
+                               estadoT, 0.60f);
+        }
+
+        // Insignia de Logro Real del Bloque
+        InterfazPantallas::dibujarCajaInterior(140.0f, 202.0f, 160.0f, 24.0f, 0.45f);
+        const bool logro = progreso.tieneLogroBloque(indiceModuloSeleccionado_);
+        dibujarTextoSimple(buferTexto, 146.0f, 206.0f, 0.35f, logro ? COLOR_TEXTO_EXITO : COLOR_TEXTO_SUAVE,
+                           logro ? GestorDeProgreso::obtenerNombreLogroBloque(indiceModuloSeleccionado_) : "Logro: Pendiente",
+                           0.60f);
+
+        InterfazPantallas::dibujarBotonTexturizado(20.0f, 202.0f, 112.0f, 24.0f, 0.45f, IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
         dibujarTextoSimple(buferTexto, 48.0f, 206.0f, 0.42f, COLOR_TEXTO_CLARO, "Volver", 0.60f);
         return;
     }
 
     if (modoEntrenamiento_ == ModoEntrenamiento::SelectorHistoricas) {
         InterfazPantallas::dibujarPanelNineSlice(10.0f, 10.0f, 300.0f, 224.0f, 0.25f, gestorSprites);
-        dibujarTextoSimple(buferTexto, 24.0f, 16.0f, 0.44f, COLOR_TEXTO_OSCURO, "Partidas Historicas (PGN):", 0.60f);
+        dibujarTextoSimple(buferTexto, 24.0f, 14.0f, 0.44f, COLOR_TEXTO_DORADO, "Partidas Historicas (PGN):", 0.60f);
         for (std::size_t i = 0; i < partidasHistoricas_.size() && i < 5; ++i) {
             const float by = 34.0f + static_cast<float>(i) * 36.0f;
             const bool activo = (static_cast<int>(i) == indiceHistorica_);
-            C2D_DrawRectSolid(22.0f, by, 0.45f, 276.0f, 30.0f, activo ? COLOR_TARJETA_ACTIVA : COLOR_BOTON_OSCURO);
-            if (activo) dibujarMarco(22.0f, by, 276.0f, 30.0f, 2.0f, 0.50f, COLOR_BORDE_DORADO);
+            InterfazPantallas::dibujarBotonTexturizado(
+                22.0f, by, 276.0f, 30.0f, 0.45f,
+                activo ? IndiceSpriteUiHud::UiBotonActivo : IndiceSpriteUiHud::UiBotonOscuro,
+                gestorSprites
+            );
             dibujarTextoSimple(buferTexto, 30.0f, by + 7.0f, 0.40f, COLOR_TEXTO_CLARO,
                                partidasHistoricas_[i].titulo.c_str(), 0.60f);
         }
-        C2D_DrawRectSolid(22.0f, 212.0f, 0.45f, 100.0f, 20.0f, COLOR_BOTON_OSCURO);
+        InterfazPantallas::dibujarBotonTexturizado(22.0f, 212.0f, 100.0f, 20.0f, 0.45f, IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
         dibujarTextoSimple(buferTexto, 48.0f, 214.0f, 0.36f, COLOR_TEXTO_CLARO, "Volver", 0.60f);
         return;
     }
@@ -1366,24 +1604,28 @@ void EscenasEntrenador::dibujarEntrenadorInferior(C2D_TextBuf buferTexto,
         dibujarMarco(px, py, 28.0f, 28.0f, 2.5f, 0.85f, COLOR_BORDE_DORADO);
     }
 
-    // Barra lateral derecha tactil: Sol.Y, Rein., Cieg., Sig., Menu
-    C2D_DrawRectSolid(278.0f, 8.0f, 0.35f, 38.0f, 38.0f, COLOR_BOTON_OSCURO);
-    dibujarMarco(278.0f, 8.0f, 38.0f, 38.0f, 1.5f, 0.40f, COLOR_BORDE_DORADO);
+    // Barra lateral derecha tactil texturizada: Sol.Y, Rein., Cieg., Sig., Menu
+    InterfazPantallas::dibujarBotonTexturizado(278.0f, 8.0f, 38.0f, 38.0f, 0.35f, IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
     dibujarTextoSimple(buferTexto, 282.0f, 19.0f, 0.35f, COLOR_TEXTO_DORADO, "Sol.Y", 0.55f);
 
-    C2D_DrawRectSolid(278.0f, 52.0f, 0.35f, 38.0f, 38.0f, COLOR_BOTON_OSCURO);
+    InterfazPantallas::dibujarBotonTexturizado(278.0f, 52.0f, 38.0f, 38.0f, 0.35f, IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
     dibujarTextoSimple(buferTexto, 282.0f, 63.0f, 0.35f, COLOR_TEXTO_CLARO, "Rein.", 0.55f);
 
-    C2D_DrawRectSolid(278.0f, 96.0f, 0.35f, 38.0f, 38.0f,
-                      (modoCiegas_ != ModoAjedrezACiegas::Normal) ? COLOR_TARJETA_ACTIVA : COLOR_BOTON_OSCURO);
+    InterfazPantallas::dibujarBotonTexturizado(
+        278.0f, 96.0f, 38.0f, 38.0f, 0.35f,
+        (modoCiegas_ != ModoAjedrezACiegas::Normal) ? IndiceSpriteUiHud::UiBotonActivo : IndiceSpriteUiHud::UiBotonOscuro,
+        gestorSprites
+    );
     dibujarTextoSimple(buferTexto, 281.0f, 107.0f, 0.33f, COLOR_TEXTO_CLARO, etiquetaModoCiegas(modoCiegas_), 0.55f);
 
-    C2D_DrawRectSolid(278.0f, 140.0f, 0.35f, 38.0f, 38.0f,
-                      retoResueltoActual_ ? COLOR_BOTON_VERDE : COLOR_BOTON_OSCURO);
-    if (retoResueltoActual_) dibujarMarco(278.0f, 140.0f, 38.0f, 38.0f, 1.5f, 0.40f, COLOR_BORDE_DORADO);
+    InterfazPantallas::dibujarBotonTexturizado(
+        278.0f, 140.0f, 38.0f, 38.0f, 0.35f,
+        retoResueltoActual_ ? IndiceSpriteUiHud::UiBotonVerde : IndiceSpriteUiHud::UiBotonOscuro,
+        gestorSprites
+    );
     dibujarTextoSimple(buferTexto, 284.0f, 151.0f, 0.36f, COLOR_TEXTO_CLARO, "Sig.", 0.55f);
 
-    C2D_DrawRectSolid(278.0f, 184.0f, 0.35f, 38.0f, 38.0f, COLOR_BOTON_OSCURO);
+    InterfazPantallas::dibujarBotonTexturizado(278.0f, 184.0f, 38.0f, 38.0f, 0.35f, IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
     dibujarTextoSimple(buferTexto, 282.0f, 195.0f, 0.35f, COLOR_TEXTO_CLARO, "Menu", 0.55f);
 }
 

@@ -1,0 +1,52 @@
+[
+  {
+    "id": 26,
+    "titulo": "Captura al paso (f6)",
+    "fen": "4k3/8/8/4Pp2/8/8/8/4K3 w - f6 0 1",
+    "secuenciaUci": "e5f6",
+    "objetivo": "El peon negro acaba de avanzar f7-f5: capturalo al paso en f6!",
+    "pista1": "Mueve tu peon de e5 a la casilla vacia f6 en diagonal.",
+    "explicacionPaso": "Tu peon captura al paso eliminando al peon negro de f5.",
+    "explicacionFinal": "Captura al paso perfecta! Solo es valida en el turno inmediato."
+  },
+  {
+    "id": 27,
+    "titulo": "Captura al paso (d6)",
+    "fen": "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1",
+    "secuenciaUci": "e5d6",
+    "objetivo": "El peon negro avanzo d7-d5: capturalo al paso llevando tu peon a d6.",
+    "pista1": "Juega e5 a d6 para capturar al peon que paso por al lado.",
+    "explicacionPaso": "Capturaste al paso el peon enemigo de d5.",
+    "explicacionFinal": "Excelente dominio de la captura al paso!"
+  },
+  {
+    "id": 28,
+    "titulo": "Coronacion a Dama",
+    "fen": "6k1/4P3/5K2/8/8/8/8/8 w - - 0 1",
+    "secuenciaUci": "e7e8q",
+    "objetivo": "Corona tu peon en e8 pidiendo una Dama con jaque.",
+    "pista1": "Avanza el peon de e7 a la octava fila (e8).",
+    "explicacionPaso": "El peon se transforma en Dama dando jaque.",
+    "explicacionFinal": "Coronacion decisiva! Un peon en la octava fila vale una Dama."
+  },
+  {
+    "id": 29,
+    "titulo": "Coronacion ganando carrera",
+    "fen": "8/1P6/8/8/8/4k3/8/6K1 w - - 0 1",
+    "secuenciaUci": "b7b8q",
+    "objetivo": "Corona tu peon en b8 para asegurar la victoria en el final.",
+    "pista1": "Lleva el peon de b7 a b8 y elige Dama.",
+    "explicacionPaso": "Tu peon corona Dama en b8.",
+    "explicacionFinal": "Muy bien! Con Dama de ventaja el mate es cuestion de pocas jugadas."
+  },
+  {
+    "id": 30,
+    "titulo": "Coronacion con captura",
+    "fen": "3r2k1/4P3/5K2/8/8/8/8/8 w - - 0 1",
+    "secuenciaUci": "e7d8q",
+    "objetivo": "Captura la torre en d8 y corona una Dama al mismo tiempo!",
+    "pista1": "Tu peon en e7 puede comer en diagonal en d8 y coronar.",
+    "explicacionPaso": "Capturaste la torre y coronaste Dama en la misma jugada.",
+    "explicacionFinal": "Brillante! Puedes coronar capturando una pieza en la ultima fila."
+  }
+]

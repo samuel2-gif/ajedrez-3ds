@@ -1,0 +1,52 @@
+[
+  {
+    "id": 1,
+    "titulo": "La Torre en linea recta",
+    "fen": "4k3/8/8/8/8/8/8/R3K3 w - - 0 1",
+    "secuenciaUci": "a1a8",
+    "objetivo": "Mueve tu torre blanca hasta la esquina a8 en linea recta.",
+    "pista1": "La torre avanza por columnas o filas despejadas.",
+    "explicacionPaso": "La torre recorre toda la columna a sin obstaculos.",
+    "explicacionFinal": "Excelente! La torre domina columnas y filas enteras."
+  },
+  {
+    "id": 2,
+    "titulo": "El Alfil en diagonal",
+    "fen": "4k3/p7/8/8/8/8/8/2B1K3 w - - 0 1",
+    "secuenciaUci": "c1h6",
+    "objetivo": "Lleva tu alfil blanco por la diagonal larga hasta h6.",
+    "pista1": "El alfil siempre se mueve en diagonal sobre su mismo color.",
+    "explicacionPaso": "El alfil cruza cinco casillas oscuras en diagonal.",
+    "explicacionFinal": "Perfecto! Cada alfil controla las diagonales de su color."
+  },
+  {
+    "id": 3,
+    "titulo": "La Dama todopoderosa",
+    "fen": "4k3/8/8/8/8/8/8/3QK3 w - - 0 1",
+    "secuenciaUci": "d1h5",
+    "objetivo": "Desplaza la Dama en diagonal hasta h5 para dominar el tablero.",
+    "pista1": "La Dama combina el movimiento de torre y alfil.",
+    "explicacionPaso": "La Dama alcanza h5 en un solo movimiento diagonal.",
+    "explicacionFinal": "Muy bien! La Dama es la pieza mas poderosa del tablero."
+  },
+  {
+    "id": 4,
+    "titulo": "El salto del Caballo",
+    "fen": "4k3/8/8/8/8/8/PPPPPPPP/RNBQKBNR w - - 0 1",
+    "secuenciaUci": "g1f3",
+    "objetivo": "Salta por encima de tus peones con el caballo de g1 a f3.",
+    "pista1": "El caballo se mueve en forma de L (2 y 1) y puede saltar piezas.",
+    "explicacionPaso": "El caballo salta sobre la fila de peones hacia el centro.",
+    "explicacionFinal": "Genial! El caballo es la unica pieza capaz de saltar."
+  },
+  {
+    "id": 5,
+    "titulo": "Primer avance del Peon",
+    "fen": "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1",
+    "secuenciaUci": "e2e4",
+    "objetivo": "Avanza tu peon dos casillas desde su posicion inicial hasta e4.",
+    "pista1": "Desde la fila 2, un peon blanco puede avanzar 1 o 2 casillas.",
+    "explicacionPaso": "El peon avanza dos pasos controlando d5 y f5.",
+    "explicacionFinal": "Correcto! Solo en su primer movimiento el peon avanza dos pasos."
+  }
+]

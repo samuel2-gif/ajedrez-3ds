@@ -121,6 +121,70 @@ public:
                                       float profundidadZ,
                                       const GestorDeSprites& gestorSprites);
 
+    /**
+     * @brief Dibuja un recuadro interior oscuro limpio con borde sutil dorado/bronce
+     *        para alojar bloques de texto legibles sin pegarlos sobre texturas.
+     */
+    static void dibujarCajaInterior(float posicionX,
+                                    float posicionY,
+                                    float ancho,
+                                    float alto,
+                                    float profundidadZ,
+                                    uint32_t colorFondo = 0,
+                                    uint32_t colorBorde = 0);
+
+    /**
+     * @brief Dibuja un boton, tarjeta o pestana usando las texturas dedicadas 16-bit de ui_hud.t3x
+     *        (UiBotonVerde, UiBotonOscuro, UiBotonActivo, UiBotonBloqueado, UiPestanaActiva/Inactiva).
+     */
+    static void dibujarBotonTexturizado(float posicionX,
+                                        float posicionY,
+                                        float ancho,
+                                        float alto,
+                                        float profundidadZ,
+                                        IndiceSpriteUiHud textura,
+                                        const GestorDeSprites& gestorSprites);
+
+    /**
+     * @brief Dibuja una barra de progreso/volumen con riel oscuro y relleno dorado texturizado.
+     */
+    static void dibujarBarraProgresoTexturizada(float posicionX,
+                                                float posicionY,
+                                                float ancho,
+                                                float alto,
+                                                float fraccionCeroAUno,
+                                                float profundidadZ,
+                                                const GestorDeSprites& gestorSprites);
+
+    /**
+     * @brief Primitivas texturizadas 16-bit dedicadas para pantallas superiores de menus:
+     *        fondo de club con patron sutil, cinta de titulo dorada, sub-tarjeta biselada y divisor.
+     */
+    static void dibujarPanelSuperiorDecorado(float posicionX, float posicionY, float ancho, float alto,
+                                             float profundidadZ, const GestorDeSprites& gestorSprites);
+    static void dibujarCabeceraTitulo(float posicionX, float posicionY, float ancho, float alto,
+                                      float profundidadZ, const GestorDeSprites& gestorSprites);
+    static void dibujarTarjetaInfo(float posicionX, float posicionY, float ancho, float alto,
+                                   float profundidadZ, const GestorDeSprites& gestorSprites);
+    static void dibujarDivisorDorado(float posicionX, float posicionY, float ancho, float alto,
+                                     float profundidadZ, const GestorDeSprites& gestorSprites);
+
+    /**
+     * @brief Dibuja texto con salto de linea automatico (word-wrap real midiendo pixeles
+     *        con C2D_TextGetDimensions) garantizando que nunca exceda anchoMaximo.
+     *        Cero asignaciones en heap (usa bufer en pila). Devuelve la Y final tras la ultima linea.
+     */
+    static float dibujarTextoEnvuelto(C2D_TextBuf buferTexto,
+                                      float posicionX,
+                                      float posicionY,
+                                      float anchoMaximo,
+                                      float escala,
+                                      uint32_t color,
+                                      const char* texto,
+                                      int maxLineas = 4,
+                                      float interlineado = 0.0f,
+                                      float profundidadZ = 0.90f);
+
 private:
     void dibujarPantallaSuperior(const Tablero& tablero,
                                  const HistorialPartida& historial,

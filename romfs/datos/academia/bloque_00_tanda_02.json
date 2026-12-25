@@ -1,0 +1,52 @@
+[
+  {
+    "id": 6,
+    "titulo": "Captura diagonal de Peon",
+    "fen": "4k3/8/8/3p4/4P3/8/8/4K3 w - - 0 1",
+    "secuenciaUci": "e4d5",
+    "objetivo": "Captura el peon negro de d5 con tu peon de e4.",
+    "pista1": "El peon avanza de frente, pero captura un paso en diagonal.",
+    "explicacionPaso": "Tu peon captura en diagonal ocupando d5.",
+    "explicacionFinal": "Exacto! Los peones siempre comen en diagonal hacia adelante."
+  },
+  {
+    "id": 7,
+    "titulo": "Captura con Caballo",
+    "fen": "4k3/8/8/4p3/8/5N2/8/4K3 w - - 0 1",
+    "secuenciaUci": "f3e5",
+    "objetivo": "Captura el peon indefenso de e5 con tu caballo.",
+    "pista1": "Desde f3, tu caballo llega a e5 en forma de L.",
+    "explicacionPaso": "El caballo salta a e5 eliminando el peon central.",
+    "explicacionFinal": "Bien visto! El caballo captura la pieza de la casilla destino."
+  },
+  {
+    "id": 8,
+    "titulo": "Captura con Alfil",
+    "fen": "4k3/8/5n2/8/3B4/8/8/4K3 w - - 0 1",
+    "secuenciaUci": "d4f6",
+    "objetivo": "Captura el caballo negro indefenso en f6 con tu alfil.",
+    "pista1": "Sigue la diagonal clara desde d4 hasta f6.",
+    "explicacionPaso": "El alfil captura el caballo en f6.",
+    "explicacionFinal": "Muy bien! Siempre busca piezas enemigas sin defensa."
+  },
+  {
+    "id": 9,
+    "titulo": "Captura con Torre",
+    "fen": "4k3/3r4/8/8/8/8/3R4/4K3 w - - 0 1",
+    "secuenciaUci": "d2d7",
+    "objetivo": "Captura la torre negra de d7 a lo largo de la columna d.",
+    "pista1": "Tu torre en d2 ve directamente a la torre negra en d7.",
+    "explicacionPaso": "La torre recorre la columna d y captura en d7.",
+    "explicacionFinal": "Excelente! Ganaste una torre entera en la columna abierta."
+  },
+  {
+    "id": 10,
+    "titulo": "Captura segura de Dama",
+    "fen": "4k3/8/2b5/8/8/5Q2/8/4K3 w - - 0 1",
+    "secuenciaUci": "f3c6",
+    "objetivo": "Captura el alfil negro en c6 usando la diagonal de tu Dama.",
+    "pista1": "Tu Dama en f3 apunta en diagonal directamente a c6.",
+    "explicacionPaso": "La Dama captura el alfil sin ponerse en peligro.",
+    "explicacionFinal": "Perfecto! Antes de capturar verifica que la casilla sea segura."
+  }
+]

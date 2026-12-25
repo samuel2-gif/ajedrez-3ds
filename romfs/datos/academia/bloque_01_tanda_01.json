@@ -1,0 +1,52 @@
+[
+  {
+    "id": 16,
+    "titulo": "Salir moviendo el Rey",
+    "fen": "4k3/8/8/8/8/8/4r3/4K3 w - - 0 1",
+    "secuenciaUci": "e1d1",
+    "objetivo": "Estas en jaque de torre! Mueve tu Rey a una casilla segura (d1).",
+    "pista1": "La torre en e2 controla la fila 2 y columna e; escapa a d1.",
+    "explicacionPaso": "El Rey se aparta a d1 saliendo de la linea de jaque.",
+    "explicacionFinal": "Correcto! Forma 1 de salir del jaque: mover el Rey a salvo."
+  },
+  {
+    "id": 17,
+    "titulo": "Bloquear con Alfil",
+    "fen": "4k3/8/8/8/8/8/2B5/r3K3 w - - 0 1",
+    "secuenciaUci": "c2d1",
+    "objetivo": "Estas en jaque de torre en la fila 1! Bloquea con tu alfil en d1.",
+    "pista1": "Coloca el alfil entre la torre de a1 y tu Rey en e1.",
+    "explicacionPaso": "El alfil en d1 corta la linea de ataque de la torre.",
+    "explicacionFinal": "Bien hecho! Forma 2: interponer una pieza ante el jaque."
+  },
+  {
+    "id": 18,
+    "titulo": "Bloquear con Torre",
+    "fen": "4k3/8/8/4r3/8/8/2R5/4K3 w - - 0 1",
+    "secuenciaUci": "c2e2",
+    "objetivo": "Estas en jaque en la columna e! Interpon tu torre en e2.",
+    "pista1": "Coloca tu torre entre la torre enemiga y tu Rey en e2.",
+    "explicacionPaso": "La torre en e2 bloquea el ataque enemigo.",
+    "explicacionFinal": "Excelente bloqueo! Tu Rey vuelve a estar seguro."
+  },
+  {
+    "id": 19,
+    "titulo": "Capturar atacante (Caballo)",
+    "fen": "4k3/8/8/8/8/4q3/2N5/4K3 w - - 0 1",
+    "secuenciaUci": "c2e3",
+    "objetivo": "La Dama negra da jaque en e3! Capturala con tu caballo de c2.",
+    "pista1": "Tu caballo en c2 alcanza e3 en forma de L.",
+    "explicacionPaso": "El caballo captura a la Dama atacante y salva al Rey.",
+    "explicacionFinal": "Genial! Forma 3: capturar a la pieza que te da jaque."
+  },
+  {
+    "id": 20,
+    "titulo": "Capturar atacante (Peon)",
+    "fen": "4k3/8/8/8/8/4r3/5P2/4K3 w - - 0 1",
+    "secuenciaUci": "f2e3",
+    "objetivo": "La torre negra da jaque en e3! Capturala con tu peon de f2.",
+    "pista1": "Tu peon de f2 ataca en diagonal la casilla e3.",
+    "explicacionPaso": "El peon captura la torre atacante y acaba con el jaque.",
+    "explicacionFinal": "Excelente! Ya dominas las 3 formas legales de salir del jaque."
+  }
+]

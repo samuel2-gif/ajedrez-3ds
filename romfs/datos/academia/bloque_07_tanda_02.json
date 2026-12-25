@@ -1,0 +1,52 @@
+[
+  {
+    "id": 126,
+    "titulo": "Defensa de Philidor",
+    "fen": "8/4k3/8/4P3/4K3/8/r7/7R b - - 0 1",
+    "secuenciaUci": "a2a6",
+    "objetivo": "Juegan Negras: aplica la Defensa de Philidor llevando tu torre a la sexta fila (a6)!",
+    "pista1": "Coloca tu torre en la tercera fila desde tu lado (fila 6: a6).",
+    "explicacionPaso": "Ta6! Impides que el rey blanco avance a la sexta fila.",
+    "explicacionFinal": "Defensa de Philidor! El metodo defensivo mas importante en finales de torres."
+  },
+  {
+    "id": 127,
+    "titulo": "Posicion de Lucena (Puente)",
+    "fen": "3K4/3P1k2/8/8/8/8/R7/3r4 w - - 0 1",
+    "secuenciaUci": "a2e2",
+    "objetivo": "Corta al rey negro en la columna e para preparar el puente de Lucena!",
+    "pista1": "Lleva tu torre a la cuarta fila o corta al rey? Aqui Te2 corta al rey en f7.",
+    "explicacionPaso": "Te2! Mantienes lejos al rey negro para luego sacar tu rey.",
+    "explicacionFinal": "Tecnica de Lucena! Cortar al rey enemigo es el primer paso ganador."
+  },
+  {
+    "id": 128,
+    "titulo": "Torre detras del peon pasado",
+    "fen": "6k1/8/8/P7/8/8/8/4R1K1 w - - 0 1",
+    "secuenciaUci": "e1a1",
+    "objetivo": "Coloca tu torre detras de tu propio peon pasado en la columna a!",
+    "pista1": "Regla de Tarrasch: lleva la torre de e1 a a1 detras de a5.",
+    "explicacionPaso": "Ta1! Cuanto mas avance tu peon, mas activa sera tu torre.",
+    "explicacionFinal": "Regla de Tarrasch: las torres siempre van detras de los peones pasados."
+  },
+  {
+    "id": 129,
+    "titulo": "Cortar al Rey enemigo",
+    "fen": "8/8/2k5/4P3/4K3/8/R7/8 w - - 0 1",
+    "secuenciaUci": "a2d2",
+    "objetivo": "Corta el paso al Rey negro en la columna d para que no alcance tu peon!",
+    "pista1": "Coloca tu torre en d2 formando una barrera vertical.",
+    "explicacionPaso": "Td2! El Rey negro queda atrapado en el flanco de dama.",
+    "explicacionFinal": "Cortar al rey rival por columna o fila decide la mayoria de finales de torre!"
+  },
+  {
+    "id": 130,
+    "titulo": "Coronacion con Jaque",
+    "fen": "6k1/4P3/5K2/8/8/8/8/8 w - - 0 1",
+    "secuenciaUci": "e7e8q",
+    "objetivo": "Corona tu peon en Dama dando jaque inmediato al Rey negro.",
+    "pista1": "Avanza e7 a e8 y pide Dama.",
+    "explicacionPaso": "e8=D+! Coronacion con jaque que elimina todo contrajuego.",
+    "explicacionFinal": "Coronacion limpia y ganadora!"
+  }
+]

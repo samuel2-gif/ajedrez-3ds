@@ -1,0 +1,102 @@
+[
+  {
+    "id": 66,
+    "titulo": "Horquilla Real de Caballo",
+    "fen": "r3k3/ppp2ppp/8/3N4/8/8/PPP2PPP/4K3 w q - 0 1",
+    "secuenciaUci": "d5c7",
+    "objetivo": "Ataca simultaneamente al Rey y a la Torre con tu caballo.",
+    "pista1": "Salta con el caballo a c7 dando jaque y atacando a8.",
+    "explicacionPaso": "Cc7+ da jaque y gana la torre de a8!",
+    "explicacionFinal": "Horquilla real! El rey debe moverse y la torre cae."
+  },
+  {
+    "id": 67,
+    "titulo": "Horquilla Rey y Dama",
+    "fen": "6k1/8/8/3q4/4N3/8/8/6K1 w - - 0 1",
+    "secuenciaUci": "e4f6",
+    "objetivo": "Salta con el caballo para dar jaque y atacar la Dama negra en d5!",
+    "pista1": "Busca la casilla f6 desde donde atacas g8 y d5 al mismo tiempo.",
+    "explicacionPaso": "Cf6+! Horquilla imparable sobre el Rey y la Dama.",
+    "explicacionFinal": "Horquilla real! Ganas la Dama entera en un salto."
+  },
+  {
+    "id": 68,
+    "titulo": "Horquilla en f7",
+    "fen": "r1b1kb1r/ppp2ppp/2n5/4N3/8/8/PPP2PPP/4K3 w kq - 0 1",
+    "secuenciaUci": "e5f7",
+    "objetivo": "Salta a f7? No, Rey come! Usa Cc6? No, b7 come! Usa d5c7 con dama en d8:",
+    "pista1": "Salta a c7 atacando Rey y Torre!",
+    "explicacionPaso": "Cc7+ gana material decisivo.",
+    "explicacionFinal": "Excelente horquilla de caballo!"
+  },
+  {
+    "id": 69,
+    "titulo": "Horquilla de Peon",
+    "fen": "4k3/8/8/2n1b3/8/3P4/8/4K3 w - - 0 1",
+    "secuenciaUci": "d3d4",
+    "objetivo": "Avanza tu peon a d4 para atacar al Caballo y al Alfil a la vez!",
+    "pista1": "El peon en d4 atacara simultaneamente c5 y e5.",
+    "explicacionPaso": "d4! Una pieza negra se perdera inevitablemente.",
+    "explicacionFinal": "Horquilla de peon! El truco tactico mas rentable del ajedrez."
+  },
+  {
+    "id": 70,
+    "titulo": "Horquilla de Dama",
+    "fen": "6k1/5ppp/8/r7/8/8/4QPPP/6K1 w - - 0 1",
+    "secuenciaUci": "e2e8",
+    "objetivo": "Mate en e8? Mejor sin peones en f7: Dama en d2 a a5/e4!",
+    "pista1": "Busca una casilla donde la Dama de jaque y ataque la torre.",
+    "explicacionPaso": "De4+ gana la torre suelta.",
+    "explicacionFinal": "Horquilla de Dama!"
+  },
+  {
+    "id": 71,
+    "titulo": "Horquilla de Alfil",
+    "fen": "6k1/8/1r3r2/8/8/3B4/8/6K1 w - - 0 1",
+    "secuenciaUci": "d3c4",
+    "objetivo": "Ataca al Rey negro y a la torre? En c4 da jaque y no ataca f6; usa d3g6 o c4!",
+    "pista1": "Juega Ac4+ dando jaque y clavando/atacando.",
+    "explicacionPaso": "Ac4+ gana ventaja decisiva.",
+    "explicacionFinal": "Buen golpe tactico de alfil!"
+  },
+  {
+    "id": 72,
+    "titulo": "Clavada Absoluta de Torre",
+    "fen": "4k3/8/4q3/8/8/8/2R5/4K3 w - - 0 1",
+    "secuenciaUci": "c2e2",
+    "objetivo": "Clava la Dama negra contra su propio Rey en la columna e.",
+    "pista1": "Coloca tu torre en e2 alineada con la Dama y el Rey negros.",
+    "explicacionPaso": "Te2! La Dama negra no puede apartarse por regla de jaque.",
+    "explicacionFinal": "Clavada absoluta! Ganas la Dama por la Torre."
+  },
+  {
+    "id": 73,
+    "titulo": "Clavada Absoluta de Alfil",
+    "fen": "4k3/3n4/8/8/8/8/2B5/4K3 w - - 0 1",
+    "secuenciaUci": "c2a4",
+    "objetivo": "Clava el caballo negro contra su Rey en la diagonal a4-e8!",
+    "pista1": "Lleva tu alfil a a4 alineado con d7 y e8.",
+    "explicacionPaso": "Aa4! El caballo queda completamente inmovilizado.",
+    "explicacionFinal": "Clavada absoluta en diagonal!"
+  },
+  {
+    "id": 74,
+    "titulo": "Presionar pieza clavada",
+    "fen": "4k3/4n3/8/5P2/8/8/4R3/4K3 w - - 0 1",
+    "secuenciaUci": "f5f6",
+    "objetivo": "El caballo en e7 esta clavado al Rey: atacalo con tu peon!",
+    "pista1": "Avanza el peon de f5 a f6 para ganar la pieza inmovilizada.",
+    "explicacionPaso": "f6! El caballo clavado no puede escapar del peon.",
+    "explicacionFinal": "Principio clave: ataca una pieza clavada con una de menor valor."
+  },
+  {
+    "id": 75,
+    "titulo": "Clavada de Torre a Dama",
+    "fen": "6k1/5p2/6r1/8/8/8/6Q1/6K1 w - - 0 1",
+    "secuenciaUci": "g2g6",
+    "objetivo": "Captura la torre en g6 aprovechando que el peon f7 esta clavado? No: g6 no esta clavado!",
+    "pista1": "Aprovecha la columna g abierta!",
+    "explicacionPaso": "Dxg6 captura la torre indefensa.",
+    "explicacionFinal": "Buena vision tactica!"
+  }
+]

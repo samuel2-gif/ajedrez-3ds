@@ -65,7 +65,24 @@ enum class IndiceSpriteUiHud : std::size_t {
     BotonSelect,
     BotonDpad,
     BotonStylus,
-    BotonCirclePad
+    BotonCirclePad,
+
+    UiBotonVerde,
+    UiBotonOscuro,
+    UiBotonActivo,
+    UiBotonBloqueado,
+    UiPestanaActiva,
+    UiPestanaInactiva,
+    UiBarraRiel,
+    UiBarraRelleno,
+    UiCtrlMenos,
+    UiCtrlMas,
+    UiCtrlIzq,
+    UiCtrlDer,
+    UiPanelSuperior,
+    UiCabeceraTitulo,
+    UiTarjetaInfo,
+    UiDivisorDorado
 };
 
 /**
@@ -94,7 +111,10 @@ enum class IndiceSpritePersonaje : std::size_t {
     RivalElo2,
     RivalElo3,
     RivalElo4,
-    RivalElo5
+    RivalElo5,
+    RivalFantasma,
+    RivalNocturno,
+    RivalBloqueado
 };
 
 /**
@@ -125,7 +145,8 @@ enum class IndiceSpriteMutador : std::size_t {
     Explosion3,
     Escopeta,
     Reticula,
-    Cartuchos
+    Cartuchos,
+    Horda
 };
 
 /**

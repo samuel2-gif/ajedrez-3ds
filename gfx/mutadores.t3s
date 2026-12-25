@@ -1,4 +1,4 @@
---atlas -f rgba4444 -z auto
+--atlas -f rgba8888 -z auto
 mutadores/mutador_teletransporte.png
 mutadores/mutador_escudo.png
 mutadores/mutador_rey_colina.png
@@ -10,3 +10,4 @@ mutadores/mutador_explosion_3.png
 mutadores/mutador_escopeta.png
 mutadores/mutador_reticula.png
 mutadores/mutador_cartuchos.png
+mutadores/extra_horda.png

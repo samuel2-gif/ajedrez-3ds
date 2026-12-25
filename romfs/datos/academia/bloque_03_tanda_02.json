@@ -1,0 +1,52 @@
+[
+  {
+    "id": 51,
+    "titulo": "Apertura Italiana",
+    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    "secuenciaUci": "e2e4 e7e5 g1f3 b8c6 f1c4",
+    "objetivo": "Juega las 3 primeras jugadas de la Apertura Italiana (e4, Cf3, Ac4).",
+    "pista1": "Empieza con e4, sigue con Cf3 y apunta el alfil a f7 desde c4.",
+    "explicacionPaso": "e4 ocupa el centro.|Negras responden e5.|Cf3 ataca e5.|Negras defienden con Cc6.|Ac4 apunta a f7: Apertura Italiana!",
+    "explicacionFinal": "Apertura Italiana dominada! Rapido desarrollo y presion en f7."
+  },
+  {
+    "id": 52,
+    "titulo": "Apertura Espanola (Ruy Lopez)",
+    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    "secuenciaUci": "e2e4 e7e5 g1f3 b8c6 f1b5",
+    "objetivo": "Construye la clasica Apertura Espanola (e4, Cf3, Ab5).",
+    "pista1": "Tras e4 y Cf3, lleva el alfil a b5 presionando al caballo c6.",
+    "explicacionPaso": "e4 controla el centro.|Negras juegan e5.|Cf3 desarrolla y ataca.|Cc6 defiende e5.|Ab5 presiona al defensor de e5: Ruy Lopez!",
+    "explicacionFinal": "Ruy Lopez! La apertura favorita de campeones mundiales."
+  },
+  {
+    "id": 53,
+    "titulo": "Apertura Escocesa",
+    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    "secuenciaUci": "e2e4 e7e5 g1f3 b8c6 d2d4",
+    "objetivo": "Juega la Apertura Escocesa abriendo el centro rapido con d4.",
+    "pista1": "Despues de e4 y Cf3, golpea el centro en la jugada 3 con d4.",
+    "explicacionPaso": "e4 toma espacio.|Negras juegan e5.|Cf3 desarrolla.|Cc6 defiende.|d4 abre el centro inmediatamente!",
+    "explicacionFinal": "Apertura Escocesa! Juego abierto, activo y directo."
+  },
+  {
+    "id": 54,
+    "titulo": "Gambito de Rey",
+    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    "secuenciaUci": "e2e4 e7e5 f2f4 e5f4 g1f3",
+    "objetivo": "Plantea el Gambito de Rey (e4, f4) y desarrolla Cf3 para frenar Dh4+.",
+    "pista1": "Empieza e4, ofrece el peon en f4 y luego saca Cf3.",
+    "explicacionPaso": "e4 ocupa el centro.|Negras juegan e5.|f4 ofrece un peon por iniciativa!|Negras aceptan exf4.|Cf3 evita Dh4+ y prepara d4.",
+    "explicacionFinal": "Gambito de Rey! Estilo romantico y ataque rapido al flanco de rey."
+  },
+  {
+    "id": 55,
+    "titulo": "Apertura de los Cuatro Caballos",
+    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    "secuenciaUci": "e2e4 e7e5 g1f3 b8c6 b1c3",
+    "objetivo": "Desarrolla ambos caballos al centro (e4, Cf3, Cc3).",
+    "pista1": "Tras e4 y Cf3, saca el caballo de dama a c3.",
+    "explicacionPaso": "e4 abre el juego.|Negras juegan e5.|Cf3 desarrolla el flanco rey.|Cc6 responde.|Cc3 completa un desarrollo solido.",
+    "explicacionFinal": "Cuatro Caballos! Estructura simetrica, sana y facil de jugar."
+  }
+]

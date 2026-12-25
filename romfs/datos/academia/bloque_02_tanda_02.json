@@ -1,0 +1,52 @@
+[
+  {
+    "id": 36,
+    "titulo": "Beso de la Muerte",
+    "fen": "6k1/5ppp/8/8/8/8/4Q3/6K1 w - - 0 1",
+    "secuenciaUci": "e2e8",
+    "objetivo": "Da jaque mate en la octava fila aprovechando los peones negros.",
+    "pista1": "Lleva la Dama a e8 atacando al rey encerrado.",
+    "explicacionPaso": "De8# da jaque mate limpio.",
+    "explicacionFinal": "Excelente remate de Dama!"
+  },
+  {
+    "id": 37,
+    "titulo": "Dama y Alfil en g7",
+    "fen": "r4rk1/5ppp/8/8/8/2B5/6Q1/6K1 w - - 0 1",
+    "secuenciaUci": "g2g7",
+    "objetivo": "Coordina la bateria de Alfil y Dama sobre la casilla g7.",
+    "pista1": "Tu alfil en c3 defiende g7; lleva la Dama alli.",
+    "explicacionPaso": "Dxg7# da jaque mate apoyado por el alfil en c3.",
+    "explicacionFinal": "Bateria mortal! Dama + Alfil en la gran diagonal."
+  },
+  {
+    "id": 38,
+    "titulo": "Dama y Alfil en f7",
+    "fen": "r1bqk2r/pppp1ppp/2n5/2b1p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR w KQkq - 4 4",
+    "secuenciaUci": "f3f7",
+    "objetivo": "Castiga el descuido en f7 con la bateria de Alfil y Dama.",
+    "pista1": "Tu alfil en c4 protege f7; captura con la Dama.",
+    "explicacionPaso": "Dxf7# da jaque mate sobre el punto mas debil del inicio.",
+    "explicacionFinal": "Mate en f7! Por eso hay que vigilar siempre la diagonal a2-g8."
+  },
+  {
+    "id": 39,
+    "titulo": "Dama y Caballo en h7",
+    "fen": "5rk1/5ppp/8/6N1/8/7Q/5PPP/6K1 w - - 0 1",
+    "secuenciaUci": "h3h7",
+    "objetivo": "Tu caballo en g5 apoya h7: entra con la Dama para dar mate!",
+    "pista1": "Lleva la Dama a h7 protegida por el caballo en g5.",
+    "explicacionPaso": "Dxh7# da jaque mate inmediato.",
+    "explicacionFinal": "Dama y Caballo son la pareja atacante mas peligrosa!"
+  },
+  {
+    "id": 40,
+    "titulo": "Mate de Dos Alfiles",
+    "fen": "7k/8/6K1/8/8/1B6/8/2B5 w - - 0 1",
+    "secuenciaUci": "c1b2",
+    "objetivo": "Lleva tu alfil de casillas negras a b2 para dar mate en la gran diagonal!",
+    "pista1": "El alfil de b3 controla g8; tu otro alfil cierra h8 desde b2.",
+    "explicacionPaso": "Ab2# completa el mate de los dos alfiles en la esquina.",
+    "explicacionFinal": "Mate de los dos alfiles! Dominio total de ambos colores."
+  }
+]

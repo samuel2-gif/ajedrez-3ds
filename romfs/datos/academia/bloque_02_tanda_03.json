@@ -1,0 +1,52 @@
+[
+  {
+    "id": 41,
+    "titulo": "Mate Arabe",
+    "fen": "7k/R7/5N2/8/8/8/8/5K2 w - - 0 1",
+    "secuenciaUci": "a7h7",
+    "objetivo": "Combina Torre y Caballo para dar el Mate Arabe en h7.",
+    "pista1": "El caballo en f6 defiende h7 y controla g8 al mismo tiempo.",
+    "explicacionPaso": "Th7# entrega el clasico Mate Arabe.",
+    "explicacionFinal": "Mate Arabe! Torre y Caballo cierran la esquina."
+  },
+  {
+    "id": 42,
+    "titulo": "Mate de la Coz (1 jug.)",
+    "fen": "6rk/6pp/7N/8/8/8/6PP/6K1 w - - 0 1",
+    "secuenciaUci": "h6f7",
+    "objetivo": "El rey negro esta ahogado por sus propias piezas: remata con caballo!",
+    "pista1": "Salta con el caballo de h6 a f7.",
+    "explicacionPaso": "Cf7# da jaque mate sin que nadie pueda capturarlo.",
+    "explicacionFinal": "Mate de la Coz! Las propias piezas negras atrapan a su rey."
+  },
+  {
+    "id": 43,
+    "titulo": "Legado de Philidor (2 jug.)",
+    "fen": "5r1k/6pp/7N/8/8/1Q6/6PP/6K1 w - - 0 1",
+    "secuenciaUci": "b3g8 f8g8 h6f7",
+    "objetivo": "Sacrifica la Dama en g8 para forzar el Mate de la Coz.",
+    "pista1": "Juega Dg8+! El rey no puede capturar porque tu caballo defiende g8.",
+    "explicacionPaso": "Sacrificas la Dama en g8!|La torre negra captura obligada.|Cf7# remata el Legado de Philidor!",
+    "explicacionFinal": "Obra maestra! El sacrificio mas famoso de la historia."
+  },
+  {
+    "id": 44,
+    "titulo": "Mate de Boden",
+    "fen": "2kr4/p2p4/8/8/5B2/8/4B3/6K1 w - - 0 1",
+    "secuenciaUci": "e2a6",
+    "objetivo": "Cruza tus dos alfiles sobre el enroque largo: lleva el alfil a a6!",
+    "pista1": "El alfil de f4 controla b8 y c7; tu alfil de e2 cierra c8 desde a6.",
+    "explicacionPaso": "Aa6# remata el clasico Mate de Boden!",
+    "explicacionFinal": "Mate de Boden! Dos alfiles en diagonales cruzadas."
+  },
+  {
+    "id": 45,
+    "titulo": "Mate de Anastasia",
+    "fen": "5r1k/4Nppp/8/7Q/8/4R3/5PPP/6K1 w - - 0 1",
+    "secuenciaUci": "h5h7 h8h7 e3h3",
+    "objetivo": "Sacrifica la Dama en h7 para rematar con el Mate de Anastasia en h3!",
+    "pista1": "Con el caballo en e7 cerrando g8 y g6, sacrifica Dxh7+!",
+    "explicacionPaso": "Dxh7+! Atrae al rey a h7.|Rxh7 forzada.|Th3# Mate de Anastasia!",
+    "explicacionFinal": "Mate de Anastasia! Caballo en e7 y Torre en la columna h."
+  }
+]

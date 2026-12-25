@@ -1,0 +1,52 @@
+[
+  {
+    "id": 21,
+    "titulo": "Jaque Mate en 1",
+    "fen": "7k/5Q2/6K1/8/8/8/8/8 w - - 0 1",
+    "secuenciaUci": "f7g7",
+    "objetivo": "Da jaque mate inmediato sin ahogar al rey negro.",
+    "pista1": "Lleva la Dama a g7 protegida por tu Rey en g6.",
+    "explicacionPaso": "La Dama en g7 da jaque mate protegido por el Rey.",
+    "explicacionFinal": "Jaque mate! El rey negro esta atacado y no tiene escape."
+  },
+  {
+    "id": 22,
+    "titulo": "Evita el Ahogado",
+    "fen": "7k/8/5K2/8/8/8/6Q1/8 w - - 0 1",
+    "secuenciaUci": "g2g7",
+    "objetivo": "Cuidado con Qg6 (seria ahogado)! Da mate limpio en g7.",
+    "pista1": "Deja al rey atacado llevando la Dama a g7 con apoyo del Rey.",
+    "explicacionPaso": "Qg7# da jaque mate sin cometer ahogado.",
+    "explicacionFinal": "Muy bien! Quitar todas las casillas sin jaque produce tablas."
+  },
+  {
+    "id": 23,
+    "titulo": "Enroque Corto",
+    "fen": "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+    "secuenciaUci": "e1g1",
+    "objetivo": "Realiza el enroque corto para resguardar a tu Rey.",
+    "pista1": "Mueve el Rey dos casillas hacia la torre de h1 (e1 a g1).",
+    "explicacionPaso": "El Rey pasa a g1 y la torre salta a f1.",
+    "explicacionFinal": "Enroque corto completo! Protege al Rey y activa la torre."
+  },
+  {
+    "id": 24,
+    "titulo": "Enroque Largo",
+    "fen": "r3k2r/pppq1ppp/2np1n2/2b1p3/2B1P3/2NP1N2/PPPQ1PPP/R3K2R w KQkq - 6 7",
+    "secuenciaUci": "e1c1",
+    "objetivo": "Realiza el enroque largo moviendo el Rey dos pasos a la izquierda.",
+    "pista1": "Mueve el Rey de e1 a c1; la torre de a1 saltara a d1.",
+    "explicacionPaso": "El Rey pasa a c1 y la torre ocupa la columna central d.",
+    "explicacionFinal": "Enroque largo perfecto! Tu torre ya apunta al centro."
+  },
+  {
+    "id": 25,
+    "titulo": "Enroque prohibido en jaque",
+    "fen": "4k3/8/8/8/1b6/8/8/4K2R w K - 0 1",
+    "secuenciaUci": "e1f1",
+    "objetivo": "Estas en jaque de alfil: NO puedes enrocar! Mueve el Rey a f1.",
+    "pista1": "Nunca se puede enrocar estando en jaque; sal con el Rey a f1.",
+    "explicacionPaso": "El Rey sale del jaque moviendose a f1.",
+    "explicacionFinal": "Regla clave! No se puede enrocar estando en jaque ni pasando por jaque."
+  }
+]

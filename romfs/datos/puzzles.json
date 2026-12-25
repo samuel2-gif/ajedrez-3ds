@@ -1,20 +1,212 @@
 [
-  {"titulo": "Mate del Pasillo I", "fen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1", "solucion": "d1d8"},
-  {"titulo": "Beso de la Muerte", "fen": "6k1/5ppp/6K1/8/8/8/4Q3/8 w - - 0 1", "solucion": "e2e8"},
-  {"titulo": "Mate en h7", "fen": "r1bq1rk1/ppp2ppp/2n5/3np3/2B5/5Q2/PPPP1PPP/RNB1K2R w KQ - 0 1", "solucion": "f3f7"},
-  {"titulo": "Horquilla Real", "fen": "r3k3/ppp2ppp/8/3N4/8/8/PPP2PPP/4K3 w - - 0 1", "solucion": "d5c7"},
-  {"titulo": "Mate de Alfil y Dama", "fen": "6k1/r4ppp/8/8/2B5/8/5PPP/4Q1K1 w - - 0 1", "solucion": "e1e8"},
-  {"titulo": "Coronacion Decisiva", "fen": "8/4P1k1/8/8/8/8/6K1/8 w - - 0 1", "solucion": "e7e8q"},
-  {"titulo": "Captura sin Defensa", "fen": "r1bqkbnr/pppp1ppp/2n5/4p3/3PP3/5N2/PPP2PPP/RNBQKB1R b KQkq - 0 3", "solucion": "e5d4"},
-  {"titulo": "Clavada Mortal", "fen": "4k3/4q3/8/8/8/8/4R3/4K3 w - - 0 1", "solucion": "e2e7"},
-  {"titulo": "Doble Torre Mate", "fen": "4k3/8/4K3/8/8/8/1R6/R7 w - - 0 1", "solucion": "b2b8"},
-  {"titulo": "Mate de Caballo", "fen": "6rk/6pp/7N/8/8/8/6PP/6K1 w - - 0 1", "solucion": "h6f7"},
-  {"titulo": "Ganar la Dama", "fen": "r1b1kbnr/pppp1ppp/2n5/4q3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 4", "solucion": "f3e5"},
-  {"titulo": "Mate en g7", "fen": "5rk1/5p1p/6p1/8/8/5Q2/5PPP/6K1 w - - 0 1", "solucion": "f3f7"},
-  {"titulo": "Torre en Septima", "fen": "6k1/R4ppp/8/8/8/8/5PPP/6K1 w - - 0 1", "solucion": "a7a8"},
-  {"titulo": "Diagonal Abierta", "fen": "rnbqk2r/pppp1ppp/5n2/2b1p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR w KQkq - 4 4", "solucion": "f3f7"},
-  {"titulo": "Jaque Descubierto", "fen": "4k3/8/4B3/8/8/8/4R3/4K3 w - - 0 1", "solucion": "e6d7"},
-  {"titulo": "Final de Peon", "fen": "8/1P6/8/8/8/8/5k2/6K1 w - - 0 1", "solucion": "b7b8q"},
-  {"titulo": "Mate de Dama en g7", "fen": "r4rk1/5ppp/8/8/8/2B5/5Q2/6K1 w - - 0 1", "solucion": "f2g7"},
-  {"titulo": "Salto Ganador", "fen": "r2qk2r/ppp2ppp/8/3N4/8/8/PPP2PPP/R3K2R w KQkq - 0 1", "solucion": "d5c7"}
+  {
+    "titulo": "Mate del Pasillo I",
+    "descripcion": "Aprovecha la octava fila sin escape.",
+    "fen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+    "solucion": "d1d8",
+    "pista": "Baja la torre a d8."
+  },
+  {
+    "titulo": "Escalerilla de Torres",
+    "descripcion": "Remata el mate de la escalerilla.",
+    "fen": "4k3/R7/8/8/8/8/1R6/6K1 w - - 0 1",
+    "solucion": "b2b8",
+    "pista": "La torre en a7 corta la fila 7; sube a b8."
+  },
+  {
+    "titulo": "Mate de Torre y Rey",
+    "descripcion": "Oposicion de reyes + torre en octava.",
+    "fen": "4k3/8/4K3/8/8/8/8/R7 w - - 0 1",
+    "solucion": "a1a8",
+    "pista": "Sube la torre a a8."
+  },
+  {
+    "titulo": "Mate de Dama y Rey",
+    "descripcion": "Coordina Rey y Dama en la octava fila.",
+    "fen": "4k3/8/4K3/8/8/8/1Q6/8 w - - 0 1",
+    "solucion": "b2b8",
+    "pista": "Lleva la Dama a b8."
+  },
+  {
+    "titulo": "Beso de la Muerte",
+    "descripcion": "El rey negro esta encerrado tras sus peones.",
+    "fen": "6k1/5ppp/8/8/8/8/4Q3/6K1 w - - 0 1",
+    "solucion": "e2e8",
+    "pista": "Sube la Dama a e8."
+  },
+  {
+    "titulo": "Mate Arabe",
+    "descripcion": "Torre y Caballo en la esquina.",
+    "fen": "7k/R7/5N2/8/8/8/8/5K2 w - - 0 1",
+    "solucion": "a7h7",
+    "pista": "El caballo en f6 defiende h7 y controla g8."
+  },
+  {
+    "titulo": "Mate de la Coz",
+    "descripcion": "El rey negro esta ahogado por sus piezas.",
+    "fen": "6rk/6pp/7N/8/8/8/6PP/6K1 w - - 0 1",
+    "solucion": "h6f7",
+    "pista": "Salta con el caballo a f7."
+  },
+  {
+    "titulo": "Mate de Dos Alfiles",
+    "descripcion": "Cierra la gran diagonal a1-h8.",
+    "fen": "7k/8/6K1/8/8/1B6/8/2B5 w - - 0 1",
+    "solucion": "c1b2",
+    "pista": "Coloca el alfil de c1 en b2."
+  },
+  {
+    "titulo": "Mate de Boden",
+    "descripcion": "Dos alfiles en diagonales cruzadas.",
+    "fen": "2kr4/p2p4/8/8/5B2/8/4B3/6K1 w - - 0 1",
+    "solucion": "e2a6",
+    "pista": "Lleva el alfil de e2 a a6."
+  },
+  {
+    "titulo": "Dama y Alfil en g7",
+    "descripcion": "Bateria mortal sobre la casilla g7.",
+    "fen": "r4rk1/5ppp/8/8/8/2B5/6Q1/6K1 w - - 0 1",
+    "solucion": "g2g7",
+    "pista": "Captura en g7 con la Dama."
+  },
+  {
+    "titulo": "Dama y Caballo en h7",
+    "descripcion": "El caballo en g5 apoya el golpe en h7.",
+    "fen": "5rk1/5ppp/8/6N1/8/7Q/5PPP/6K1 w - - 0 1",
+    "solucion": "h3h7",
+    "pista": "Captura en h7 con la Dama."
+  },
+  {
+    "titulo": "Mate en f7",
+    "descripcion": "Ataca el punto debil f7 con Dama y Alfil.",
+    "fen": "r1bqk2r/pppp1ppp/2n5/2b1p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR w KQkq - 4 4",
+    "solucion": "f3f7",
+    "pista": "Captura en f7 con la Dama."
+  },
+  {
+    "titulo": "Torre en Septima",
+    "descripcion": "La torre en septima remata la octava fila.",
+    "fen": "6k1/R4ppp/8/8/8/8/5PPP/6K1 w - - 0 1",
+    "solucion": "a7a8",
+    "pista": "Sube la torre de a7 a a8."
+  },
+  {
+    "titulo": "Mate de Alfil y Dama",
+    "descripcion": "La octava fila esta indefensa.",
+    "fen": "6k1/r4ppp/8/8/2B5/8/5PPP/4Q1K1 w - - 0 1",
+    "solucion": "e1e8",
+    "pista": "Lleva la Dama a e8."
+  },
+  {
+    "titulo": "Pasillo con Dama y Torre",
+    "descripcion": "Sacrifica la Dama en e8 para dar mate en 2.",
+    "fen": "3r2k1/5ppp/8/8/8/8/4QPPP/4R1K1 w - - 0 1",
+    "solucion": "e2e8 d8e8 e1e8",
+    "pista": "Juega De8+ obligando a Txe8."
+  },
+  {
+    "titulo": "Legado de Philidor",
+    "descripcion": "Sacrificio de Dama para Mate de la Coz.",
+    "fen": "5r1k/6pp/7N/8/8/1Q6/6PP/6K1 w - - 0 1",
+    "solucion": "b3g8 f8g8 h6f7",
+    "pista": "Sacrifica en g8 con Dg8+!"
+  },
+  {
+    "titulo": "Mate de Anastasia",
+    "descripcion": "Sacrifica la Dama en h7 para rematar con Th3#.",
+    "fen": "5r1k/4Nppp/8/7Q/8/4R3/5PPP/6K1 w - - 0 1",
+    "solucion": "h5h7 h8h7 e3h3",
+    "pista": "Juega Dxh7+ atrayendo al rey."
+  },
+  {
+    "titulo": "Opera de Morphy",
+    "descripcion": "Sacrificio inmortal de Paul Morphy en 2 jugadas.",
+    "fen": "4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w k - 1 16",
+    "solucion": "b3b8 d7b8 d1d8",
+    "pista": "Sacrifica la Dama en b8!"
+  },
+  {
+    "titulo": "Doble Torre en d8",
+    "descripcion": "Rompe la defensa en la columna d en 2 jugadas.",
+    "fen": "5rk1/5ppp/8/8/8/8/3R1PPP/3R2K1 w - - 0 1",
+    "solucion": "d2d8 f8d8 d1d8",
+    "pista": "Sube Td2 a d8."
+  },
+  {
+    "titulo": "Sobrecarga de la Dama",
+    "descripcion": "La Dama negra no puede sostener d8 sola.",
+    "fen": "3r2k1/2q2ppp/8/8/8/8/3R1PPP/3R2K1 w - - 0 1",
+    "solucion": "d2d8 c7d8 d1d8",
+    "pista": "Captura primero en d8 con Td2."
+  },
+  {
+    "titulo": "Horquilla Real I",
+    "descripcion": "Ataca al Rey y a la Torre al mismo tiempo.",
+    "fen": "r3k3/ppp2ppp/8/3N4/8/8/PPP2PPP/4K3 w q - 0 1",
+    "solucion": "d5c7",
+    "pista": "Salta con el caballo a c7."
+  },
+  {
+    "titulo": "Horquilla Real II",
+    "descripcion": "Gana la Dama negra con un salto de caballo.",
+    "fen": "6k1/8/8/3q4/4N3/8/8/6K1 w - - 0 1",
+    "solucion": "e4f6",
+    "pista": "Salta a f6 dando jaque y atacando d5."
+  },
+  {
+    "titulo": "Atraccion con Triple Golpe",
+    "descripcion": "Atrae al rey a h7 y lanza Cf6+!",
+    "fen": "6rk/5ppp/8/3q4/4N3/8/5PP1/6KR w - - 0 1",
+    "solucion": "h1h7 h8h7 e4f6",
+    "pista": "Sacrifica tu torre en h7."
+  },
+  {
+    "titulo": "Clavada Absoluta",
+    "descripcion": "Clava la Dama negra contra su Rey.",
+    "fen": "4k3/8/4q3/8/8/8/2R5/4K3 w - - 0 1",
+    "solucion": "c2e2",
+    "pista": "Coloca tu torre en e2."
+  },
+  {
+    "titulo": "Ataque Descubierto",
+    "descripcion": "Destapa jaque de torre atacando la Dama.",
+    "fen": "4k3/8/8/7q/4B3/8/4R3/4K3 w - - 0 1",
+    "solucion": "e4g6",
+    "pista": "Retira el alfil a g6."
+  },
+  {
+    "titulo": "Rayos X en Octava",
+    "descripcion": "Enfila al Rey y a la Dama negra.",
+    "fen": "4k2q/8/8/8/8/8/R7/4K3 w - - 0 1",
+    "solucion": "a2a8",
+    "pista": "Da jaque con la torre en a8."
+  },
+  {
+    "titulo": "Salir del Jaque Capturando",
+    "descripcion": "Tu Rey esta en jaque! Captura a la Dama atacante.",
+    "fen": "4k3/8/8/8/8/4q3/2N5/4K3 w - - 0 1",
+    "solucion": "c2e3",
+    "pista": "Tu caballo en c2 alcanza e3."
+  },
+  {
+    "titulo": "Regla del Cuadrado",
+    "descripcion": "Entra en el cuadrado del peon h4.",
+    "fen": "8/8/8/3K4/7p/8/8/6k1 w - - 0 1",
+    "solucion": "d5e4",
+    "pista": "Da un paso en diagonal a e4."
+  },
+  {
+    "titulo": "Oposicion de Reyes",
+    "descripcion": "Toma la oposicion directa para coronar.",
+    "fen": "4k3/8/3K4/4P3/8/8/8/8 w - - 0 1",
+    "solucion": "d6e6",
+    "pista": "Mueve tu Rey a e6."
+  },
+  {
+    "titulo": "Tablas por Ahogado",
+    "descripcion": "Salva la partida con recurso de ahogado.",
+    "fen": "8/8/8/8/8/5qk1/7p/5R1K w - - 0 1",
+    "solucion": "f1f3",
+    "pista": "Da jaque en f3 ofreciendo tu torre."
+  }
 ]

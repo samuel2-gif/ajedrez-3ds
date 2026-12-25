@@ -86,6 +86,22 @@ bool GestorDeProgreso::cargarDesdeSD() {
     mascaraDesbloqueados_        = static_cast<uint32_t>(extraerEnteroJson(contenido, "mascara_cosmeticos", 3));
     mascaraLeccionesCompletadas_ = static_cast<uint32_t>(extraerEnteroJson(contenido, "lecciones_ok", 0));
     mascaraLeccionesSinPistas_   = static_cast<uint32_t>(extraerEnteroJson(contenido, "lecciones_sin_pistas", 0));
+    mascaraTandasCompletadas_    = static_cast<uint32_t>(extraerEnteroJson(contenido, "tandas_ok", 0));
+    mascaraLogrosBloque_         = static_cast<uint8_t>(extraerEnteroJson(contenido, "logros_bloques", 0));
+
+    // Cargar mascaras por tanda (23 valores hexadecimales separados por coma)
+    mascaraLeccionesTanda_.fill(0);
+    const std::string csvTandas = extraerCadenaJsonProgreso(contenido, "tandas_lecciones");
+    if (!csvTandas.empty()) {
+        std::size_t pos = 0;
+        for (int t = 0; t < TOTAL_TANDAS_ACADEMIA && pos < csvTandas.size(); ++t) {
+            const std::size_t coma = csvTandas.find(',', pos);
+            const std::string tok  = (coma == std::string::npos) ? csvTandas.substr(pos) : csvTandas.substr(pos, coma - pos);
+            mascaraLeccionesTanda_[static_cast<std::size_t>(t)] = static_cast<uint16_t>(std::strtoul(tok.c_str(), nullptr, 16));
+            if (coma == std::string::npos) break;
+            pos = coma + 1;
+        }
+    }
 
     paleta_.casillaClaraR  = limitarByte(extraerEnteroJson(contenido, "clara_r", 255));
     paleta_.casillaClaraG  = limitarByte(extraerEnteroJson(contenido, "clara_g", 255));
@@ -115,6 +131,19 @@ bool GestorDeProgreso::guardarEnSD() const {
         return false;
     }
 
+    char csvTandas[128];
+    std::size_t posCsv = 0;
+    csvTandas[0] = '\0';
+    for (int t = 0; t < TOTAL_TANDAS_ACADEMIA; ++t) {
+        const int escritos = std::snprintf(
+            csvTandas + posCsv,
+            sizeof(csvTandas) - posCsv,
+            (t == 0) ? "%x" : ",%x",
+            static_cast<unsigned>(mascaraLeccionesTanda_[static_cast<std::size_t>(t)])
+        );
+        if (escritos > 0) posCsv += static_cast<std::size_t>(escritos);
+    }
+
     std::fprintf(archivo,
                  "{\n"
                  "  \"partidas_ganadas\": %d,\n"
@@ -127,6 +156,9 @@ bool GestorDeProgreso::guardarEnSD() const {
                  "  \"mascara_cosmeticos\": %u,\n"
                  "  \"lecciones_ok\": %u,\n"
                  "  \"lecciones_sin_pistas\": %u,\n"
+                 "  \"tandas_ok\": %u,\n"
+                 "  \"logros_bloques\": %u,\n"
+                 "  \"tandas_lecciones\": \"%s\",\n"
                  "  \"clara_r\": %u, \"clara_g\": %u, \"clara_b\": %u,\n"
                  "  \"oscura_r\": %u, \"oscura_g\": %u, \"oscura_b\": %u,\n"
                  "  \"tinta_r\": %u, \"tinta_g\": %u, \"tinta_b\": %u,\n"
@@ -147,6 +179,9 @@ bool GestorDeProgreso::guardarEnSD() const {
                  static_cast<unsigned>(mascaraDesbloqueados_),
                  static_cast<unsigned>(mascaraLeccionesCompletadas_),
                  static_cast<unsigned>(mascaraLeccionesSinPistas_),
+                 static_cast<unsigned>(mascaraTandasCompletadas_),
+                 static_cast<unsigned>(mascaraLogrosBloque_),
+                 csvTandas,
                  static_cast<unsigned>(paleta_.casillaClaraR),
                  static_cast<unsigned>(paleta_.casillaClaraG),
                  static_cast<unsigned>(paleta_.casillaClaraB),
@@ -261,6 +296,126 @@ int GestorDeProgreso::contarLeccionesCompletadasEnRango(int idInicio, int idFin)
     return total;
 }
 
+void GestorDeProgreso::registrarLeccionAcademia(int bloque,
+                                                int tandaGlobal,
+                                                int indiceEnTanda,
+                                                int totalEnTanda,
+                                                int tandaInicioBloque,
+                                                int cantidadTandasBloque,
+                                                bool& outTandaRecienCompletada,
+                                                bool& outLogroBloqueRecienDesbloqueado) {
+    outTandaRecienCompletada         = false;
+    outLogroBloqueRecienDesbloqueado = false;
+    if (bloque < 0 || bloque >= TOTAL_BLOQUES_ACADEMIA ||
+        tandaGlobal < 0 || tandaGlobal >= TOTAL_TANDAS_ACADEMIA ||
+        indiceEnTanda < 0 || indiceEnTanda >= 16) {
+        return;
+    }
+
+    const uint16_t bitLec = static_cast<uint16_t>(1u << static_cast<unsigned>(indiceEnTanda));
+    const bool primeraVez = (mascaraLeccionesTanda_[static_cast<std::size_t>(tandaGlobal)] & bitLec) == 0;
+    mascaraLeccionesTanda_[static_cast<std::size_t>(tandaGlobal)] |= bitLec;
+    if (primeraVez) {
+        ++retosResueltos_;
+        evaluarDesbloqueosAutomaticos();
+    }
+
+    // Verificar si se completaron todas las lecciones de esta tanda
+    if (contarLeccionesTandaCompletadas(tandaGlobal, totalEnTanda) >= totalEnTanda) {
+        const uint32_t bitTanda = (1u << static_cast<unsigned>(tandaGlobal));
+        if ((mascaraTandasCompletadas_ & bitTanda) == 0) {
+            mascaraTandasCompletadas_ |= bitTanda;
+            outTandaRecienCompletada = true;
+        }
+    }
+
+    // Verificar si se completaron todas las tandas del bloque -> otorgar Logro Real
+    bool bloqueCompleto = true;
+    for (int i = 0; i < cantidadTandasBloque; ++i) {
+        if (!estaTandaCompletada(tandaInicioBloque + i)) {
+            bloqueCompleto = false;
+            break;
+        }
+    }
+    if (bloqueCompleto) {
+        const uint8_t bitLogro = static_cast<uint8_t>(1u << static_cast<unsigned>(bloque));
+        if ((mascaraLogrosBloque_ & bitLogro) == 0) {
+            mascaraLogrosBloque_ |= bitLogro;
+            outLogroBloqueRecienDesbloqueado = true;
+            retosResueltos_ += 3; // Bonificacion de puntos de desbloqueo por lograr un bloque completo
+            evaluarDesbloqueosAutomaticos();
+        }
+    }
+
+    guardarEnSD();
+}
+
+bool GestorDeProgreso::estaLeccionTandaCompletada(int tandaGlobal, int indiceEnTanda) const {
+    if (tandaGlobal < 0 || tandaGlobal >= TOTAL_TANDAS_ACADEMIA || indiceEnTanda < 0 || indiceEnTanda >= 16) {
+        return false;
+    }
+    return (mascaraLeccionesTanda_[static_cast<std::size_t>(tandaGlobal)] &
+            static_cast<uint16_t>(1u << static_cast<unsigned>(indiceEnTanda))) != 0;
+}
+
+int GestorDeProgreso::contarLeccionesTandaCompletadas(int tandaGlobal, int totalEnTanda) const {
+    int total = 0;
+    for (int i = 0; i < totalEnTanda; ++i) {
+        if (estaLeccionTandaCompletada(tandaGlobal, i)) {
+            ++total;
+        }
+    }
+    return total;
+}
+
+int GestorDeProgreso::contarLeccionesBloqueCompletadas(int tandaInicioBloque,
+                                                       int cantidadTandasBloque,
+                                                       int tamanoTanda) const {
+    int total = 0;
+    for (int i = 0; i < cantidadTandasBloque; ++i) {
+        total += contarLeccionesTandaCompletadas(tandaInicioBloque + i, tamanoTanda);
+    }
+    return total;
+}
+
+bool GestorDeProgreso::estaTandaCompletada(int tandaGlobal) const {
+    if (tandaGlobal < 0 || tandaGlobal >= TOTAL_TANDAS_ACADEMIA) return false;
+    return (mascaraTandasCompletadas_ & (1u << static_cast<unsigned>(tandaGlobal))) != 0;
+}
+
+bool GestorDeProgreso::estaTandaDesbloqueada(int tandaGlobal, int tandaInicioBloque) const {
+    if (tandaGlobal <= tandaInicioBloque) return true; // Primera tanda de cada bloque siempre abierta
+    return estaTandaCompletada(tandaGlobal - 1);
+}
+
+bool GestorDeProgreso::tieneLogroBloque(int bloque) const {
+    if (bloque < 0 || bloque >= TOTAL_BLOQUES_ACADEMIA) return false;
+    return (mascaraLogrosBloque_ & (1u << static_cast<unsigned>(bloque))) != 0;
+}
+
+int GestorDeProgreso::contarLogrosBloque() const {
+    int total = 0;
+    for (int i = 0; i < TOTAL_BLOQUES_ACADEMIA; ++i) {
+        if (tieneLogroBloque(i)) ++total;
+    }
+    return total;
+}
+
+const char* GestorDeProgreso::obtenerNombreLogroBloque(int bloque) {
+    constexpr const char* LOGROS[TOTAL_BLOQUES_ACADEMIA] = {
+        "Aprendiz del Tablero",
+        "Guardian de las Reglas",
+        "Verdugo de Capablanca",
+        "Estratega de Apertura",
+        "Ojo Tactico",
+        "Maestro Tactico",
+        "Arquitecto Posicional",
+        "Tecnica de Capablanca"
+    };
+    if (bloque < 0 || bloque >= TOTAL_BLOQUES_ACADEMIA) return "Logro";
+    return LOGROS[bloque];
+}
+
 int GestorDeProgreso::obtenerPuntosTotalesDesbloqueo() const {
     // Equivalencia justa: 100 pasos = 1 punto; 1 partida ganada = 5 puntos; 1 reto = 2 puntos
     return (pasosCanjeadosTotales_ / 100) + (partidasGanadas_ * 5) + (retosResueltos_ * 2);
@@ -298,14 +453,14 @@ void GestorDeProgreso::establecerCosmeticoEquipado(uint8_t idCosmetico) {
 
 const char* GestorDeProgreso::obtenerNombreCosmetico(int indiceCeroA7) {
     constexpr const char* NOMBRES[TOTAL_COSMETICOS] = {
-        "Sombrero Mago",
-        "Corona Real",
-        "Gafas Sabias",
-        "Boina Pluma",
-        "Lazo Carmesi",
-        "Yelmo Caballero",
-        "Halo Estelar",
-        "Insignia Alada"
+        "Sombrero",
+        "Corona",
+        "Gafas",
+        "Banda",
+        "Lazo",
+        "Collar",
+        "Aura",
+        "Insignia"
     };
     if (indiceCeroA7 < 0 || indiceCeroA7 >= TOTAL_COSMETICOS) return "Ninguno";
     return NOMBRES[indiceCeroA7];

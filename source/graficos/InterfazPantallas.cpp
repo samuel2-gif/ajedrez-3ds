@@ -4,6 +4,7 @@
 
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 
 namespace Ajedrez3DS {
 
@@ -618,6 +619,168 @@ void InterfazPantallas::dibujarPantallaInferior(const Tablero& tablero,
     if (estadoModales.mostrarModalFinPartida) {
         dibujarModalFinPartida(gestorSprites, informacionHud.estadoPartida, estadoModales.indiceFinPartidaSeleccionado);
     }
+}
+
+void InterfazPantallas::dibujarCajaInterior(float posicionX,
+                                            float posicionY,
+                                            float ancho,
+                                            float alto,
+                                            float profundidadZ,
+                                            uint32_t colorFondo,
+                                            uint32_t colorBorde) {
+    const uint32_t fondo = (colorFondo != 0) ? colorFondo : C2D_Color32(18, 20, 26, 232);
+    const uint32_t borde = (colorBorde != 0) ? colorBorde : C2D_Color32(168, 134, 72, 165);
+    C2D_DrawRectSolid(posicionX, posicionY, profundidadZ, ancho, alto, fondo);
+    dibujarContornoRectangulo(posicionX, posicionY, ancho, alto, 1.0f, profundidadZ + 0.005f, borde);
+}
+
+void InterfazPantallas::dibujarBotonTexturizado(float posicionX,
+                                                float posicionY,
+                                                float ancho,
+                                                float alto,
+                                                float profundidadZ,
+                                                IndiceSpriteUiHud textura,
+                                                const GestorDeSprites& gestorSprites) {
+    if (gestorSprites.tieneHojaUiHud()) {
+        C2D_Image img = gestorSprites.obtenerImagenUiHud(textura);
+        if (img.subtex != nullptr && img.subtex->width > 0 && img.subtex->height > 0) {
+            const float escX = ancho / static_cast<float>(img.subtex->width);
+            const float escY = alto / static_cast<float>(img.subtex->height);
+            C2D_DrawImageAt(img, std::floor(posicionX), std::floor(posicionY), profundidadZ, nullptr, escX, escY);
+            return;
+        }
+    }
+    C2D_DrawRectSolid(posicionX, posicionY, profundidadZ, ancho, alto, C2D_Color32(52, 42, 34, 240));
+}
+
+void InterfazPantallas::dibujarBarraProgresoTexturizada(float posicionX,
+                                                        float posicionY,
+                                                        float ancho,
+                                                        float alto,
+                                                        float fraccionCeroAUno,
+                                                        float profundidadZ,
+                                                        const GestorDeSprites& gestorSprites) {
+    float frac = fraccionCeroAUno;
+    if (frac < 0.0f) frac = 0.0f;
+    if (frac > 1.0f) frac = 1.0f;
+
+    dibujarBotonTexturizado(posicionX, posicionY, ancho, alto, profundidadZ, IndiceSpriteUiHud::UiBarraRiel, gestorSprites);
+    const float anchoInterior = (ancho - 6.0f) * frac;
+    if (anchoInterior >= 2.0f) {
+        dibujarBotonTexturizado(posicionX + 3.0f, posicionY + 2.0f, anchoInterior, alto - 4.0f,
+                                profundidadZ + 0.02f, IndiceSpriteUiHud::UiBarraRelleno, gestorSprites);
+    }
+}
+
+void InterfazPantallas::dibujarPanelSuperiorDecorado(float posicionX, float posicionY, float ancho, float alto,
+                                                     float profundidadZ, const GestorDeSprites& gestorSprites) {
+    dibujarBotonTexturizado(posicionX, posicionY, ancho, alto, profundidadZ,
+                            IndiceSpriteUiHud::UiPanelSuperior, gestorSprites);
+}
+
+void InterfazPantallas::dibujarCabeceraTitulo(float posicionX, float posicionY, float ancho, float alto,
+                                              float profundidadZ, const GestorDeSprites& gestorSprites) {
+    dibujarBotonTexturizado(posicionX, posicionY, ancho, alto, profundidadZ,
+                            IndiceSpriteUiHud::UiCabeceraTitulo, gestorSprites);
+}
+
+void InterfazPantallas::dibujarTarjetaInfo(float posicionX, float posicionY, float ancho, float alto,
+                                           float profundidadZ, const GestorDeSprites& gestorSprites) {
+    dibujarBotonTexturizado(posicionX, posicionY, ancho, alto, profundidadZ,
+                            IndiceSpriteUiHud::UiTarjetaInfo, gestorSprites);
+}
+
+void InterfazPantallas::dibujarDivisorDorado(float posicionX, float posicionY, float ancho, float alto,
+                                             float profundidadZ, const GestorDeSprites& gestorSprites) {
+    dibujarBotonTexturizado(posicionX, posicionY, ancho, alto, profundidadZ,
+                            IndiceSpriteUiHud::UiDivisorDorado, gestorSprites);
+}
+
+float InterfazPantallas::dibujarTextoEnvuelto(C2D_TextBuf buferTexto,
+                                              float posicionX,
+                                              float posicionY,
+                                              float anchoMaximo,
+                                              float escala,
+                                              uint32_t color,
+                                              const char* texto,
+                                              int maxLineas,
+                                              float interlineado,
+                                              float profundidadZ) {
+    if (buferTexto == nullptr || texto == nullptr || texto[0] == '\0' || anchoMaximo <= 8.0f) {
+        return posicionY;
+    }
+
+    const float ix = std::floor(posicionX);
+    float yActual  = std::floor(posicionY);
+    const float pasoY = (interlineado > 0.0f) ? interlineado : std::ceil(escala * 34.0f + 2.0f);
+    const uint32_t colorSombra = C2D_Color32(0, 0, 0, 185);
+
+    const char* cursor = texto;
+    int lineasDibujadas = 0;
+
+    while (*cursor != '\0' && lineasDibujadas < maxLineas) {
+        while (*cursor == ' ') ++cursor;
+        if (*cursor == '\0') break;
+
+        char linea[128];
+        std::size_t lenLinea = 0;
+        linea[0] = '\0';
+
+        while (*cursor != '\0') {
+            if (*cursor == '\n') {
+                ++cursor;
+                break;
+            }
+            const char* iniPalabra = cursor;
+            while (*cursor != '\0' && *cursor != ' ' && *cursor != '\n') ++cursor;
+            const std::size_t lenPalabra = static_cast<std::size_t>(cursor - iniPalabra);
+
+            char candidato[128];
+            std::size_t posCand = lenLinea;
+            if (lenLinea > 0) {
+                if (lenLinea + 1 + lenPalabra >= sizeof(candidato)) {
+                    cursor = iniPalabra;
+                    break;
+                }
+                std::memcpy(candidato, linea, lenLinea);
+                candidato[posCand++] = ' ';
+                std::memcpy(candidato + posCand, iniPalabra, lenPalabra);
+                posCand += lenPalabra;
+            } else {
+                const std::size_t copiar = (lenPalabra < sizeof(candidato) - 1) ? lenPalabra : (sizeof(candidato) - 1);
+                std::memcpy(candidato, iniPalabra, copiar);
+                posCand = copiar;
+            }
+            candidato[posCand] = '\0';
+
+            C2D_Text tmpTxt{};
+            C2D_TextParse(&tmpTxt, buferTexto, candidato);
+            float wCand = 0.0f, hCand = 0.0f;
+            C2D_TextGetDimensions(&tmpTxt, escala, escala, &wCand, &hCand);
+
+            if (wCand <= anchoMaximo || lenLinea == 0) {
+                std::memcpy(linea, candidato, posCand + 1);
+                lenLinea = posCand;
+                while (*cursor == ' ') ++cursor;
+            } else {
+                cursor = iniPalabra;
+                break;
+            }
+        }
+
+        if (lenLinea > 0) {
+            C2D_Text textoC2D{};
+            C2D_TextParse(&textoC2D, buferTexto, linea);
+            C2D_TextOptimize(&textoC2D);
+            C2D_DrawText(&textoC2D, C2D_WithColor, ix + 1.0f, yActual + 1.0f, profundidadZ - 0.002f,
+                         escala, escala, colorSombra);
+            C2D_DrawText(&textoC2D, C2D_WithColor, ix, yActual, profundidadZ, escala, escala, color);
+            yActual += pasoY;
+            ++lineasDibujadas;
+        }
+    }
+
+    return yActual;
 }
 
 } // namespace Ajedrez3DS

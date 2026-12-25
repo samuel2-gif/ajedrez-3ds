@@ -290,9 +290,9 @@ AccionMenuPrincipal EscenasMenu::actualizarMenuPrincipal(const EstadoEntrada& en
     bool activarSeleccion = entrada.botonConfirmar;
     if (entrada.toqueNuevo) {
         for (int i = 0; i < 8; ++i) {
-            const float tx = 12.0f + (i % 4) * 76.0f;
-            const float ty = 36.0f + (i / 4) * 94.0f;
-            if (puntoEnRect(entrada.posicionToqueX, entrada.posicionToqueY, tx, ty, 68.0f, 82.0f)) {
+            const float tx = 6.0f + (i % 4) * 78.0f;
+            const float ty = 34.0f + (i / 4) * 98.0f;
+            if (puntoEnRect(entrada.posicionToqueX, entrada.posicionToqueY, tx, ty, 74.0f, 92.0f)) {
                 indiceModoSeleccionado_ = i;
                 activarSeleccion        = true;
                 break;
@@ -320,43 +320,29 @@ AccionMenuPrincipal EscenasMenu::actualizarMenuPrincipal(const EstadoEntrada& en
 void EscenasMenu::dibujarMenuPrincipalSuperior(C2D_TextBuf buferTexto,
                                                const GestorDeSprites& gestorSprites,
                                                bool esNew3DS,
-                                               const std::string& tituloInicioPersonalizado) {
+                                               const std::string& /*tituloInicioPersonalizado*/) {
     dibujarFondoMaderaDesplazable(gestorSprites, 400.0f, 240.0f);
 
-    // Logo principal centrado (100% original de ajedrez o menu.t3x personalizado de SD)
+    // Logo principal grande y centrado ("Ajedrez for 3DS" integrado a 256x122 px, sin caja de texto debajo)
     if (gestorSprites.tieneHojaMenu()) {
-        C2D_DrawImageAt(gestorSprites.obtenerImagenMenu(IndiceSpriteMenu::CabeceraLogo), 100.0f, 6.0f, 0.50f);
+        C2D_Image logo = gestorSprites.obtenerImagenMenu(IndiceSpriteMenu::CabeceraLogo);
+        const float wLogo = (logo.subtex != nullptr) ? static_cast<float>(logo.subtex->width) : 256.0f;
+        const float xLogo = std::floor((400.0f - wLogo) * 0.5f);
+        C2D_DrawImageAt(logo, xLogo, 6.0f, 0.50f);
     }
 
-    // Titulo de inicio personalizable centrado y nitido (vacio = "Ajedrez 3DS")
-    const char* tituloVisible = tituloInicioPersonalizado.empty() ? "Ajedrez 3DS" : tituloInicioPersonalizado.c_str();
-    C2D_Text txtTitulo{};
-    C2D_TextParse(&txtTitulo, buferTexto, tituloVisible);
-    C2D_TextOptimize(&txtTitulo);
-    float anchoTxt = 0.0f, altoTxt = 0.0f;
-    constexpr float ESCALA_TITULO = 0.62f;
-    C2D_TextGetDimensions(&txtTitulo, ESCALA_TITULO, ESCALA_TITULO, &anchoTxt, &altoTxt);
-    const float tx = std::floor((400.0f - anchoTxt) * 0.5f);
-    const float ty = 104.0f;
-    const float pillW = anchoTxt + 24.0f;
-    const float pillX = std::floor((400.0f - pillW) * 0.5f);
-    C2D_DrawRectSolid(pillX, ty - 2.0f, 0.52f, pillW, 24.0f, COLOR_FONDO_INTERIOR);
-    dibujarContorno(pillX, ty - 2.0f, pillW, 24.0f, 1.0f, 0.55f, COLOR_BORDE_DORADO);
-    C2D_DrawText(&txtTitulo, C2D_WithColor, tx + 1.0f, ty + 1.0f, 0.68f, ESCALA_TITULO, ESCALA_TITULO, COLOR_SOMBRA_TEXTO);
-    C2D_DrawText(&txtTitulo, C2D_WithColor, tx, ty, 0.70f, ESCALA_TITULO, ESCALA_TITULO, COLOR_TEXTO_CREMA);
+    // Indicador discreto de hardware Old 3DS / New 3DS en la esquina superior derecha
+    const char* hardware = esNew3DS ? "New 3DS" : "Old 3DS";
+    C2D_DrawRectSolid(332.0f, 6.0f, 0.45f, 62.0f, 18.0f, COLOR_TARJETA);
+    dibujarTextoSimple(buferTexto, 338.0f, 8.0f, 0.37f, COLOR_TEXTO_SUAVE, hardware, 0.60f);
 
-    // Indicador de hardware Old 3DS / New 3DS
-    const char* hardware = esNew3DS ? "New 3DS (804 MHz)" : "Old 3DS (268 MHz)";
-    C2D_DrawRectSolid(274.0f, 6.0f, 0.45f, 118.0f, 18.0f, COLOR_TARJETA);
-    dibujarTextoSimple(buferTexto, 280.0f, 8.0f, 0.38f, COLOR_TEXTO_SUAVE, hardware, 0.60f);
-
-    // Tarjeta de descripcion del modo actualmente resaltado (caja oscura interior para nitidez)
+    // Tarjeta de descripcion del modo actualmente resaltado (sub-tarjeta biselada 16-bit + word-wrap)
     const InfoModoMenu& modo = MODOS_MENU[indiceModoSeleccionado_];
-    InterfazPantallas::dibujarPanelNineSlice(24.0f, 134.0f, 352.0f, 88.0f, 0.50f, gestorSprites);
-    C2D_DrawRectSolid(33.0f, 143.0f, 0.55f, 334.0f, 70.0f, COLOR_FONDO_INTERIOR);
-    dibujarTextoSimple(buferTexto, 42.0f, 147.0f, 0.58f, COLOR_TEXTO_DORADO, modo.nombreCorto, 0.70f);
-    dibujarTextoSimple(buferTexto, 42.0f, 172.0f, 0.45f, COLOR_TEXTO_CREMA, modo.descripcion, 0.70f);
-    dibujarTextoSimple(buferTexto, 42.0f, 194.0f, 0.42f, COLOR_TEXTO_SUAVE,
+    InterfazPantallas::dibujarTarjetaInfo(20.0f, 130.0f, 360.0f, 102.0f, 0.50f, gestorSprites);
+    dibujarTextoSimple(buferTexto, 36.0f, 138.0f, 0.66f, COLOR_TEXTO_DORADO, modo.nombreCorto, 0.70f);
+    InterfazPantallas::dibujarDivisorDorado(34.0f, 162.0f, 332.0f, 8.0f, 0.60f, gestorSprites);
+    InterfazPantallas::dibujarTextoEnvuelto(buferTexto, 36.0f, 172.0f, 328.0f, 0.52f, COLOR_TEXTO_CREMA, modo.descripcion, 2, 18.0f, 0.70f);
+    dibujarTextoSimple(buferTexto, 36.0f, 208.0f, 0.44f, COLOR_TEXTO_SUAVE,
                        "Toca un modo o D-Pad + A  |  START: Salir", 0.70f);
 }
 
@@ -366,28 +352,31 @@ void EscenasMenu::dibujarMenuPrincipalInferior(C2D_TextBuf buferTexto,
     dibujarFondoMaderaDesplazable(gestorSprites, 320.0f, 240.0f);
 
     if (hayAutoguardado) {
-        C2D_DrawRectSolid(12.0f, 6.0f, 0.40f, 296.0f, 24.0f, COLOR_BOTON_VERDE);
-        dibujarContorno(12.0f, 6.0f, 296.0f, 24.0f, 1.5f, 0.45f, COLOR_BORDE_DORADO);
-        dibujarTextoSimple(buferTexto, 72.0f, 10.0f, 0.44f, COLOR_TEXTO_CLARO, "Continuar partida guardada", 0.60f);
+        InterfazPantallas::dibujarBotonTexturizado(8.0f, 4.0f, 304.0f, 26.0f, 0.40f, IndiceSpriteUiHud::UiBotonVerde, gestorSprites);
+        dibujarTextoSimple(buferTexto, 44.0f, 8.0f, 0.50f, COLOR_TEXTO_CLARO, "Continuar partida guardada", 0.60f);
     } else {
-        dibujarTextoSimple(buferTexto, 84.0f, 8.0f, 0.50f, COLOR_TEXTO_DORADO, "Selecciona un modo", 0.60f);
+        dibujarTextoSimple(buferTexto, 64.0f, 5.0f, 0.58f, COLOR_TEXTO_DORADO, "Selecciona un modo", 0.60f);
     }
 
-    // Cuadricula tactil de 8 tarjetas (4x2)
+    // Cuadricula tactil 4x2 optimizada: iconos nativos 48x48 px (escala 1:1) sobre tarjetas texturizadas
     for (int i = 0; i < 8; ++i) {
-        const float tx = 12.0f + (i % 4) * 76.0f;
-        const float ty = 36.0f + (i / 4) * 94.0f;
+        const float tx = 6.0f + (i % 4) * 78.0f;
+        const float ty = 34.0f + (i / 4) * 98.0f;
         const bool activo = (i == indiceModoSeleccionado_);
 
-        C2D_DrawRectSolid(tx, ty, 0.30f, 68.0f, 82.0f, activo ? COLOR_TARJETA_ACTIVA : COLOR_TARJETA);
-        dibujarContorno(tx, ty, 68.0f, 82.0f, activo ? 2.0f : 1.0f, 0.35f,
-                        activo ? COLOR_BORDE_DORADO : COLOR_BORDE_SUTIL);
+        InterfazPantallas::dibujarBotonTexturizado(
+            tx, ty, 74.0f, 92.0f, 0.30f,
+            activo ? IndiceSpriteUiHud::UiBotonActivo : IndiceSpriteUiHud::UiBotonOscuro,
+            gestorSprites
+        );
 
         if (gestorSprites.tieneHojaMenu()) {
-            C2D_DrawImageAt(gestorSprites.obtenerImagenMenu(MODOS_MENU[i].icono),
-                            tx + 18.0f, ty + 12.0f, 0.45f);
+            C2D_Image ico = gestorSprites.obtenerImagenMenu(MODOS_MENU[i].icono);
+            const float wIco = (ico.subtex != nullptr) ? static_cast<float>(ico.subtex->width) : 48.0f;
+            const float ix   = std::floor(tx + (74.0f - wIco) * 0.5f);
+            C2D_DrawImageAt(ico, ix, ty + 8.0f, 0.45f);
         }
-        dibujarTextoSimple(buferTexto, tx + 6.0f, ty + 54.0f, 0.34f,
+        dibujarTextoSimple(buferTexto, tx + 6.0f, ty + 64.0f, 0.42f,
                            activo ? COLOR_TEXTO_DORADO : COLOR_TEXTO_CLARO,
                            MODOS_MENU[i].nombreCorto, 0.55f);
     }
@@ -395,13 +384,14 @@ void EscenasMenu::dibujarMenuPrincipalInferior(C2D_TextBuf buferTexto,
     // Modal nine-slice para modos de fases futuras
     if (mostrarAvisoProximamente_) {
         C2D_DrawRectSolid(0.0f, 0.0f, 0.80f, 320.0f, 240.0f, C2D_Color32(8, 10, 14, 175));
-        InterfazPantallas::dibujarPanelNineSlice(28.0f, 48.0f, 264.0f, 146.0f, 0.85f, gestorSprites);
+        InterfazPantallas::dibujarPanelNineSlice(24.0f, 44.0f, 272.0f, 152.0f, 0.85f, gestorSprites);
+        InterfazPantallas::dibujarCajaInterior(34.0f, 54.0f, 252.0f, 132.0f, 0.87f);
 
         const InfoModoMenu& futuro = MODOS_MENU[indiceModoProximamente_];
-        dibujarTextoSimple(buferTexto, 48.0f, 64.0f, 0.58f, COLOR_TEXTO_OSCURO, futuro.nombreCorto, 0.90f);
-        dibujarTextoSimple(buferTexto, 48.0f, 92.0f, 0.42f, COLOR_TEXTO_OSCURO,
-                           futuro.faseFutura ? futuro.faseFutura : "Proximamente", 0.90f);
-        dibujarTextoSimple(buferTexto, 48.0f, 114.0f, 0.38f, COLOR_TEXTO_OSCURO,
+        dibujarTextoSimple(buferTexto, 46.0f, 62.0f, 0.56f, COLOR_TEXTO_DORADO, futuro.nombreCorto, 0.90f);
+        InterfazPantallas::dibujarTextoEnvuelto(buferTexto, 46.0f, 90.0f, 228.0f, 0.42f, COLOR_TEXTO_CREMA,
+                                                futuro.faseFutura ? futuro.faseFutura : "Proximamente", 2, 16.0f, 0.90f);
+        dibujarTextoSimple(buferTexto, 46.0f, 118.0f, 0.38f, COLOR_TEXTO_SUAVE,
                            "La arquitectura ya esta preparada.", 0.90f);
 
         C2D_DrawRectSolid(96.0f, 150.0f, 0.90f, 128.0f, 28.0f, COLOR_BOTON_OSCURO);
@@ -493,20 +483,25 @@ AccionConfigPartida EscenasMenu::actualizarConfigPartida(const EstadoEntrada& en
 void EscenasMenu::dibujarConfigPartidaSuperior(C2D_TextBuf buferTexto,
                                                const GestorDeSprites& gestorSprites,
                                                const OpcionesInicioPartida& opciones) {
-    dibujarFondoMaderaDesplazable(gestorSprites, 400.0f, 240.0f);
-    InterfazPantallas::dibujarPanelNineSlice(32.0f, 34.0f, 336.0f, 172.0f, 0.50f, gestorSprites);
+    InterfazPantallas::dibujarPanelSuperiorDecorado(0.0f, 0.0f, 400.0f, 240.0f, 0.20f, gestorSprites);
 
-    dibujarTextoSimple(buferTexto, 54.0f, 52.0f, 0.65f, COLOR_TEXTO_OSCURO, "Configurar Pass & Play", 0.70f);
-    dibujarTextoSimple(buferTexto, 54.0f, 84.0f, 0.46f, COLOR_TEXTO_OSCURO,
-                       "Dos jugadores locales en la misma Nintendo 3DS.", 0.70f);
+    // Cabecera ornamental con cinta dorada para el titulo
+    InterfazPantallas::dibujarCabeceraTitulo(32.0f, 16.0f, 336.0f, 44.0f, 0.45f, gestorSprites);
+    dibujarTextoSimple(buferTexto, 72.0f, 26.0f, 0.68f, COLOR_TEXTO_DORADO, "Pass & Play Local", 0.70f);
+
+    // Sub-tarjeta biselada con descripcion y resumen en letra grande y clara
+    InterfazPantallas::dibujarTarjetaInfo(26.0f, 70.0f, 348.0f, 148.0f, 0.45f, gestorSprites);
+    InterfazPantallas::dibujarTextoEnvuelto(buferTexto, 42.0f, 80.0f, 316.0f, 0.52f, COLOR_TEXTO_CREMA,
+                                            "Dos jugadores en la misma Nintendo 3DS.", 1, 20.0f, 0.70f);
+    InterfazPantallas::dibujarDivisorDorado(42.0f, 104.0f, 316.0f, 10.0f, 0.55f, gestorSprites);
 
     char resumen[96];
-    std::snprintf(resumen, sizeof(resumen), "Ritmo elegido: %s", opciones.obtenerEtiquetaRitmo());
-    dibujarTextoSimple(buferTexto, 54.0f, 114.0f, 0.48f, COLOR_TEXTO_OSCURO, resumen, 0.70f);
+    std::snprintf(resumen, sizeof(resumen), "Ritmo: %s", opciones.obtenerEtiquetaRitmo());
+    dibujarTextoSimple(buferTexto, 42.0f, 120.0f, 0.56f, COLOR_TEXTO_DORADO, resumen, 0.70f);
 
-    dibujarTextoSimple(buferTexto, 54.0f, 140.0f, 0.45f, COLOR_TEXTO_OSCURO,
+    dibujarTextoSimple(buferTexto, 42.0f, 150.0f, 0.54f, COLOR_TEXTO_CREMA,
                        opciones.modoTintaPermitido ? "Notas de tinta: Habilitadas" : "Notas de tinta: Desactivadas", 0.70f);
-    dibujarTextoSimple(buferTexto, 54.0f, 164.0f, 0.45f, COLOR_TEXTO_OSCURO,
+    dibujarTextoSimple(buferTexto, 42.0f, 180.0f, 0.54f, COLOR_TEXTO_CREMA,
                        opciones.sonidoHabilitado ? "Audio de partida: Activado" : "Audio de partida: Silenciado", 0.70f);
 }
 
@@ -516,44 +511,52 @@ void EscenasMenu::dibujarConfigPartidaInferior(C2D_TextBuf buferTexto,
     dibujarFondoMaderaDesplazable(gestorSprites, 320.0f, 240.0f);
     InterfazPantallas::dibujarPanelNineSlice(14.0f, 14.0f, 292.0f, 212.0f, 0.35f, gestorSprites);
 
-    dibujarTextoSimple(buferTexto, 28.0f, 30.0f, 0.48f, COLOR_TEXTO_OSCURO, "Control de tiempo:", 0.55f);
+    dibujarTextoSimple(buferTexto, 28.0f, 26.0f, 0.56f, COLOR_TEXTO_DORADO, "Control de tiempo:", 0.55f);
 
     const char* ritmos[4] = {"Libre", "3+2", "5+0", "10+0"};
     for (int i = 0; i < 4; ++i) {
         const float bx = 28.0f + i * 67.0f;
         const bool activo = (opciones.indiceRitmoTiempo == i);
-        C2D_DrawRectSolid(bx, 58.0f, 0.50f, 62.0f, 26.0f, activo ? COLOR_TARJETA_ACTIVA : COLOR_BOTON_OSCURO);
-        if (activo || indiceFilaConfig_ == 0) {
-            dibujarContorno(bx, 58.0f, 62.0f, 26.0f, activo ? 2.0f : 1.0f, 0.55f,
-                            activo ? COLOR_BORDE_DORADO : COLOR_BORDE_SUTIL);
-        }
-        dibujarTextoSimple(buferTexto, bx + 12.0f, 64.0f, 0.42f, COLOR_TEXTO_CLARO, ritmos[i], 0.65f);
+        InterfazPantallas::dibujarBotonTexturizado(
+            bx, 58.0f, 62.0f, 26.0f, 0.50f,
+            activo ? IndiceSpriteUiHud::UiBotonActivo : IndiceSpriteUiHud::UiBotonOscuro,
+            gestorSprites
+        );
+        dibujarTextoSimple(buferTexto, bx + 10.0f, 63.0f, 0.48f, COLOR_TEXTO_CLARO, ritmos[i], 0.65f);
     }
 
-    // Fila Modo Tinta
-    C2D_DrawRectSolid(28.0f, 98.0f, 0.50f, 264.0f, 26.0f,
-                      (indiceFilaConfig_ == 1) ? COLOR_TARJETA_ACTIVA : COLOR_BOTON_OSCURO);
-    dibujarTextoSimple(buferTexto, 38.0f, 104.0f, 0.44f, COLOR_TEXTO_CLARO,
-                       opciones.modoTintaPermitido ? "Modo Tinta (Stylus / L):  SI" : "Modo Tinta (Stylus / L):  NO", 0.65f);
+    // Fila Modo Tinta (texturizada)
+    InterfazPantallas::dibujarBotonTexturizado(
+        28.0f, 98.0f, 264.0f, 26.0f, 0.50f,
+        (indiceFilaConfig_ == 1) ? IndiceSpriteUiHud::UiBotonActivo : IndiceSpriteUiHud::UiBotonOscuro,
+        gestorSprites
+    );
+    dibujarTextoSimple(buferTexto, 40.0f, 103.0f, 0.50f, COLOR_TEXTO_CLARO,
+                       opciones.modoTintaPermitido ? "Modo Tinta (Stylus/L): SI" : "Modo Tinta (Stylus/L): NO", 0.65f);
 
-    // Fila Sonido
-    C2D_DrawRectSolid(28.0f, 132.0f, 0.50f, 264.0f, 26.0f,
-                      (indiceFilaConfig_ == 2) ? COLOR_TARJETA_ACTIVA : COLOR_BOTON_OSCURO);
-    dibujarTextoSimple(buferTexto, 38.0f, 138.0f, 0.44f, COLOR_TEXTO_CLARO,
-                       opciones.sonidoHabilitado ? "Sonido (Musica y SFX):    SI" : "Sonido (Musica y SFX):    NO", 0.65f);
+    // Fila Sonido (texturizada)
+    InterfazPantallas::dibujarBotonTexturizado(
+        28.0f, 132.0f, 264.0f, 26.0f, 0.50f,
+        (indiceFilaConfig_ == 2) ? IndiceSpriteUiHud::UiBotonActivo : IndiceSpriteUiHud::UiBotonOscuro,
+        gestorSprites
+    );
+    dibujarTextoSimple(buferTexto, 40.0f, 137.0f, 0.50f, COLOR_TEXTO_CLARO,
+                       opciones.sonidoHabilitado ? "Sonido (Musica/SFX): SI" : "Sonido (Musica/SFX): NO", 0.65f);
 
-    // Botones Volver y Jugar
-    C2D_DrawRectSolid(28.0f, 176.0f, 0.50f, 120.0f, 30.0f, COLOR_BOTON_OSCURO);
-    if (indiceFilaConfig_ == 4) {
-        dibujarContorno(28.0f, 176.0f, 120.0f, 30.0f, 2.0f, 0.55f, COLOR_BORDE_DORADO);
-    }
-    dibujarTextoSimple(buferTexto, 66.0f, 183.0f, 0.48f, COLOR_TEXTO_CLARO, "Volver", 0.65f);
+    // Botones Volver y Jugar (texturizados)
+    InterfazPantallas::dibujarBotonTexturizado(
+        28.0f, 176.0f, 120.0f, 30.0f, 0.50f,
+        (indiceFilaConfig_ == 4) ? IndiceSpriteUiHud::UiBotonActivo : IndiceSpriteUiHud::UiBotonOscuro,
+        gestorSprites
+    );
+    dibujarTextoSimple(buferTexto, 62.0f, 182.0f, 0.52f, COLOR_TEXTO_CLARO, "Volver", 0.65f);
 
-    C2D_DrawRectSolid(164.0f, 176.0f, 0.50f, 128.0f, 30.0f, COLOR_BOTON_VERDE);
+    InterfazPantallas::dibujarBotonTexturizado(164.0f, 176.0f, 128.0f, 30.0f, 0.50f,
+                                               IndiceSpriteUiHud::UiBotonVerde, gestorSprites);
     if (indiceFilaConfig_ == 3) {
         dibujarContorno(164.0f, 176.0f, 128.0f, 30.0f, 2.0f, 0.55f, COLOR_BORDE_DORADO);
     }
-    dibujarTextoSimple(buferTexto, 206.0f, 183.0f, 0.50f, COLOR_TEXTO_CLARO, "Jugar", 0.65f);
+    dibujarTextoSimple(buferTexto, 202.0f, 182.0f, 0.54f, COLOR_TEXTO_CLARO, "Jugar", 0.65f);
 }
 
 // ----------------------------------------------------------------------------
@@ -606,7 +609,7 @@ void EscenasMenu::dibujarOverlayPausa(C2D_TextBuf buferTexto,
     C2D_DrawRectSolid(0.0f, 0.0f, 0.90f, 320.0f, 240.0f, C2D_Color32(10, 12, 16, 175));
     InterfazPantallas::dibujarPanelNineSlice(36.0f, 24.0f, 248.0f, 192.0f, 0.92f, gestorSprites);
 
-    dibujarTextoSimple(buferTexto, 128.0f, 36.0f, 0.58f, COLOR_TEXTO_OSCURO, "PAUSA", 0.95f);
+    dibujarTextoSimple(buferTexto, 128.0f, 34.0f, 0.58f, COLOR_TEXTO_DORADO, "PAUSA", 0.95f);
 
     const char* etiquetas[5] = {
         "Reanudar",
@@ -619,10 +622,11 @@ void EscenasMenu::dibujarOverlayPausa(C2D_TextBuf buferTexto,
     for (int i = 0; i < 5; ++i) {
         const float by    = 64.0f + i * 28.0f;
         const bool activo = (i == indiceOpcionPausa_);
-        C2D_DrawRectSolid(64.0f, by, 0.94f, 192.0f, 24.0f, activo ? COLOR_TARJETA_ACTIVA : COLOR_BOTON_OSCURO);
-        if (activo) {
-            dibujarContorno(64.0f, by, 192.0f, 24.0f, 2.0f, 0.96f, COLOR_BORDE_DORADO);
-        }
+        InterfazPantallas::dibujarBotonTexturizado(
+            64.0f, by, 192.0f, 24.0f, 0.94f,
+            activo ? IndiceSpriteUiHud::UiBotonActivo : IndiceSpriteUiHud::UiBotonOscuro,
+            gestorSprites
+        );
         dibujarTextoSimple(buferTexto, 82.0f, by + 4.0f, 0.44f, COLOR_TEXTO_CLARO, etiquetas[i], 0.98f);
     }
 }
@@ -714,28 +718,39 @@ void EscenasMenu::dibujarAjustesSuperior(C2D_TextBuf buferTexto,
                                          const GestorDeSprites& gestorSprites,
                                          const AjustesUsuario& ajustes,
                                          bool dspDisponible) {
-    dibujarFondoMaderaDesplazable(gestorSprites, 400.0f, 240.0f);
-    InterfazPantallas::dibujarPanelNineSlice(24.0f, 28.0f, 352.0f, 184.0f, 0.50f, gestorSprites);
+    InterfazPantallas::dibujarPanelSuperiorDecorado(0.0f, 0.0f, 400.0f, 240.0f, 0.20f, gestorSprites);
 
-    dibujarTextoSimple(buferTexto, 44.0f, 44.0f, 0.64f, COLOR_TEXTO_OSCURO, "Ajustes del Sistema", 0.70f);
+    // Cabecera ornamental con titulo grande
+    InterfazPantallas::dibujarCabeceraTitulo(32.0f, 14.0f, 336.0f, 42.0f, 0.45f, gestorSprites);
+    dibujarTextoSimple(buferTexto, 66.0f, 23.0f, 0.68f, COLOR_TEXTO_DORADO, "Ajustes del Sistema", 0.70f);
 
-    // Estado real del DSP (aviso discreto con fondo oscuro de alto contraste si falta dspfirm.cdc)
-    C2D_DrawRectSolid(44.0f, 80.0f, 0.60f, 312.0f, 30.0f, dspDisponible ? COLOR_BOTON_OSCURO : COLOR_FONDO_ALERTA);
+    // Sub-tarjeta biselada de estado de audio y packs SD
+    InterfazPantallas::dibujarTarjetaInfo(24.0f, 64.0f, 352.0f, 156.0f, 0.45f, gestorSprites);
+
+    // Estado real del DSP en barra destacada
+    InterfazPantallas::dibujarBotonTexturizado(
+        38.0f, 76.0f, 324.0f, 30.0f, 0.55f,
+        dspDisponible ? IndiceSpriteUiHud::UiBotonVerde : IndiceSpriteUiHud::UiBotonOscuro,
+        gestorSprites
+    );
     if (dspDisponible) {
-        dibujarTextoSimple(buferTexto, 52.0f, 86.0f, 0.46f, COLOR_TEXTO_EXITO,
+        dibujarTextoSimple(buferTexto, 52.0f, 82.0f, 0.52f, COLOR_TEXTO_CLARO,
                            "Audio ndsp: ACTIVO (6 canales)", 0.70f);
     } else {
-        dibujarTextoSimple(buferTexto, 52.0f, 86.0f, 0.45f, COLOR_TEXTO_ALERTA,
+        dibujarTextoSimple(buferTexto, 52.0f, 82.0f, 0.50f, COLOR_TEXTO_ALERTA,
                            "Sin dspfirm.cdc (modo silencio)", 0.70f);
     }
 
     char lineaTema[128];
     std::snprintf(lineaTema, sizeof(lineaTema), "Pack activo: %s", ajustes.nombreTema.c_str());
-    dibujarTextoSimple(buferTexto, 44.0f, 122.0f, 0.45f, COLOR_TEXTO_OSCURO, lineaTema, 0.70f);
-    dibujarTextoSimple(buferTexto, 44.0f, 146.0f, 0.38f, COLOR_TEXTO_OSCURO,
-                       "Ruta packs SD: sdmc:/3ds/chess_3ds/packs/<tema>/", 0.70f);
-    dibujarTextoSimple(buferTexto, 44.0f, 170.0f, 0.38f, COLOR_TEXTO_OSCURO,
-                       "Preferencias guardadas en sdmc:/3ds/chess_3ds/ajustes.cfg", 0.70f);
+    dibujarTextoSimple(buferTexto, 40.0f, 114.0f, 0.54f, COLOR_TEXTO_DORADO, lineaTema, 0.70f);
+
+    InterfazPantallas::dibujarDivisorDorado(40.0f, 138.0f, 320.0f, 10.0f, 0.55f, gestorSprites);
+
+    InterfazPantallas::dibujarTextoEnvuelto(buferTexto, 40.0f, 152.0f, 320.0f, 0.48f, COLOR_TEXTO_CREMA,
+                                            "Packs SD: sdmc:/3ds/chess_3ds/packs/", 2, 18.0f, 0.70f);
+    InterfazPantallas::dibujarTextoEnvuelto(buferTexto, 40.0f, 188.0f, 320.0f, 0.46f, COLOR_TEXTO_SUAVE,
+                                            "Config: sdmc:/3ds/chess_3ds/ajustes.cfg", 1, 16.0f, 0.70f);
 }
 
 void EscenasMenu::dibujarAjustesInferior(C2D_TextBuf buferTexto,
@@ -747,19 +762,16 @@ void EscenasMenu::dibujarAjustesInferior(C2D_TextBuf buferTexto,
     auto dibujarBarraVolumen = [&](float y, const char* etiqueta, int porcentaje, bool seleccionado) {
         char texto[48];
         std::snprintf(texto, sizeof(texto), "%s: %d%%", etiqueta, porcentaje);
-        dibujarTextoSimple(buferTexto, 28.0f, y - 18.0f, 0.42f, COLOR_TEXTO_OSCURO, texto, 0.60f);
+        dibujarTextoSimple(buferTexto, 28.0f, y - 20.0f, 0.50f, COLOR_TEXTO_CREMA, texto, 0.60f);
 
-        C2D_DrawRectSolid(28.0f, y, 0.50f, 28.0f, 26.0f, COLOR_BOTON_OSCURO);
-        C2D_DrawRectSolid(264.0f, y, 0.50f, 28.0f, 26.0f, COLOR_BOTON_OSCURO);
-        dibujarTextoSimple(buferTexto, 39.0f, y + 4.0f, 0.50f, COLOR_TEXTO_CLARO, "-", 0.65f);
-        dibujarTextoSimple(buferTexto, 273.0f, y + 4.0f, 0.50f, COLOR_TEXTO_CLARO, "+", 0.65f);
+        InterfazPantallas::dibujarBotonTexturizado(28.0f, y, 28.0f, 26.0f, 0.50f, IndiceSpriteUiHud::UiCtrlMenos, gestorSprites);
+        InterfazPantallas::dibujarBotonTexturizado(264.0f, y, 28.0f, 26.0f, 0.50f, IndiceSpriteUiHud::UiCtrlMas, gestorSprites);
 
-        // Barra de progreso
-        C2D_DrawRectSolid(62.0f, y + 4.0f, 0.50f, 196.0f, 18.0f, COLOR_BOTON_OSCURO);
-        const float anchoRelleno = 192.0f * (static_cast<float>(porcentaje) / 100.0f);
-        if (anchoRelleno > 0.5f) {
-            C2D_DrawRectSolid(64.0f, y + 6.0f, 0.55f, anchoRelleno, 14.0f, COLOR_BORDE_DORADO);
-        }
+        InterfazPantallas::dibujarBarraProgresoTexturizada(
+            62.0f, y + 4.0f, 196.0f, 18.0f,
+            static_cast<float>(porcentaje) / 100.0f,
+            0.50f, gestorSprites
+        );
         if (seleccionado) {
             dibujarContorno(60.0f, y + 2.0f, 200.0f, 22.0f, 2.0f, 0.60f, COLOR_BORDE_DORADO);
         }
@@ -768,23 +780,24 @@ void EscenasMenu::dibujarAjustesInferior(C2D_TextBuf buferTexto,
     dibujarBarraVolumen(54.0f, "Volumen Musica", ajustes.volumenMusicaPorcentaje, indiceFilaAjustes_ == 0);
     dibujarBarraVolumen(98.0f, "Volumen SFX",    ajustes.volumenEfectosPorcentaje, indiceFilaAjustes_ == 1);
 
-    // Selector de pack en SD
-    dibujarTextoSimple(buferTexto, 28.0f, 126.0f, 0.42f, COLOR_TEXTO_OSCURO, "Pack de recursos (SD):", 0.60f);
-    C2D_DrawRectSolid(28.0f, 142.0f, 0.50f, 28.0f, 26.0f, COLOR_BOTON_OSCURO);
-    C2D_DrawRectSolid(264.0f, 142.0f, 0.50f, 28.0f, 26.0f, COLOR_BOTON_OSCURO);
-    dibujarTextoSimple(buferTexto, 37.0f, 146.0f, 0.48f, COLOR_TEXTO_CLARO, "<", 0.65f);
-    dibujarTextoSimple(buferTexto, 273.0f, 146.0f, 0.48f, COLOR_TEXTO_CLARO, ">", 0.65f);
+    // Selector de pack en SD (flechas texturizadas < y >)
+    dibujarTextoSimple(buferTexto, 28.0f, 124.0f, 0.48f, COLOR_TEXTO_CREMA, "Pack de recursos (SD):", 0.60f);
+    InterfazPantallas::dibujarBotonTexturizado(28.0f, 142.0f, 28.0f, 26.0f, 0.50f, IndiceSpriteUiHud::UiCtrlIzq, gestorSprites);
+    InterfazPantallas::dibujarBotonTexturizado(264.0f, 142.0f, 28.0f, 26.0f, 0.50f, IndiceSpriteUiHud::UiCtrlDer, gestorSprites);
 
-    C2D_DrawRectSolid(62.0f, 142.0f, 0.50f, 196.0f, 26.0f,
-                      (indiceFilaAjustes_ == 2) ? COLOR_TARJETA_ACTIVA : COLOR_BOTON_OSCURO);
-    dibujarTextoSimple(buferTexto, 72.0f, 148.0f, 0.43f, COLOR_TEXTO_CLARO, ajustes.nombreTema.c_str(), 0.65f);
+    InterfazPantallas::dibujarBotonTexturizado(
+        62.0f, 142.0f, 196.0f, 26.0f, 0.50f,
+        (indiceFilaAjustes_ == 2) ? IndiceSpriteUiHud::UiBotonActivo : IndiceSpriteUiHud::UiBotonOscuro,
+        gestorSprites
+    );
+    dibujarTextoSimple(buferTexto, 72.0f, 147.0f, 0.50f, COLOR_TEXTO_CLARO, ajustes.nombreTema.c_str(), 0.65f);
 
-    // Boton Guardar y Volver
-    C2D_DrawRectSolid(74.0f, 184.0f, 0.50f, 172.0f, 28.0f, COLOR_BOTON_VERDE);
+    // Boton Guardar y Volver (verde esmeralda texturizado)
+    InterfazPantallas::dibujarBotonTexturizado(74.0f, 184.0f, 172.0f, 28.0f, 0.50f, IndiceSpriteUiHud::UiBotonVerde, gestorSprites);
     if (indiceFilaAjustes_ == 3) {
         dibujarContorno(74.0f, 184.0f, 172.0f, 28.0f, 2.0f, 0.55f, COLOR_BORDE_DORADO);
     }
-    dibujarTextoSimple(buferTexto, 104.0f, 190.0f, 0.46f, COLOR_TEXTO_CLARO, "Guardar y Volver", 0.65f);
+    dibujarTextoSimple(buferTexto, 96.0f, 189.0f, 0.52f, COLOR_TEXTO_CLARO, "Guardar y Volver", 0.65f);
 }
 
 } // namespace Ajedrez3DS

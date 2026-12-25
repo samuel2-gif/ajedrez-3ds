@@ -1,0 +1,216 @@
+{
+  "totalBloques": 8,
+  "totalTandas": 23,
+  "totalLecciones": 135,
+  "fuentesPdf": [
+    {
+      "archivo": "Fundamentos-del-Ajedrez-Jose-Raul-Capablanca.pdf",
+      "paginas": 213,
+      "extracto": "Biblioteca Nacional de España"
+    }
+  ],
+  "bloques": [
+    {
+      "id": 0,
+      "nombre": "Primeros Pasos",
+      "logro": "Aprendiz del Tablero",
+      "totalLecciones": 15,
+      "tandas": [
+        {
+          "tandaGlobal": 0,
+          "numeroEnBloque": 1,
+          "archivo": "bloque_00_tanda_01.json",
+          "cantidad": 5
+        },
+        {
+          "tandaGlobal": 1,
+          "numeroEnBloque": 2,
+          "archivo": "bloque_00_tanda_02.json",
+          "cantidad": 5
+        },
+        {
+          "tandaGlobal": 2,
+          "numeroEnBloque": 3,
+          "archivo": "bloque_00_tanda_03.json",
+          "cantidad": 5
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "nombre": "Jaque y Reglas",
+      "logro": "Guardian de las Reglas",
+      "totalLecciones": 15,
+      "tandas": [
+        {
+          "tandaGlobal": 3,
+          "numeroEnBloque": 1,
+          "archivo": "bloque_01_tanda_01.json",
+          "cantidad": 5
+        },
+        {
+          "tandaGlobal": 4,
+          "numeroEnBloque": 2,
+          "archivo": "bloque_01_tanda_02.json",
+          "cantidad": 5
+        },
+        {
+          "tandaGlobal": 5,
+          "numeroEnBloque": 3,
+          "archivo": "bloque_01_tanda_03.json",
+          "cantidad": 5
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "nombre": "Mates Elementales",
+      "logro": "Verdugo de Capablanca",
+      "totalLecciones": 15,
+      "tandas": [
+        {
+          "tandaGlobal": 6,
+          "numeroEnBloque": 1,
+          "archivo": "bloque_02_tanda_01.json",
+          "cantidad": 5
+        },
+        {
+          "tandaGlobal": 7,
+          "numeroEnBloque": 2,
+          "archivo": "bloque_02_tanda_02.json",
+          "cantidad": 5
+        },
+        {
+          "tandaGlobal": 8,
+          "numeroEnBloque": 3,
+          "archivo": "bloque_02_tanda_03.json",
+          "cantidad": 5
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "nombre": "Aperturas",
+      "logro": "Estratega de Apertura",
+      "totalLecciones": 20,
+      "tandas": [
+        {
+          "tandaGlobal": 9,
+          "numeroEnBloque": 1,
+          "archivo": "bloque_03_tanda_01.json",
+          "cantidad": 5
+        },
+        {
+          "tandaGlobal": 10,
+          "numeroEnBloque": 2,
+          "archivo": "bloque_03_tanda_02.json",
+          "cantidad": 5
+        },
+        {
+          "tandaGlobal": 11,
+          "numeroEnBloque": 3,
+          "archivo": "bloque_03_tanda_03.json",
+          "cantidad": 5
+        },
+        {
+          "tandaGlobal": 12,
+          "numeroEnBloque": 4,
+          "archivo": "bloque_03_tanda_04.json",
+          "cantidad": 5
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "nombre": "Tactica I",
+      "logro": "Ojo Tactico",
+      "totalLecciones": 20,
+      "tandas": [
+        {
+          "tandaGlobal": 13,
+          "numeroEnBloque": 1,
+          "archivo": "bloque_04_tanda_01.json",
+          "cantidad": 10
+        },
+        {
+          "tandaGlobal": 14,
+          "numeroEnBloque": 2,
+          "archivo": "bloque_04_tanda_02.json",
+          "cantidad": 10
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "nombre": "Tactica II",
+      "logro": "Maestro Tactico",
+      "totalLecciones": 20,
+      "tandas": [
+        {
+          "tandaGlobal": 15,
+          "numeroEnBloque": 1,
+          "archivo": "bloque_05_tanda_01.json",
+          "cantidad": 10
+        },
+        {
+          "tandaGlobal": 16,
+          "numeroEnBloque": 2,
+          "archivo": "bloque_05_tanda_02.json",
+          "cantidad": 10
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "nombre": "Estrategia",
+      "logro": "Arquitecto Posicional",
+      "totalLecciones": 15,
+      "tandas": [
+        {
+          "tandaGlobal": 17,
+          "numeroEnBloque": 1,
+          "archivo": "bloque_06_tanda_01.json",
+          "cantidad": 5
+        },
+        {
+          "tandaGlobal": 18,
+          "numeroEnBloque": 2,
+          "archivo": "bloque_06_tanda_02.json",
+          "cantidad": 5
+        },
+        {
+          "tandaGlobal": 19,
+          "numeroEnBloque": 3,
+          "archivo": "bloque_06_tanda_03.json",
+          "cantidad": 5
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "nombre": "Finales de Libro",
+      "logro": "Tecnica de Capablanca",
+      "totalLecciones": 15,
+      "tandas": [
+        {
+          "tandaGlobal": 20,
+          "numeroEnBloque": 1,
+          "archivo": "bloque_07_tanda_01.json",
+          "cantidad": 5
+        },
+        {
+          "tandaGlobal": 21,
+          "numeroEnBloque": 2,
+          "archivo": "bloque_07_tanda_02.json",
+          "cantidad": 5
+        },
+        {
+          "tandaGlobal": 22,
+          "numeroEnBloque": 3,
+          "archivo": "bloque_07_tanda_03.json",
+          "cantidad": 5
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+[
+  {
+    "id": 31,
+    "titulo": "Escalerilla (2 Torres)",
+    "fen": "4k3/R7/8/8/8/8/1R6/6K1 w - - 0 1",
+    "secuenciaUci": "b2b8",
+    "objetivo": "Remata el mate de la escalerilla con tus dos torres.",
+    "pista1": "La torre en a7 corta la fila 7; sube la torre de b2 a b8.",
+    "explicacionPaso": "Rb8# encierra al rey negro en la octava fila.",
+    "explicacionFinal": "Jaque mate! El metodo mas simple de Capablanca."
+  },
+  {
+    "id": 32,
+    "titulo": "Mate de Dama y Rey",
+    "fen": "4k3/8/4K3/8/8/8/1Q6/8 w - - 0 1",
+    "secuenciaUci": "b2b8",
+    "objetivo": "Coordina tu Rey y Dama para dar mate en la octava fila.",
+    "pista1": "Tu Rey en e6 quita d7, e7 y f7; lleva la Dama a b8.",
+    "explicacionPaso": "Db8# entrega jaque mate inmediato.",
+    "explicacionFinal": "Mate perfecto! Rey y Dama trabajan en equipo."
+  },
+  {
+    "id": 33,
+    "titulo": "Mate de Torre y Rey",
+    "fen": "4k3/8/4K3/8/8/8/8/R7 w - - 0 1",
+    "secuenciaUci": "a1a8",
+    "objetivo": "Aprovecha la oposicion de reyes y remata con tu torre.",
+    "pista1": "Tu Rey en e6 controla d7, e7 y f7; lleva la torre a a8.",
+    "explicacionPaso": "Ra8# completa el mate basico de torre y rey.",
+    "explicacionFinal": "Clasico de Capablanca! La oposicion quita toda salida."
+  },
+  {
+    "id": 34,
+    "titulo": "Mate del Pasillo I",
+    "fen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1",
+    "secuenciaUci": "d1d8",
+    "objetivo": "Castiga al rey atrapado detras de sus propios peones.",
+    "pista1": "Los peones f7, g7 y h7 impiden al rey escapar; juega Td8.",
+    "explicacionPaso": "Rd8# da jaque mate del pasillo.",
+    "explicacionFinal": "Mate del pasillo! Crea siempre una ventana de escape en tu enroque."
+  },
+  {
+    "id": 35,
+    "titulo": "Mate del Pasillo II",
+    "fen": "5rk1/5ppp/8/8/8/8/3R1PPP/3R2K1 w - - 0 1",
+    "secuenciaUci": "d2d8 f8d8 d1d8",
+    "objetivo": "Usa tus dos torres dobladas para romper la octava fila en 2 jugadas.",
+    "pista1": "Captura primero la torre defensora en d8.",
+    "explicacionPaso": "Eliminas un defensor en d8.|Las negras recapturan obligadas.|Tu segunda torre remata en d8!",
+    "explicacionFinal": "Mate del pasillo en 2! Dos torres en columna abierta son letales."
+  }
+]

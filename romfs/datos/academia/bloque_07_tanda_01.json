@@ -1,0 +1,52 @@
+[
+  {
+    "id": 121,
+    "titulo": "Regla del Cuadrado I",
+    "fen": "8/8/8/3K4/7p/8/8/6k1 w - - 0 1",
+    "secuenciaUci": "d5e4",
+    "objetivo": "Entra en el cuadrado del peon negro h4 antes de que corone!",
+    "pista1": "El cuadrado de h4 va de e4 a h1; entra en diagonal hacia e4.",
+    "explicacionPaso": "Re4! Ya estas dentro del cuadrado y alcanzaras al peon.",
+    "explicacionFinal": "Regla del Cuadrado dominada! Ahorra calculos en finales de peones."
+  },
+  {
+    "id": 122,
+    "titulo": "Regla del Cuadrado II",
+    "fen": "8/8/8/p7/8/5K2/8/6k1 w - - 0 1",
+    "secuenciaUci": "f3e4",
+    "objetivo": "Entra en el cuadrado del peon pasado a5 llevando tu Rey a e4!",
+    "pista1": "El cuadrado de a5 llega hasta la columna e; da un paso a e4.",
+    "explicacionPaso": "Re4! Entras justo a tiempo en el cuadrado del peon a5.",
+    "explicacionFinal": "Excelente calculo del cuadrado!"
+  },
+  {
+    "id": 123,
+    "titulo": "Oposicion Directa Ganadora",
+    "fen": "4k3/8/3K4/4P3/8/8/8/8 w - - 0 1",
+    "secuenciaUci": "d6e6",
+    "objetivo": "Toma la oposicion directa en la sexta fila para coronar por fuerza!",
+    "pista1": "Coloca tu Rey directamente frente al Rey negro en e6.",
+    "explicacionPaso": "Re6! Controlas d7, e7 y f7 asegurando el paso de tu peon.",
+    "explicacionFinal": "Oposicion ganada! Enseanza clasica de Capablanca."
+  },
+  {
+    "id": 124,
+    "titulo": "Oposicion Defensiva (Tablas)",
+    "fen": "8/8/8/8/4k3/4p3/8/3K4 w - - 0 1",
+    "secuenciaUci": "d1e2",
+    "objetivo": "Bloquea el avance del peon negro colocando tu Rey justo delante (e2)!",
+    "pista1": "Mueve tu Rey de d1 a e2 frente al peon de e3.",
+    "explicacionPaso": "Re2! Impides el avance y mantienes el final en tablas.",
+    "explicacionFinal": "Defensa perfecta! El Rey delante del peon rival logra empatar."
+  },
+  {
+    "id": 125,
+    "titulo": "Peon Pasado Alejado",
+    "fen": "8/8/3k4/P4p2/3K4/8/5P2/8 w - - 0 1",
+    "secuenciaUci": "a5a6",
+    "objetivo": "Empuja tu peon alejado a6 para desviar al Rey rival del otro flanco!",
+    "pista1": "Avanza el peon de la columna a hacia a6.",
+    "explicacionPaso": "a6! El rey negro debe ir a pararlo y abandonara su peon f5.",
+    "explicacionFinal": "El peon pasado alejado es el arma decisiva en finales de reyes!"
+  }
+]

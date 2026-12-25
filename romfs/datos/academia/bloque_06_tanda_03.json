@@ -1,0 +1,52 @@
+[
+  {
+    "id": 116,
+    "titulo": "Sacrificio Griego en h7",
+    "fen": "r1bq1rk1/ppp2ppp/2n5/3pp3/8/2NB1N2/PPP2PPP/R1BQ1RK1 w - - 0 1",
+    "secuenciaUci": "d3h7",
+    "objetivo": "Sin el caballo negro en f6, lanza el clasico Sacrificio Griego Axh7+!",
+    "pista1": "Captura el peon de h7 con tu alfil de d3.",
+    "explicacionPaso": "Axh7+! Abre el enroque negro para Cg5+ y Dh5.",
+    "explicacionFinal": "El famoso Sacrificio Griego! Destruye el refugio del rey."
+  },
+  {
+    "id": 117,
+    "titulo": "Abrir la columna h",
+    "fen": "5rk1/5pp1/7p/6P1/8/7Q/5P2/6KR w - - 0 1",
+    "secuenciaUci": "g5h6",
+    "objetivo": "Captura en h6 para desgarrar el escudo de peones del rey negro!",
+    "pista1": "Come el peon de h6 con tu peon de g5.",
+    "explicacionPaso": "gxh6! Destrozas la cobertura del enroque enemigo.",
+    "explicacionFinal": "Abrir columnas contra el rey rival es la clave del ataque."
+  },
+  {
+    "id": 118,
+    "titulo": "Bateria Dama y Alfil",
+    "fen": "5rk1/5ppp/8/8/2B5/8/4QPPP/6K1 w - - 0 1",
+    "secuenciaUci": "e2e7",
+    "objetivo": "Coordina tu Dama con el Alfil en c4 atacando f7 desde e7.",
+    "pista1": "Lleva la Dama a e7 presionando f7.",
+    "explicacionPaso": "De7 crea una presion enorme sobre f7.",
+    "explicacionFinal": "Cuando dos piezas apuntan al mismo punto del enroque, la defensa cruje."
+  },
+  {
+    "id": 119,
+    "titulo": "Crear ventana de escape",
+    "fen": "3r2k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1",
+    "secuenciaUci": "h2h3",
+    "objetivo": "Antes de atacar, dale una ventana de aire a tu Rey para evitar mates del pasillo!",
+    "pista1": "Avanza el peon de h2 a h3 creando una casilla de escape.",
+    "explicacionPaso": "h3! Tu Rey ya no puede sufrir mate del pasillo.",
+    "explicacionFinal": "Profilaxis basica: una jugada de aire salva partidas enteras."
+  },
+  {
+    "id": 120,
+    "titulo": "Rey seguro con h3",
+    "fen": "r4rk1/ppp2ppp/8/8/6b1/5N2/PPP2PPP/R2Q1RK1 w - - 0 1",
+    "secuenciaUci": "h2h3",
+    "objetivo": "Expulsa al molesto alfil de g4 y crea una ventana de aire para tu Rey!",
+    "pista1": "Avanza el peon de h2 a h3.",
+    "explicacionPaso": "h3! Pregunta al alfil y evita futuros mates del pasillo.",
+    "explicacionFinal": "Jugada profilactica de gran maestro: atacas y proteges tu enroque."
+  }
+]

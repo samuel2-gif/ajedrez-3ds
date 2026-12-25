@@ -1,0 +1,52 @@
+[
+  {
+    "id": 111,
+    "titulo": "Puesto avanzado en d5",
+    "fen": "r2q1rk1/ppp2ppp/3p4/4p3/4P3/2N5/PPP2PPP/R2Q1RK1 w - - 0 1",
+    "secuenciaUci": "c3d5",
+    "objetivo": "Instala tu caballo en el puesto avanzado de d5 (sin peones negros que lo echen).",
+    "pista1": "Lleva el caballo de c3 al centro fuerte d5.",
+    "explicacionPaso": "Cd5! Un caballo en un puesto avanzado central vale casi una torre.",
+    "explicacionFinal": "Puesto avanzado perfecto! Capablanca amaba estos caballos centrales."
+  },
+  {
+    "id": 112,
+    "titulo": "Centralizar el Caballo",
+    "fen": "4k3/ppp2ppp/8/8/8/N7/PPP2PPP/4K3 w - - 0 1",
+    "secuenciaUci": "a3c4",
+    "objetivo": "Un caballo en el borde esta triste: llevalo hacia el centro por c4!",
+    "pista1": "Mueve el caballo de a3 a c4 para apuntar a e5 y d6.",
+    "explicacionPaso": "Cc4 activa el caballo multiplicando sus casillas.",
+    "explicacionFinal": "Regla clasica: un caballo en la banda pierde la mitad de su poder."
+  },
+  {
+    "id": 113,
+    "titulo": "Activar el Alfil malo",
+    "fen": "4k3/ppp2ppp/8/8/3P4/4P3/PPP2PPP/2B1K3 w - - 0 1",
+    "secuenciaUci": "c1d2",
+    "objetivo": "Saca tu alfil de su casilla inicial para conectarlo al juego por d2.",
+    "pista1": "Desarrolla el alfil de c1 a d2.",
+    "explicacionPaso": "Ad2 prepara llevar el alfil a b4 o c3.",
+    "explicacionFinal": "Siempre busca diagonales abiertas para tus alfiles!"
+  },
+  {
+    "id": 114,
+    "titulo": "Presion en la gran diagonal",
+    "fen": "r4rk1/ppp2ppp/2n5/8/8/1P6/P1PB1PPP/R4RK1 w - - 0 1",
+    "secuenciaUci": "d2c3",
+    "objetivo": "Coloca tu alfil en c3 para dominar toda la gran diagonal a1-h8.",
+    "pista1": "Mueve el alfil de d2 a c3.",
+    "explicacionPaso": "Ac3 domina el centro y apunta al enroque negro en g7!",
+    "explicacionFinal": "Un alfil en la gran diagonal es un francotirador temible."
+  },
+  {
+    "id": 115,
+    "titulo": "Conectar las Torres",
+    "fen": "r3k2r/ppp2ppp/2n5/8/8/2N5/PPP2PPP/R2Q1RK1 w - - 0 1",
+    "secuenciaUci": "d1e2",
+    "objetivo": "Desarrolla la Dama a e2 para conectar tus dos torres en la primera fila.",
+    "pista1": "Mueve la Dama de d1 a e2.",
+    "explicacionPaso": "De2 conecta las torres de a1 y f1 listas para las columnas centrales.",
+    "explicacionFinal": "Conectar las torres marca el fin de la apertura y el inicio del medio juego!"
+  }
+]

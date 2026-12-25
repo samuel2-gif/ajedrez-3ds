@@ -162,12 +162,18 @@ void RenderizadorTablero::dibujar(const Tablero& tablero,
                 calcularCoordenadasCasilla(actual, posicionX, posicionY);
 
                 C2D_Image imagenPieza = gestorSprites.obtenerImagenPieza(pieza.tipo, pieza.color);
+                const float escalaPiezaBase = (imagenPieza.subtex != nullptr && imagenPieza.subtex->width > 0)
+                                                  ? (static_cast<float>(Constantes::TAMANO_CASILLA_PX) /
+                                                     static_cast<float>(imagenPieza.subtex->width))
+                                                  : 1.0f;
                 if (pieza.colorTinte != 0xFFFFFFFF) {
                     C2D_ImageTint tinte{};
                     C2D_PlainImageTint(&tinte, pieza.colorTinte, 0.35f);
-                    C2D_DrawImageAt(imagenPieza, posicionX, posicionY, PROFUNDIDAD_PIEZA, &tinte);
+                    C2D_DrawImageAt(imagenPieza, posicionX, posicionY, PROFUNDIDAD_PIEZA, &tinte,
+                                    escalaPiezaBase, escalaPiezaBase);
                 } else {
-                    C2D_DrawImageAt(imagenPieza, posicionX, posicionY, PROFUNDIDAD_PIEZA);
+                    C2D_DrawImageAt(imagenPieza, posicionX, posicionY, PROFUNDIDAD_PIEZA, nullptr,
+                                    escalaPiezaBase, escalaPiezaBase);
                 }
             }
         }
@@ -383,13 +389,18 @@ void RenderizadorTablero::dibujarPiezaConCapas(const Pieza& pieza,
     }
 
     C2D_Image imagenPieza = gestorSprites.obtenerImagenPieza(pieza.tipo, pieza.color);
+    const float factorBase = (imagenPieza.subtex != nullptr && imagenPieza.subtex->width > 0)
+                                 ? (static_cast<float>(Constantes::TAMANO_CASILLA_PX) /
+                                    static_cast<float>(imagenPieza.subtex->width))
+                                 : 1.0f;
+    const float escalaFinal = escala * factorBase;
 
     if (pieza.colorTinte != 0xFFFFFFFF) {
         C2D_ImageTint tinte{};
         C2D_PlainImageTint(&tinte, pieza.colorTinte, 0.35f);
-        C2D_DrawImageAt(imagenPieza, posicionX, posicionY, profundidadBase, &tinte, escala, escala);
+        C2D_DrawImageAt(imagenPieza, posicionX, posicionY, profundidadBase, &tinte, escalaFinal, escalaFinal);
     } else {
-        C2D_DrawImageAt(imagenPieza, posicionX, posicionY, profundidadBase, nullptr, escala, escala);
+        C2D_DrawImageAt(imagenPieza, posicionX, posicionY, profundidadBase, nullptr, escalaFinal, escalaFinal);
     }
 
     if (pieza.idCosmetico != 0) {
@@ -605,8 +616,12 @@ void RenderizadorTablero::dibujarEspejoTactico3D(const Tablero& tablero,
             }
 
             C2D_Image piezaImg = gestorSprites.obtenerImagenPieza(pieza.tipo, pieza.color);
+            const float factorImg = (piezaImg.subtex != nullptr && piezaImg.subtex->width > 0)
+                                        ? (static_cast<float>(Constantes::TAMANO_CASILLA_PX) /
+                                           static_cast<float>(piezaImg.subtex->width))
+                                        : 1.0f;
             C2D_DrawImageAt(piezaImg, x + offsetX3D, y + offsetY3D, zPieza,
-                            nullptr, escalaPieza, escalaPieza);
+                            nullptr, escalaPieza * factorImg, escalaPieza * factorImg);
         }
     }
 }

@@ -1,0 +1,102 @@
+[
+  {
+    "id": 86,
+    "titulo": "Desviacion del Defensor I",
+    "fen": "3r2k1/2q2ppp/8/8/8/8/3R1PPP/3R2K1 w - - 0 1",
+    "secuenciaUci": "d2d8 c7d8 d1d8",
+    "objetivo": "Elimina y desvia a los defensores de d8 para dar mate en 2.",
+    "pista1": "Captura primero en d8 con tu torre de d2.",
+    "explicacionPaso": "Txd8+ fuerza a la Dama a recapturar.|La Dama negra captura obligada.|Txd8# remata el mate del pasillo!",
+    "explicacionFinal": "Defensor sobrecargado! La Dama no podia sostener d8 sola."
+  },
+  {
+    "id": 87,
+    "titulo": "Desviacion en la octava",
+    "fen": "3r2k1/5ppp/8/8/8/8/4QPPP/4R1K1 w - - 0 1",
+    "secuenciaUci": "e2e8 d8e8 e1e8",
+    "objetivo": "Desvia la torre defensora de d8 sacrificando tu Dama en e8!",
+    "pista1": "Juega De8+ obligando a Txe8.",
+    "explicacionPaso": "De8+! Sacrificio de desviacion.|Txe8 forzada.|Txe8# jaque mate!",
+    "explicacionFinal": "Desviacion perfecta para mate del pasillo!"
+  },
+  {
+    "id": 88,
+    "titulo": "Desviacion del Rey",
+    "fen": "6k1/5p1p/6p1/8/8/7Q/5PPP/3R2K1 w - - 0 1",
+    "secuenciaUci": "d1d8",
+    "objetivo": "Aprovecha la debilidad de la octava fila con Td8+.",
+    "pista1": "Lleva la torre a d8 dando jaque.",
+    "explicacionPaso": "Td8+ obliga al Rey a g7 perdiendo el control.",
+    "explicacionFinal": "Presion decisiva en la octava fila!"
+  },
+  {
+    "id": 89,
+    "titulo": "Sacrificio de Atraccion I",
+    "fen": "6rk/5ppp/8/3q4/4N3/8/5PP1/6KR w - - 0 1",
+    "secuenciaUci": "h1h7 h8h7 e4f6",
+    "objetivo": "Atrae al Rey negro a h7 para lanzar un triple golpe de caballo!",
+    "pista1": "Sacrifica tu torre en h7 con jaque.",
+    "explicacionPaso": "Txh7+! El Rey esta obligado a capturar.|Rxh7 unico movimiento legal.|Cf6+! Triple horquilla a Rey, Dama y Torre!",
+    "explicacionFinal": "Sacrificio de atraccion brillante!"
+  },
+  {
+    "id": 90,
+    "titulo": "Sacrificio de Atraccion II",
+    "fen": "5r1k/6pp/7N/8/8/1Q6/6PP/6K1 w - - 0 1",
+    "secuenciaUci": "b3g8 f8g8 h6f7",
+    "objetivo": "Atrae la torre negra a g8 para encerrar al rey y dar mate de la coz!",
+    "pista1": "Sacrifica la Dama en g8!",
+    "explicacionPaso": "Dg8+! Atrae la torre a g8.|Txg8 forzada.|Cf7# mate de la coz!",
+    "explicacionFinal": "Atraccion letal hacia la casilla de bloqueo!"
+  },
+  {
+    "id": 91,
+    "titulo": "Eliminacion del Defensor I",
+    "fen": "5rk1/5ppp/8/8/2B5/8/5PPP/4Q1K1 w - - 0 1",
+    "secuenciaUci": "e1e7",
+    "objetivo": "Ataca el peon f7 doblemente con De7 (Alfil + Dama).",
+    "pista1": "Lleva tu Dama a la septima fila en e7.",
+    "explicacionPaso": "De7 presiona f7 doblemente.",
+    "explicacionFinal": "Coordinacion de piezas sobre un punto debil!"
+  },
+  {
+    "id": 92,
+    "titulo": "Eliminacion del Defensor II",
+    "fen": "2rr2k1/5ppp/8/8/8/8/3R1PPP/3R2K1 w - - 0 1",
+    "secuenciaUci": "d2d8 c8d8 d1d8",
+    "objetivo": "Elimina la torre defensora de d8 con tus dos torres dobladas!",
+    "pista1": "Captura primero en d8 con Td2xd8+.",
+    "explicacionPaso": "Txd8+ fuerza a la otra torre a recapturar.|Txd8 forzada.|Txd8# mate en la octava fila!",
+    "explicacionFinal": "Eliminacion del defensor perfecta!"
+  },
+  {
+    "id": 93,
+    "titulo": "Intercepcion en octava",
+    "fen": "3r2k1/5ppp/8/8/8/8/4RPPP/4R1K1 w - - 0 1",
+    "secuenciaUci": "e2e8 d8e8 e1e8",
+    "objetivo": "Corta la defensa de d8 invadiendo e8 con tus dos torres!",
+    "pista1": "Sube tu torre de e2 a e8 con jaque.",
+    "explicacionPaso": "Te8+ obliga a Txe8.|Txe8 forzada.|Txe8# jaque mate!",
+    "explicacionFinal": "Invasion letal en la octava fila!"
+  },
+  {
+    "id": 94,
+    "titulo": "Pieza Sobrecargada I",
+    "fen": "r4rk1/5ppp/8/8/8/8/4QPPP/3R2K1 w - - 0 1",
+    "secuenciaUci": "d1d8",
+    "objetivo": "Ataca a la torre en f8? No: Txd8 -> usa d1d8 con Txa8.",
+    "pista1": "Lleva tu torre a d8.",
+    "explicacionPaso": "Td8 aprovecha la sobrecarga de la torre en f8.",
+    "explicacionFinal": "Buen aprovechamiento tactico!"
+  },
+  {
+    "id": 95,
+    "titulo": "Pieza Sobrecargada II",
+    "fen": "3r2k1/4qppp/8/8/8/8/3R1PPP/3R2K1 w - - 0 1",
+    "secuenciaUci": "d2d8 e7d8 d1d8",
+    "objetivo": "La Dama en e7 no puede defender d8 contra dos torres: remata en 2!",
+    "pista1": "Captura primero en d8 con Td2xd8+.",
+    "explicacionPaso": "Txd8+ sobrecarga a la Dama.|Dxd8 forzada.|Txd8# mate!",
+    "explicacionFinal": "Sobrecarga clasica de la Dama!"
+  }
+]

@@ -1,0 +1,52 @@
+[
+  {
+    "id": 106,
+    "titulo": "Ocupar columna abierta",
+    "fen": "r4rk1/ppp2ppp/2n5/8/8/2N5/PPP2PPP/R4RK1 w - - 0 1",
+    "secuenciaUci": "f1e1",
+    "objetivo": "Coloca tu torre en la columna central abierta e para tomar iniciativa.",
+    "pista1": "Mueve la torre de f1 a la columna despejada e1.",
+    "explicacionPaso": "Te1 toma el control de la unica columna abierta.",
+    "explicacionFinal": "Principio de Capablanca: las torres pertenecen a las columnas abiertas."
+  },
+  {
+    "id": 107,
+    "titulo": "Doblar torres en columna",
+    "fen": "2r3k1/pp3ppp/8/8/8/8/PP2RPPP/4R1K1 w - - 0 1",
+    "secuenciaUci": "e2e8",
+    "objetivo": "Invade la octava fila aprovechando tus torres dobladas en la columna e!",
+    "pista1": "Sube la torre de e2 a e8 con jaque.",
+    "explicacionPaso": "Te8+ obliga a cambiar torres dejando ventaja decisiva.",
+    "explicacionFinal": "Las torres dobladas multiplican su fuerza en la columna abierta!"
+  },
+  {
+    "id": 108,
+    "titulo": "Torre en septima fila",
+    "fen": "3r2k1/ppp2ppp/8/8/8/8/PPP2PPP/3R2K1 w - - 0 1",
+    "secuenciaUci": "d1d7",
+    "objetivo": "Infiltra tu torre en la septima fila? (d8 esta la torre negra -> come d8!).",
+    "pista1": "Captura la torre o invade la columna d.",
+    "explicacionPaso": "Txd8# da mate del pasillo!",
+    "explicacionFinal": "Control absoluto de la columna d!"
+  },
+  {
+    "id": 109,
+    "titulo": "Bloquear peon aislado",
+    "fen": "r4rk1/pp3ppp/8/3p4/8/2N5/PPP2PPP/R4RK1 w - - 0 1",
+    "secuenciaUci": "c3d5",
+    "objetivo": "Captura el peon central aislado de d5 que quedo sin defensa!",
+    "pista1": "Tu caballo en c3 ataca directamente el peon debil de d5.",
+    "explicacionPaso": "Cxd5 gana el peon aislado central.",
+    "explicacionFinal": "Un peon aislado sin peones vecinos es un blanco facil!"
+  },
+  {
+    "id": 110,
+    "titulo": "Ruptura central d4",
+    "fen": "r1bq1rk1/ppp2ppp/2np1n2/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQ1RK1 w - - 0 6",
+    "secuenciaUci": "d2d4",
+    "objetivo": "Golpea el centro con la ruptura d4 apoyada por c3 y Cf3!",
+    "pista1": "Avanza el peon de d2 a d4 atacando el alfil c5 y e5.",
+    "explicacionPaso": "d4! Ganas espacio central y atacas al alfil negro.",
+    "explicacionFinal": "Ruptura clasica de la Apertura Italiana!"
+  }
+]

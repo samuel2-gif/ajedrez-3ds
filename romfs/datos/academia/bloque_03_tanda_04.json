@@ -1,0 +1,52 @@
+[
+  {
+    "id": 61,
+    "titulo": "Gambito de Dama",
+    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    "secuenciaUci": "d2d4 d7d5 c2c4",
+    "objetivo": "Plantea el clasico Gambito de Dama (1.d4 d5 2.c4).",
+    "pista1": "Abre con el peon de dama d4 y ataca d5 con c4.",
+    "explicacionPaso": "d4 ocupa el centro protegido por la Dama.|Negras igualan con d5.|c4 presiona d5 buscando dominio central!",
+    "explicacionFinal": "Gambito de Dama! Pilar del ajedrez posicional clasico."
+  },
+  {
+    "id": 62,
+    "titulo": "Defensa Eslava",
+    "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1",
+    "secuenciaUci": "d7d5 c2c4 c7c6",
+    "objetivo": "Juegan Negras: defiende el Gambito de Dama con la Eslava (d5 y c6).",
+    "pista1": "Responde d5 y sostiene el centro con c6.",
+    "explicacionPaso": "d5 disputa el centro.|Blancas juegan c4.|c6 sostiene d5 dejando libre el alfil de c8.",
+    "explicacionFinal": "Defensa Eslava! Solida y muy usada en el campeonato mundial."
+  },
+  {
+    "id": 63,
+    "titulo": "Sistema Londres",
+    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    "secuenciaUci": "d2d4 d7d5 c1f4",
+    "objetivo": "Inicia el solido Sistema Londres sacando el alfil a f4.",
+    "pista1": "Juega d4 y en la segunda jugada desarrolla el alfil a f4.",
+    "explicacionPaso": "d4 toma espacio central.|Negras juegan d5.|Af4 desarrolla el alfil fuera de la cadena de peones!",
+    "explicacionFinal": "Sistema Londres! Esquema solido, armonioso y facil de aprender."
+  },
+  {
+    "id": 64,
+    "titulo": "Defensa India de Rey",
+    "fen": "rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1",
+    "secuenciaUci": "g8f6 c2c4 g7g6",
+    "objetivo": "Juegan Negras: inicia la Defensa India de Rey (Cf6 y g6).",
+    "pista1": "Saca Cf6 y prepara el fianchetto del alfil con g6.",
+    "explicacionPaso": "Cf6 evita e4 inmediato.|Blancas ganan espacio con c4.|g6 prepara Ag7 y enroque rapido.",
+    "explicacionFinal": "India de Rey! Dinamica y llena de contrajuego tactico."
+  },
+  {
+    "id": 65,
+    "titulo": "Apertura Inglesa",
+    "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
+    "secuenciaUci": "c2c4 e7e5 b1c3",
+    "objetivo": "Abre por el flanco con la Apertura Inglesa (c4 y Cc3).",
+    "pista1": "Avanza c4 controlando d5 y refuerza con Cc3.",
+    "explicacionPaso": "c4 controla la casilla central d5 desde el flanco.|Negras responden e5.|Cc3 refuerza el control de d5 y e4.",
+    "explicacionFinal": "Apertura Inglesa! Estrategia flexible de estilo posicional."
+  }
+]

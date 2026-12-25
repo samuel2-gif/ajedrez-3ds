@@ -1,0 +1,52 @@
+[
+  {
+    "id": 11,
+    "titulo": "Valor de las piezas",
+    "fen": "4k3/8/2q5/8/2R5/8/8/4K3 w - - 0 1",
+    "secuenciaUci": "c4c6",
+    "objetivo": "Captura la Dama negra (9 pts) con tu Torre (5 pts).",
+    "pista1": "La Dama vale 9 puntos y es el objetivo mas valioso aqui.",
+    "explicacionPaso": "Ganaste la Dama enemiga con tu torre.",
+    "explicacionFinal": "Gran ganancia! Dama=9, Torre=5, Alfil/Caballo=3, Peon=1."
+  },
+  {
+    "id": 12,
+    "titulo": "Salva tu Dama atacada",
+    "fen": "4k3/8/8/3r4/8/3Q4/8/4K3 w - - 0 1",
+    "secuenciaUci": "d3d5",
+    "objetivo": "La torre negra ataca tu Dama: capturala para salvarla y ganar material.",
+    "pista1": "No huyas si puedes capturar a la pieza atacante sin defensa.",
+    "explicacionPaso": "Tu Dama captura la torre atacante en d5.",
+    "explicacionFinal": "Bien jugado! Capturar al atacante es la mejor defensa."
+  },
+  {
+    "id": 13,
+    "titulo": "Defiende tu pieza",
+    "fen": "4k3/4r3/8/8/4N3/8/3P4/4K3 w - - 0 1",
+    "secuenciaUci": "d2d3",
+    "objetivo": "Tu caballo en e4 esta atacado por la torre; apoyalo con tu peon.",
+    "pista1": "Avanza el peon de d2 a d3 para defender e4 en diagonal.",
+    "explicacionPaso": "El peon en d3 sostiene firmemente al caballo en e4.",
+    "explicacionFinal": "Bien defendido! Un peon es el defensor mas economico."
+  },
+  {
+    "id": 14,
+    "titulo": "Cambio favorable",
+    "fen": "4k3/p7/5r2/8/8/2B5/8/4K3 w - - 0 1",
+    "secuenciaUci": "c3f6",
+    "objetivo": "Cambia tu Alfil (3 pts) por la Torre negra (5 pts) en f6.",
+    "pista1": "Tu alfil en c3 ataca en diagonal a la torre en f6.",
+    "explicacionPaso": "Ganaste la calidad cambiando Alfil por Torre.",
+    "explicacionFinal": "Excelente! Ganar Torre por Alfil o Caballo se llama ganar calidad."
+  },
+  {
+    "id": 15,
+    "titulo": "Retirada segura",
+    "fen": "4k3/8/8/4r3/8/4N3/8/6K1 w - - 0 1",
+    "secuenciaUci": "e3c4",
+    "objetivo": "Tu caballo en e3 esta atacado por la torre; apartalo a c4.",
+    "pista1": "Salta con el caballo fuera de la columna e hacia c4.",
+    "explicacionPaso": "El caballo escapa sano y salvo a c4.",
+    "explicacionFinal": "Muy bien! Si una pieza atacada no puede defenderse, retirala."
+  }
+]

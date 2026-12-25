@@ -196,7 +196,7 @@ std::vector<PerfilRivalBot> OponenteMotorPropio::obtenerCatalogoRivales() {
     // Rival especial: Tu Fantasma (consulta fantasma.json y luego cede a Stockfish 11)
     lista.push_back(PerfilRivalBot{
         "Tu Fantasma", 1550, EstiloPersonalidadIA::Fantasma, 3,
-        IndiceSpritePersonaje::EntrenadorNeutral,
+        IndiceSpritePersonaje::RivalFantasma,
         "Conozco tus aperturas favoritas...",
         "Incluso yo no vi esa brillantez (!!)!",
         "Siempre cometes ese fallo (?\?)...",
@@ -216,7 +216,7 @@ std::vector<PerfilRivalBot> OponenteMotorPropio::obtenerCatalogoRivales() {
 
     lista.push_back(PerfilRivalBot{
         "Buho Nocturno", 1650, EstiloPersonalidadIA::Posicional, 3,
-        IndiceSpritePersonaje::RivalElo3,
+        IndiceSpritePersonaje::RivalNocturno,
         "El silencio de la noche agudiza la mente.",
         "Deslumbrante en la oscuridad (!!).",
         "El sueno te jugo una mala pasada (?\?).",
