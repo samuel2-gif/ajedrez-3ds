@@ -5,6 +5,7 @@
 #include "nucleo/TiposAjedrez.hpp"
 
 #include <3ds.h>
+#include <atomic>
 #include <citro2d.h>
 #include <string>
 #include <vector>
@@ -119,12 +120,13 @@ private:
 
     mutable LightLock         cerrojo_{};
     Thread                    hiloAnalisis_            = nullptr;
-    bool                      analizando_              = false;
-    bool                      cancelarSolicitado_      = false;
-    std::size_t               progresoActual_          = 0;
-    std::size_t               progresoTotal_           = 0;
+    std::atomic<bool>         analizando_{false};
+    std::atomic<bool>         cancelarSolicitado_{false};
+    std::atomic<std::size_t>  progresoActual_{0};
+    std::atomic<std::size_t>  progresoTotal_{0};
 
-    HistorialPartida          historialTrabajo_;
+    std::vector<Movimiento>   movimientosTrabajo_;
+    bool                      esNew3DSTrabajo_         = false;
     bool                      guardarErroresTrabajo_   = true;
 
     std::string               tituloPartida_;

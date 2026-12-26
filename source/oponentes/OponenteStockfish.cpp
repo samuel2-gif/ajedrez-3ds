@@ -123,7 +123,7 @@ void OponenteStockfish::solicitarJugada(const std::string& notacionFen,
     svcGetThreadPriority(&prioMain, CUR_THREAD_HANDLE);
     const s32 prioHilo = esNew3DS_ ? (prioMain + 2) : (prioMain + 4);
 
-    constexpr std::size_t PILA_HILO_SF = 64 * 1024;
+    constexpr std::size_t PILA_HILO_SF = 128 * 1024;
     hiloBusqueda_ = threadCreate(&OponenteStockfish::funcionHiloStockfish,
                                  this,
                                  PILA_HILO_SF,
@@ -251,13 +251,8 @@ void OponenteStockfish::cancelarBusqueda() {
     PuenteStockfish::detenerBusquedaInmediata();
 
     if (hiloBusqueda_ != nullptr) {
-        constexpr u64 TIMEOUT_CORTO_NS = 250000000ULL; // 250 ms maximo por intento
-        for (int intento = 0; intento < 6; ++intento) {
-            PuenteStockfish::detenerBusquedaInmediata();
-            if (R_SUCCEEDED(threadJoin(hiloBusqueda_, TIMEOUT_CORTO_NS))) {
-                break;
-            }
-        }
+        PuenteStockfish::detenerBusquedaInmediata();
+        threadJoin(hiloBusqueda_, U64_MAX);
         threadFree(hiloBusqueda_);
         hiloBusqueda_ = nullptr;
     }

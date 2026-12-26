@@ -67,9 +67,9 @@ AnalizadorPartida::~AnalizadorPartida() {
 }
 
 void AnalizadorPartida::cancelarAnalisis() {
-    LightLock_Lock(&cerrojo_);
-    cancelarSolicitado_ = true;
-    LightLock_Unlock(&cerrojo_);
+    cancelarSolicitado_.store(true, std::memory_order_release);
+    // Detener inmediatamente cualquier busqueda activa de Stockfish 11 para que el hilo termine rapido
+    OponenteStockfish::forzarDetencionWatchdog();
 
     if (hiloAnalisis_ != nullptr) {
         threadJoin(hiloAnalisis_, U64_MAX);
@@ -77,24 +77,17 @@ void AnalizadorPartida::cancelarAnalisis() {
         hiloAnalisis_ = nullptr;
     }
 
-    LightLock_Lock(&cerrojo_);
-    analizando_         = false;
-    cancelarSolicitado_ = false;
-    LightLock_Unlock(&cerrojo_);
+    analizando_.store(false, std::memory_order_release);
+    cancelarSolicitado_.store(false, std::memory_order_release);
 }
 
 bool AnalizadorPartida::estaAnalizando() const {
-    LightLock_Lock(&cerrojo_);
-    const bool enCurso = analizando_;
-    LightLock_Unlock(&cerrojo_);
-    return enCurso;
+    return analizando_.load(std::memory_order_acquire);
 }
 
 void AnalizadorPartida::obtenerProgreso(std::size_t& actualSalida, std::size_t& totalSalida) const {
-    LightLock_Lock(&cerrojo_);
-    actualSalida = progresoActual_;
-    totalSalida  = progresoTotal_;
-    LightLock_Unlock(&cerrojo_);
+    actualSalida = progresoActual_.load(std::memory_order_acquire);
+    totalSalida  = progresoTotal_.load(std::memory_order_acquire);
 }
 
 void AnalizadorPartida::analizarHistorial(const HistorialPartida& historial,
@@ -102,27 +95,38 @@ void AnalizadorPartida::analizarHistorial(const HistorialPartida& historial,
                                           bool guardarErroresEnDiario) {
     cancelarAnalisis();
 
+    // Consultar modelo de consola e inicializar Stockfish 11 SIEMPRE en el hilo principal
+    // (APT_CheckNew3DS usa IPC apt:U y NO es seguro llamarlo desde un hilo secundario)
+    bool esNew3DSLocal = false;
+    APT_CheckNew3DS(&esNew3DSLocal);
+    OponenteStockfish::inicializarMotorGlobal(esNew3DSLocal);
+
+    // Copiar el historial de jugadas a un vector local propio antes de lanzar el hilo
     LightLock_Lock(&cerrojo_);
-    historialTrabajo_      = historial;
+    movimientosTrabajo_    = historial.obtenerMovimientos();
+    esNew3DSTrabajo_       = esNew3DSLocal;
     tituloPartida_         = tituloPartida;
     guardarErroresTrabajo_ = guardarErroresEnDiario;
     pasos_.clear();
     indiceActual_          = 0;
-    progresoActual_        = 0;
-    progresoTotal_         = historial.obtenerMovimientos().size();
-    analizando_            = true;
-    cancelarSolicitado_    = false;
     LightLock_Unlock(&cerrojo_);
 
-    bool esNew3DSLocal = false;
-    APT_CheckNew3DS(&esNew3DSLocal);
+    progresoActual_.store(0, std::memory_order_release);
+    progresoTotal_.store(movimientosTrabajo_.size(), std::memory_order_release);
+    cancelarSolicitado_.store(false, std::memory_order_release);
+    analizando_.store(true, std::memory_order_release);
+
     s32 prioMain = 0x30;
     svcGetThreadPriority(&prioMain, CUR_THREAD_HANDLE);
-    const s32 prioHilo = esNew3DSLocal ? (prioMain + 2) : (prioMain + 4);
+    s32 prioHilo = esNew3DSLocal ? (prioMain + 2) : (prioMain + 4);
+    if (prioHilo < 0x32) prioHilo = 0x32;
+    if (prioHilo > 0x3E) prioHilo = 0x3E;
 
+    // Pila dedicada amplia de 256 KB para evitar stack overflow con Stockfish 11 en hardware real
+    constexpr std::size_t PILA_HILO_ANALISIS = 256 * 1024;
     hiloAnalisis_ = threadCreate(&AnalizadorPartida::funcionHiloAnalisis,
                                  this,
-                                 64 * 1024,
+                                 PILA_HILO_ANALISIS,
                                  prioHilo,
                                  -2,
                                  false);
@@ -153,29 +157,29 @@ void AnalizadorPartida::ejecutarAnalisisEnHilo() {
     pasosLocales.push_back(pasoInicial);
 
     std::string prefijoUCI;
-    const auto& movimientos = historialTrabajo_.obtenerMovimientos();
-    bool esNew3DSLocal = false;
-    APT_CheckNew3DS(&esNew3DSLocal);
+    const std::size_t totalMovs = movimientosTrabajo_.size();
+    const bool esNew3DSLocal    = esNew3DSTrabajo_;
 
-    for (std::size_t i = 0; i < movimientos.size(); ++i) {
-        LightLock_Lock(&cerrojo_);
-        const bool cancelar = cancelarSolicitado_;
-        progresoActual_     = i + 1;
-        LightLock_Unlock(&cerrojo_);
-        if (cancelar) {
+    for (std::size_t i = 0; i < totalMovs; ++i) {
+        if (cancelarSolicitado_.load(std::memory_order_acquire)) {
             break;
         }
+        progresoActual_.store(i + 1, std::memory_order_release);
 
-        const Movimiento& movJugado = movimientos[i];
+        const Movimiento& movJugado = movimientosTrabajo_[i];
         const ColorPieza bando      = tableroActual.obtenerTurnoActual();
         const std::string fenAntes  = tableroActual.obtenerNotacionFEN();
 
-        // Evaluar la mejor opcion usando Stockfish 11 clasico (offline)
+        // Evaluar la mejor opcion usando Stockfish 11 clasico (protegido por LightLock global)
         int evalMejorBlancas = 0;
         int mateBlancas      = 0;
         Movimiento mejorMov = OponenteStockfish::evaluarPosicionParaAnalisis(
             tableroActual, evalMejorBlancas, esNew3DSLocal, &mateBlancas
         );
+
+        if (cancelarSolicitado_.load(std::memory_order_acquire)) {
+            break;
+        }
 
         // Aplicar jugada real y evaluar
         Tablero tableroDespues = tableroActual;
@@ -235,12 +239,12 @@ void AnalizadorPartida::ejecutarAnalisisEnHilo() {
     }
 
     LightLock_Lock(&cerrojo_);
-    if (!cancelarSolicitado_) {
+    if (!cancelarSolicitado_.load(std::memory_order_acquire)) {
         pasos_ = std::move(pasosLocales);
         indiceActual_ = (pasos_.size() > 1) ? 1 : 0;
     }
-    analizando_ = false;
     LightLock_Unlock(&cerrojo_);
+    analizando_.store(false, std::memory_order_release);
 }
 
 void AnalizadorPartida::analizarPartidaHistorica(const PartidaHistorica& partida) {
@@ -349,7 +353,7 @@ void AnalizadorPartida::irAlFinal() {
 }
 
 const PasoAnalisis& AnalizadorPartida::obtenerPasoActual() const {
-    if (pasos_.empty()) {
+    if (analizando_.load(std::memory_order_acquire) || pasos_.empty() || indiceActual_ >= pasos_.size()) {
         return PASO_VACIO;
     }
     return pasos_[indiceActual_];

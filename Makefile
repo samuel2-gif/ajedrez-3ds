@@ -109,15 +109,20 @@ export _3DSXFLAGS     := $(if $(NO_SMDH),,--smdh=$(OUTPUT).smdh) $(if $(strip $(
 
 all: $(BUILD)
 
+# Herramienta makerom (en PATH suele venir devkitPro v0.19.0; probado tambien con jakcron/Project_CTR v0.18.3)
+MAKEROM ?= makerom
+
 cia: all
 	@command -v bannertool >/dev/null 2>&1 || { echo "Error: 'bannertool' no encontrado en PATH. Consulta README.md."; exit 1; }
-	@command -v makerom >/dev/null 2>&1 || { echo "Error: 'makerom' no encontrado en PATH. Consulta README.md."; exit 1; }
+	@command -v $(MAKEROM) >/dev/null 2>&1 || { echo "Error: '$(MAKEROM)' no encontrado en PATH. Consulta README.md."; exit 1; }
 	@echo "Generando banner HOME Menu (bannertool makebanner)..."
 	@bannertool makebanner -i gfx/sistema/banner.png -a gfx/sistema/banner.wav -o $(BUILD)/banner.bin
 	@echo "Generando icono SMDH (bannertool makesmdh)..."
 	@bannertool makesmdh -s "$(APP_TITLE)" -l "$(APP_DESCRIPTION)" -p "$(APP_AUTHOR)" -i icon.png -o $(BUILD)/icon.bin
-	@echo "Empaquetando $(TARGET).cia con makerom..."
-	makerom -f cia -o $(TARGET).cia -elf $(TARGET).elf -rsf meta/chess_3ds.rsf -icon $(BUILD)/icon.bin -banner $(BUILD)/banner.bin
+	@echo "Paso 1/2: Generando $(BUILD)/$(TARGET).cxi con $(MAKEROM) (cia_workaround.rsf + -exefslogo)..."
+	$(MAKEROM) -f cxi -target t -exefslogo -o $(BUILD)/$(TARGET).cxi -elf $(TARGET).elf -rsf meta/cia_workaround.rsf -icon $(BUILD)/icon.bin -banner $(BUILD)/banner.bin -DAPP_TITLE="$(APP_TITLE)" -DAPP_PRODUCT_CODE="CTR-P-AJ3D" -DAPP_UNIQUE_ID=0xF7A12 -DAPP_ROMFS=$(ROMFS) -DAPP_CATEGORY=Application -DAPP_USE_ON_SD=true -DAPP_ENCRYPTED=false -DAPP_MEMORY_TYPE=Application -DAPP_SYSTEM_MODE=64MB -DAPP_SYSTEM_MODE_EXT=Legacy -DAPP_CPU_SPEED=804MHz -DAPP_ENABLE_L2_CACHE=true -DAPP_VERSION_MAJOR=1
+	@echo "Paso 2/2: Empaquetando $(TARGET).cia desde $(BUILD)/$(TARGET).cxi..."
+	$(MAKEROM) -f cia -o $(TARGET).cia -content $(BUILD)/$(TARGET).cxi:0:0
 	@echo "Paquete generado correctamente: $(TARGET).cia"
 
 $(BUILD):

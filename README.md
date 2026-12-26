@@ -6,7 +6,7 @@ Ajedrez homebrew nativo para **Nintendo 3DS** (Old 3DS, Old 2DS, New 3DS y New 2
 
 - **Jugabilidad tactil estilo Nintendo DS (60 FPS):** arrastrar y soltar piezas con sombra proyectada, modo clasico clic-origen/clic-destino, animaciones suaves, **Modo Tinta** (1024 segmentos borrables con boton, `R` o soplando al microfono) y **Selector Radial de Coronacion**.
 - **IA escalable offline y Creador de Bots:** `OponenteMotorPropio` (Minimax Alfa-Beta ligero) y **Stockfish 11 clasico** con `Skill Level` escalonado (Hash 4 MB Old 3DS / 16 MB New 3DS, limite de tiempo real ~1 s), **Tu Fantasma**, rivales por horario/calendario y **Creador/Editor de Bots** con nombre, frase (`swkbd`) y **foto personalizada desde SD o Camara 3DS**.
-- **Entrenador (Plan Capablanca — 22 lecciones en 4 modulos):** Mates Basicos (6), Tactica Esencial (6), Apertura Solida (5) y Finales Practicos (5), con progreso persistente en SD, retroalimentacion progresiva (pista conceptual → resaltado + prioridad en **Espejo Tactico 3D**), boton `Y` (**Ver Solucion animada**), **Racha Tactica** (18 puzzles), **Diario de Errores (`??`)**, 5 partidas historicas PGN y **Ajedrez a Ciegas**.
+- **Academia y Entrenador (8 Bloques — 135 lecciones reales basadas en Capablanca):** Primeros Pasos, Jaque y Reglas Especiales, Mates Elementales, Principios y Aperturas, Táctica I y II, Estrategia y Finales de Libro, con tandas progresivas, 8 logros reales, validación estricta de jaque, retroalimentación progresiva (pista conceptual → resaltado + prioridad en **Espejo Táctico 3D**), botón `Y` (**Ver Solución animada**), **Racha Táctica** (30 puzzles validados con `python-chess`), **Diario de Errores (`??`)**, 5 partidas históricas PGN y **Ajedrez a Ciegas**.
 - **Modos Arcade y Personalizacion:** Rey de la Colina, Horda, Niebla de Guerra (cierra la tapa para pasar el turno), Ajedrez Atomico, Rey Armado, Caballo Teletransportador, Peon Escudo, **Podometro diario**, **Editor de Paletas RGB**, **Titulo de Inicio personalizable (`swkbd`)** y **Portada (`menu.t3x`), Piezas, Accesorios y Audio desde SD / Packs QR**.
 - **Multijugador Online y Conectividad 3DS:** **Lichess Board API** (login integrado por teclado `swkbd` o QR + proteccion estricta de **Fair Play**), multijugador local inalambrico (**UDS**), tarjetas **StreetPass** y retos/packs por **Codigo QR**.
 - **Audio real (`ndsp`):** 6 canales PCM (musica en bucle + SFX simultaneos CC0). Requiere tener el *firmware DSP* (`sdmc:/3ds/dspfirm.cdc`, volcado una sola vez con **DSP1** o **Rosalina**); si falta, degrada silenciosamente sin crashear.
@@ -51,16 +51,16 @@ make clean && make
 ```
 
 ### Empaquetado oficial `.cia` (instalable en HOME Menu)
-El proyecto incluye la especificacion completa en `meta/chess_3ds.rsf`, el banner grafico (`gfx/sistema/banner.png`), el audio de banner (`gfx/sistema/banner.wav`) y el target `make cia`.
+El proyecto utiliza el flujo estándar de **2 pasos (`.cxi` → `.cia`)** con [meta/cia_workaround.rsf](meta/cia_workaround.rsf), el banner gráfico (`gfx/sistema/banner.png`), el audio de banner (`gfx/sistema/banner.wav`) y el target `make cia`.
 
-1. Descarga e instala en tu `PATH` (por ejemplo en `C:\devkitPro\tools\bin`) las dos utilidades estandar de empaquetado 3DS:
+1. Descarga e instala en tu `PATH` (por ejemplo en `C:\devkitPro\tools\bin`) las dos utilidades estándar de empaquetado 3DS:
    - **`bannertool`**: https://github.com/Steveice10/bannertool/releases
-   - **`makerom`**: https://github.com/3DSGuy/Project_CTR/releases
-2. Ejecuta desde la raiz del proyecto:
+   - **`makerom`**: https://github.com/jakcron/Project_CTR/releases *(verificado en consola real con `v0.18.3` y `v0.19.0`; puedes indicar otra ruta con `make cia MAKEROM=/ruta/a/makerom`)*
+2. Ejecuta desde la raíz del proyecto:
    ```bash
    make cia
    ```
-Esto ejecuta `bannertool makebanner`, `bannertool makesmdh` y `makerom -f cia` para generar **`chess_3ds.cia`** listo para instalar con FBI en Old 3DS / 2DS y New 3DS / New 2DS XL.
+Esto ejecuta `bannertool makebanner`, `bannertool makesmdh`, `makerom -f cxi -target t -exefslogo` (`build/chess_3ds.cxi`) y `makerom -f cia -content build/chess_3ds.cxi:0:0` para generar **`chess_3ds.cia`** listo para instalar con FBI en Old 3DS / 2DS y New 3DS / New 2DS XL.
 
 ---
 
@@ -151,11 +151,14 @@ El repositorio incluye [tools/creador_packs.py](tools/creador_packs.py) y una pl
 
 ---
 
-## Documentacion tecnica y auditoria
+## Desarrollo y solución de problemas para desarrolladores
 
+Si desarrollas homebrew en Nintendo 3DS y tu `.3dsx` funciona pero tu `.cia` muestra `ErrDisp: The SD card was removed` en consola real, consulta la guía técnica completa con el diagnóstico A/B y la solución de 2 pasos (`.cxi` → `.cia`):
+
+- **Postmortem técnico `.cia` / `ErrDisp`:** [docs/CIA_ERRDISP_POSTMORTEM.md](docs/CIA_ERRDISP_POSTMORTEM.md)
 - Arquitectura completa: [docs/COMO_FUNCIONA.md](docs/COMO_FUNCIONA.md)
-- Primera auditoria de bugs y rendimiento: [docs/AUDITORIA_RENDIMIENTO_Y_BUGS.md](docs/AUDITORIA_RENDIMIENTO_Y_BUGS.md)
-- Segunda auditoria integral (estetica, rendimiento y bugs): [docs/SEGUNDA_AUDITORIA_FINAL.md](docs/SEGUNDA_AUDITORIA_FINAL.md)
+- Primera auditoría de bugs y rendimiento: [docs/AUDITORIA_RENDIMIENTO_Y_BUGS.md](docs/AUDITORIA_RENDIMIENTO_Y_BUGS.md)
+- Segunda auditoría integral (estética, rendimiento y bugs): [docs/SEGUNDA_AUDITORIA_FINAL.md](docs/SEGUNDA_AUDITORIA_FINAL.md)
 
 ---
 

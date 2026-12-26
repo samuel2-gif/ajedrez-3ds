@@ -5,12 +5,16 @@ build/
 *.elf
 *.3dsx
 *.cia
+*.cxi
+*.cci
 *.smdh
 *.lst
 *.map
 romfs/gfx/*.t3x
 __pycache__/
 *.pyc
+tools/test_cia/
+tools/trailer/
 
 # Logs temporales y credenciales privadas (NUNCA subir token de Lichess)
 boot_log.txt
