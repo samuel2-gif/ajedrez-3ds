@@ -160,6 +160,7 @@ El repositorio incluye [tools/creador_packs.py](tools/creador_packs.py) y una pl
 
 Si desarrollas homebrew en Nintendo 3DS y tu `.3dsx` funciona pero tu `.cia` muestra `ErrDisp: The SD card was removed` en consola real, consulta la guía técnica completa con el diagnóstico A/B y la solución de 2 pasos (`.cxi` → `.cia`):
 
+- **Guía de inicio y post-mortem técnico completo v1.0:** [docs/POSTMORTEM_V1.md](docs/POSTMORTEM_V1.md)
 - **Postmortem técnico `.cia` / `ErrDisp`:** [docs/CIA_ERRDISP_POSTMORTEM.md](docs/CIA_ERRDISP_POSTMORTEM.md)
 - Arquitectura completa: [docs/COMO_FUNCIONA.md](docs/COMO_FUNCIONA.md)
 - Primera auditoría de bugs y rendimiento: [docs/AUDITORIA_RENDIMIENTO_Y_BUGS.md](docs/AUDITORIA_RENDIMIENTO_Y_BUGS.md)
