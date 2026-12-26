@@ -18,6 +18,13 @@ Ajedrez homebrew nativo para **Nintendo 3DS** (Old 3DS, Old 2DS, New 3DS y New 2
 
 ---
 
+## Compatibilidad
+
+- **Probado en hardware real:** **New Nintendo 3DS** (60 FPS constantes, Stockfish 11 en Core 2 y Lichess Board API).
+- **Old Nintendo 3DS / Old 2DS:** Compatible a nivel de código (fallback automático de hilos Core 2 → Core 1 → Core 0 y gestión de VRAM por escena), pero **pendiente de pruebas exhaustivas en consola real** (puede presentar menor velocidad de análisis en Stockfish y mayor tiempo de respuesta en TLS/Lichess debido a las diferencias de CPU y RAM).
+
+---
+
 ## Instalacion en consola / emulador
 
 ### Instalacion directa por Codigo QR (FBI)
