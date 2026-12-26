@@ -79,6 +79,17 @@ public:
      */
     void detenerEscaneoCamara();
 
+    /**
+     * @brief Dibuja la vista previa en vivo de la camara (C3D_Tex dinamica) con recuadro guia
+     *        centrado, o un aviso limpio si la camara no devuelve senal (ej. emulador).
+     */
+    void dibujarVistaPreviaCamara(float posicionX,
+                                  float posicionY,
+                                  float ancho,
+                                  float alto,
+                                  float profundidadZ,
+                                  C2D_TextBuf buferTexto) const;
+
     bool              tieneQRGenerado() const { return qrGeneradoValido_; }
     bool              estaEscaneando() const;
     bool              tieneRetoEscaneado() const;
@@ -111,6 +122,12 @@ private:
     Thread            hiloEscaneo_       = nullptr;
     bool              detenerSolicitado_ = false;
     bool              escaneando_        = false;
+    bool              senalCamaraValida_ = false;
+    bool              hayCuadroPreview_  = false;
+    uint16_t          buferPreview160x120_[160 * 120]{};
+    mutable C3D_Tex   texturaPreview_{};
+    mutable Tex3DS_SubTexture subtexPreview_{};
+    mutable bool      texturaPreviewInicializada_ = false;
     RetoCodigoQR      retoEscaneado_;
     ContenidoCodigoQR contenidoEscaneado_;
     std::string       mensajeEstado_     = "Listo para generar o escanear QR.";

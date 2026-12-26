@@ -5,6 +5,15 @@
 namespace Ajedrez3DS {
 
 /**
+ * @brief Bando elegido por el jugador antes de iniciar partida contra Bot o en Arcade.
+ */
+enum class PreferenciaColorJugador : uint8_t {
+    Blancas = 0,
+    Negras,
+    Aleatorio
+};
+
+/**
  * @brief Configuracion de reglas, Fair Play, tema visual y mutadores de una partida.
  *
  * REGLA DE FAIR PLAY (OBLIGATORIA):

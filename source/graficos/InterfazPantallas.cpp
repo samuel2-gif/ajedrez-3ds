@@ -30,15 +30,15 @@ const uint32_t COLOR_BORDE_DORADO     = C2D_Color32(248, 212, 102, 255);
 const uint32_t COLOR_TINTA_ACTIVA     = C2D_Color32(198, 138,  42, 255);
 const uint32_t COLOR_BOTON_LATERAL    = C2D_Color32( 44,  50,  64, 240);
 
-constexpr float MODAL_FIN_X         = 36.0f;
-constexpr float MODAL_FIN_Y         = 30.0f;
-constexpr float MODAL_FIN_ANCHO     = 248.0f;
-constexpr float MODAL_FIN_ALTO      = 180.0f;
-constexpr float BOTON_FIN_X         = 64.0f;
-constexpr float BOTON_FIN_ANCHO     = 192.0f;
-constexpr float BOTON_FIN_ALTO      = 22.0f;
-constexpr float BOTON_FIN_Y_INICIAL = 92.0f;
-constexpr float BOTON_FIN_PASO_Y    = 26.0f;
+constexpr float MODAL_FIN_X         = 28.0f;
+constexpr float MODAL_FIN_Y         = 18.0f;
+constexpr float MODAL_FIN_ANCHO     = 264.0f;
+constexpr float MODAL_FIN_ALTO      = 204.0f;
+constexpr float BOTON_FIN_X         = 56.0f;
+constexpr float BOTON_FIN_ANCHO     = 208.0f;
+constexpr float BOTON_FIN_ALTO      = 24.0f;
+constexpr float BOTON_FIN_Y_INICIAL = 98.0f;
+constexpr float BOTON_FIN_PASO_Y    = 28.0f;
 
 const char* describirEstadoPartida(EstadoPartida estado) {
     switch (estado) {
@@ -333,7 +333,7 @@ void InterfazPantallas::renderizarFotograma(const Tablero& tablero,
     C3D_FrameEnd(0);
 }
 
-void InterfazPantallas::dibujarBarraControlesConGlifos(const GestorDeSprites& gestorSprites) {
+void InterfazPantallas::dibujarBarraControlesConGlifos(const GestorDeSprites& gestorSprites, bool modoLichess) {
     if (!gestorSprites.tieneHojaUiHud()) {
         return;
     }
@@ -351,6 +351,34 @@ void InterfazPantallas::dibujarBarraControlesConGlifos(const GestorDeSprites& ge
         C2D_DrawText(&txt, C2D_WithColor, ix + 1.0f, iy + 1.0f, 0.898f, escalaTxt, escalaTxt, COLOR_SOMBRA_TEXTO);
         C2D_DrawText(&txt, C2D_WithColor, ix, iy, 0.90f, escalaTxt, escalaTxt, COLOR_TEXTO_PRINCIPAL);
     };
+
+    if (modoLichess) {
+        // En Lichess se ocultan X (Insignias) y SELECT (Reiniciar) que no aplican online
+        float x = 18.0f;
+        C2D_DrawImageAt(gestorSprites.obtenerImagenUiHud(IndiceSpriteUiHud::BotonA), x, filaY1, zIcono);
+        dibujarGlifoTexto(textoGlifos_[0], x + 18.0f, textoY1);
+
+        x = 136.0f;
+        C2D_DrawImageAt(gestorSprites.obtenerImagenUiHud(IndiceSpriteUiHud::BotonB), x, filaY1, zIcono);
+        dibujarGlifoTexto(textoGlifos_[1], x + 18.0f, textoY1);
+
+        x = 258.0f;
+        C2D_DrawImageAt(gestorSprites.obtenerImagenUiHud(IndiceSpriteUiHud::BotonY), x, filaY1, zIcono);
+        dibujarGlifoTexto(textoGlifos_[3], x + 18.0f, textoY1);
+
+        x = 18.0f;
+        C2D_DrawImageAt(gestorSprites.obtenerImagenUiHud(IndiceSpriteUiHud::BotonL), x, filaY2, zIcono);
+        dibujarGlifoTexto(textoGlifos_[4], x + 26.0f, textoY2);
+
+        x = 136.0f;
+        C2D_DrawImageAt(gestorSprites.obtenerImagenUiHud(IndiceSpriteUiHud::BotonR), x, filaY2, zIcono);
+        dibujarGlifoTexto(textoGlifos_[5], x + 26.0f, textoY2);
+
+        x = 258.0f;
+        C2D_DrawImageAt(gestorSprites.obtenerImagenUiHud(IndiceSpriteUiHud::BotonStart), x, filaY2, zIcono);
+        dibujarGlifoTexto(textoGlifos_[7], x + 26.0f, textoY2);
+        return;
+    }
 
     // Fila 1 de glifos fisicos: A, B, X, Y (textos pre-parseados en buferTextoEstatico_)
     float x = 18.0f;
@@ -395,19 +423,47 @@ void InterfazPantallas::dibujarPantallaSuperior(const Tablero& tablero,
     C2D_TargetClear(pantallaSuperior_, COLOR_FONDO_SUPERIOR);
     C2D_SceneBegin(pantallaSuperior_);
 
-    // Encabezado superior (400x34 px, textos estaticos pre-parseados con sombra 1 px)
-    C2D_DrawRectSolid(0.0f, 0.0f, 0.1f, 400.0f, 34.0f, COLOR_PANEL_TARJETA);
-    const std::size_t idxTitulo = static_cast<std::size_t>(informacionHud.modoCabecera) < 5
-                                      ? static_cast<std::size_t>(informacionHud.modoCabecera)
-                                      : 0;
-    C2D_DrawText(&textoTitulosModo_[idxTitulo], C2D_WithColor, 15.0f, 8.0f, 0.898f, 0.62f, 0.62f, COLOR_SOMBRA_TEXTO);
-    C2D_DrawText(&textoTitulosModo_[idxTitulo], C2D_WithColor, 14.0f, 7.0f, 0.90f, 0.62f, 0.62f, COLOR_TEXTO_ACENTO);
-    const C2D_Text& txtConsola = informacionHud.esNew3DS ? textoNew3DS_ : textoOld3DS_;
-    C2D_DrawText(&txtConsola, C2D_WithColor, 265.0f, 10.0f, 0.898f, 0.45f, 0.45f, COLOR_SOMBRA_TEXTO);
-    C2D_DrawText(&txtConsola, C2D_WithColor, 264.0f, 9.0f, 0.90f, 0.45f, 0.45f, COLOR_TEXTO_SECUNDARIO);
+    // Encabezado superior y paneles (estilo decorativo dorado/madera en Modo Arcade)
+    const bool esArcade = configuracion.tieneMutadoresActivos() ||
+                          (informacionHud.modoCabecera == ModoCabeceraHUD::Arcade);
+
+    if (esArcade) {
+        dibujarPanelSuperiorDecorado(0.0f, 0.0f, 400.0f, 240.0f, 0.02f, gestorSprites);
+        dibujarCabeceraTitulo(6.0f, 3.0f, 388.0f, 32.0f, 0.12f, gestorSprites);
+
+        // Determinar nombre e icono especifico de la variante Arcade activa (v1.0: Colina, Horda, Atomico)
+        const char* nombreArcade = "ARCADE - MUTADORES";
+        IndiceSpriteMutador iconoArcade = IndiceSpriteMutador::ReyDeLaColina;
+        if (configuracion.modoReyDeLaColina)       { nombreArcade = "ARCADE - REY DE LA COLINA"; iconoArcade = IndiceSpriteMutador::ReyDeLaColina; }
+        else if (configuracion.modoHorda)          { nombreArcade = "ARCADE - HORDA";            iconoArcade = IndiceSpriteMutador::Horda; }
+        else if (configuracion.modoAjedrezAtomico) { nombreArcade = "ARCADE - AJEDREZ ATOMICO";  iconoArcade = IndiceSpriteMutador::Bomba; }
+
+        if (gestorSprites.tieneHojaMutadores()) {
+            C2D_Image ico = gestorSprites.obtenerImagenMutador(iconoArcade);
+            const float esc = (ico.subtex != nullptr && ico.subtex->width > 0)
+                                  ? (22.0f / static_cast<float>(ico.subtex->width))
+                                  : 0.75f;
+            C2D_DrawImageAt(ico, 16.0f, 8.0f, 0.85f, nullptr, esc, esc);
+        }
+        dibujarTexto(44.0f, 9.0f, 0.56f, COLOR_TEXTO_ACENTO, nombreArcade, 0.90f);
+    } else {
+        C2D_DrawRectSolid(0.0f, 0.0f, 0.1f, 400.0f, 34.0f, COLOR_PANEL_TARJETA);
+        const std::size_t idxTitulo = static_cast<std::size_t>(informacionHud.modoCabecera) < 5
+                                          ? static_cast<std::size_t>(informacionHud.modoCabecera)
+                                          : 0;
+        C2D_DrawText(&textoTitulosModo_[idxTitulo], C2D_WithColor, 15.0f, 8.0f, 0.898f, 0.62f, 0.62f, COLOR_SOMBRA_TEXTO);
+        C2D_DrawText(&textoTitulosModo_[idxTitulo], C2D_WithColor, 14.0f, 7.0f, 0.90f, 0.62f, 0.62f, COLOR_TEXTO_ACENTO);
+        const C2D_Text& txtConsola = informacionHud.esNew3DS ? textoNew3DS_ : textoOld3DS_;
+        C2D_DrawText(&txtConsola, C2D_WithColor, 265.0f, 10.0f, 0.898f, 0.45f, 0.45f, COLOR_SOMBRA_TEXTO);
+        C2D_DrawText(&txtConsola, C2D_WithColor, 264.0f, 9.0f, 0.90f, 0.45f, 0.45f, COLOR_TEXTO_SECUNDARIO);
+    }
 
     // Panel izquierdo: relojes de bando, estado y Fair Play
-    C2D_DrawRectSolid(12.0f, 42.0f, 0.1f, 200.0f, 120.0f, COLOR_PANEL_TARJETA);
+    if (esArcade) {
+        dibujarTarjetaInfo(12.0f, 40.0f, 200.0f, 122.0f, 0.10f, gestorSprites);
+    } else {
+        C2D_DrawRectSolid(12.0f, 42.0f, 0.1f, 200.0f, 120.0f, COLOR_PANEL_TARJETA);
+    }
 
     const bool turnoBlancas = (tablero.obtenerTurnoActual() == ColorPieza::Blancas);
 
@@ -425,8 +481,9 @@ void InterfazPantallas::dibujarPantallaSuperior(const Tablero& tablero,
     formatearTiempoMMSS(informacionHud.segundosBlancas, tiempoBlancas, sizeof(tiempoBlancas));
     formatearTiempoMMSS(informacionHud.segundosNegras, tiempoNegras, sizeof(tiempoNegras));
 
-    dibujarTexto(24.0f, 49.0f, 0.42f, COLOR_TEXTO_SECUNDARIO, informacionHud.nombreBlancas);
-    dibujarTexto(120.0f, 49.0f, 0.42f, COLOR_TEXTO_SECUNDARIO, informacionHud.nombreNegras);
+    const float escalaNombreReloj = informacionHud.esPartidaLichess ? 0.38f : 0.42f;
+    dibujarTexto(22.0f, 49.0f, escalaNombreReloj, COLOR_TEXTO_SECUNDARIO, informacionHud.nombreBlancas);
+    dibujarTexto(118.0f, 49.0f, escalaNombreReloj, COLOR_TEXTO_SECUNDARIO, informacionHud.nombreNegras);
     if (gestorSprites.tieneHojaUiHud()) {
         C2D_DrawImageAt(gestorSprites.obtenerImagenUiHud(IndiceSpriteUiHud::IconoReloj), 22.0f, 64.0f, 0.8f, nullptr, 0.85f, 0.85f);
         C2D_DrawImageAt(gestorSprites.obtenerImagenUiHud(IndiceSpriteUiHud::IconoReloj), 118.0f, 64.0f, 0.8f, nullptr, 0.85f, 0.85f);
@@ -444,24 +501,39 @@ void InterfazPantallas::dibujarPantallaSuperior(const Tablero& tablero,
     dibujarTexto(22.0f, 87.0f, 0.48f, esAlerta ? COLOR_TEXTO_ALERTA : COLOR_TEXTO_PRINCIPAL,
                  describirEstadoPartida(informacionHud.estadoPartida));
 
-    char lineaJugadas[64];
-    std::snprintf(lineaJugadas, sizeof(lineaJugadas), "Turno #%d | Jug: %u",
-                  tablero.obtenerNumeroTurnoCompleto(),
-                  static_cast<unsigned>(historial.obtenerCantidadJugadas()));
-    dibujarTexto(20.0f, 110.0f, 0.45f, COLOR_TEXTO_SECUNDARIO, lineaJugadas);
+    if (informacionHud.esPartidaLichess) {
+        // Zonas verticales separadas sin solapamiento dentro del panel izquierdo (x=12..212, y=106..160)
+        if (informacionHud.lineaTuLichess != nullptr && informacionHud.lineaTuLichess[0] != '\0') {
+            dibujarTexto(20.0f, 106.0f, 0.40f, COLOR_TEXTO_ACENTO, informacionHud.lineaTuLichess);
+        }
+        if (informacionHud.lineaRivalLichess != nullptr && informacionHud.lineaRivalLichess[0] != '\0') {
+            dibujarTexto(20.0f, 124.0f, 0.40f, COLOR_TEXTO_PRINCIPAL, informacionHud.lineaRivalLichess);
+        }
+        char lineaJugadas[64];
+        std::snprintf(lineaJugadas, sizeof(lineaJugadas), "Turno #%d | Jug: %u",
+                      tablero.obtenerNumeroTurnoCompleto(),
+                      static_cast<unsigned>(historial.obtenerCantidadJugadas()));
+        dibujarTexto(20.0f, 143.0f, 0.39f, COLOR_TEXTO_SECUNDARIO, lineaJugadas);
+    } else {
+        char lineaJugadas[64];
+        std::snprintf(lineaJugadas, sizeof(lineaJugadas), "Turno #%d | Jug: %u",
+                      tablero.obtenerNumeroTurnoCompleto(),
+                      static_cast<unsigned>(historial.obtenerCantidadJugadas()));
+        dibujarTexto(20.0f, 110.0f, 0.45f, COLOR_TEXTO_SECUNDARIO, lineaJugadas);
 
-    // Fair Play / Modo Tinta
-    if (gestorSprites.tieneHojaUiHud()) {
-        C2D_DrawImageAt(gestorSprites.obtenerImagenUiHud(IndiceSpriteUiHud::IconoCandadoFairPlay), 18.0f, 134.0f, 0.8f);
+        // Fair Play / Modo Tinta
+        if (gestorSprites.tieneHojaUiHud()) {
+            C2D_DrawImageAt(gestorSprites.obtenerImagenUiHud(IndiceSpriteUiHud::IconoCandadoFairPlay), 18.0f, 134.0f, 0.8f);
+        }
+        const char* estadoAnalisis = configuracion.esPartidaEnLinea
+                                         ? "Online: Fair Play"
+                                         : (informacionHud.modoTintaActivo
+                                                ? "Modo Tinta: ACTIVO"
+                                                : (configuracion.puedeMostrarInsigniasCalidad()
+                                                       ? "Insignias: ACTIVAS"
+                                                       : "Insignias: Apagadas"));
+        dibujarTexto(38.0f, 135.0f, 0.45f, COLOR_TEXTO_ACENTO, estadoAnalisis);
     }
-    const char* estadoAnalisis = configuracion.esPartidaEnLinea
-                                     ? "Online: Fair Play"
-                                     : (informacionHud.modoTintaActivo
-                                            ? "Modo Tinta: ACTIVO"
-                                            : (configuracion.puedeMostrarInsigniasCalidad()
-                                                   ? "Insignias: ACTIVAS"
-                                                   : "Insignias: Apagadas"));
-    dibujarTexto(38.0f, 135.0f, 0.45f, COLOR_TEXTO_ACENTO, estadoAnalisis);
 
     // Retrato del Bot (foto personalizada de SD o modelo generico de personajes.t3x)
     if (informacionHud.mostrarRetratoBot) {
@@ -475,7 +547,11 @@ void InterfazPantallas::dibujarPantallaSuperior(const Tablero& tablero,
     }
 
     // Panel derecho: historial UCI (oculto durante pantalla de privacidad de Niebla de Guerra)
-    C2D_DrawRectSolid(224.0f, 42.0f, 0.1f, 164.0f, 120.0f, COLOR_PANEL_TARJETA);
+    if (esArcade) {
+        dibujarTarjetaInfo(222.0f, 40.0f, 166.0f, 122.0f, 0.10f, gestorSprites);
+    } else {
+        C2D_DrawRectSolid(224.0f, 42.0f, 0.1f, 164.0f, 120.0f, COLOR_PANEL_TARJETA);
+    }
     C2D_DrawText(&textoHistorialTitulo_, C2D_WithColor, 235.0f, 48.0f, 0.898f, 0.52f, 0.52f, COLOR_SOMBRA_TEXTO);
     C2D_DrawText(&textoHistorialTitulo_, C2D_WithColor, 234.0f, 47.0f, 0.90f, 0.52f, 0.52f, COLOR_TEXTO_ACENTO);
 
@@ -512,11 +588,27 @@ void InterfazPantallas::dibujarPantallaSuperior(const Tablero& tablero,
     }
 
     // Panel inferior: mensaje de estado + 2 filas limpias de glifos fisicos de 3DS
-    C2D_DrawRectSolid(12.0f, 168.0f, 0.1f, 376.0f, 64.0f, COLOR_PANEL_TARJETA);
-    if (informacionHud.mensajeEstado != nullptr && informacionHud.mensajeEstado[0] != '\0') {
-        dibujarTexto(20.0f, 170.0f, 0.45f, COLOR_TEXTO_PRINCIPAL, informacionHud.mensajeEstado);
+    const bool esMensajeError = (informacionHud.mensajeEstado != nullptr &&
+                                 std::strncmp(informacionHud.mensajeEstado, "Error", 5) == 0);
+    if (esMensajeError) {
+        // Recuadro oscuro semitransparente de alto contraste con word-wrap (hasta 3 lineas)
+        // para que ningun error HTTP 400 / Lichess se recorte fuera de los 400 px
+        C2D_DrawRectSolid(12.0f, 166.0f, 0.80f, 376.0f, 66.0f, C2D_Color32(54, 16, 18, 238));
+        dibujarContornoRectangulo(12.0f, 166.0f, 376.0f, 66.0f, 1.5f, 0.84f, COLOR_TEXTO_ALERTA);
+        dibujarTextoEnvuelto(buferTextoDinamico_, 20.0f, 172.0f, 360.0f, 0.42f,
+                             COLOR_TEXTO_PRINCIPAL, informacionHud.mensajeEstado, 3, 17.0f, 0.92f);
+    } else {
+        if (esArcade) {
+            dibujarTarjetaInfo(12.0f, 166.0f, 376.0f, 66.0f, 0.10f, gestorSprites);
+        } else {
+            C2D_DrawRectSolid(12.0f, 168.0f, 0.1f, 376.0f, 64.0f, COLOR_PANEL_TARJETA);
+        }
+        if (informacionHud.mensajeEstado != nullptr && informacionHud.mensajeEstado[0] != '\0') {
+            dibujarTextoEnvuelto(buferTextoDinamico_, 20.0f, 169.0f, 360.0f, 0.40f,
+                                 COLOR_TEXTO_PRINCIPAL, informacionHud.mensajeEstado, 1, 15.0f, 0.90f);
+        }
+        dibujarBarraControlesConGlifos(gestorSprites, informacionHud.esPartidaLichess);
     }
-    dibujarBarraControlesConGlifos(gestorSprites);
 }
 
 void InterfazPantallas::dibujarBarraLateralTinta(const GestorDeSprites& gestorSprites,
@@ -555,29 +647,70 @@ void InterfazPantallas::dibujarBarraLateralTinta(const GestorDeSprites& gestorSp
 }
 
 void InterfazPantallas::dibujarModalFinPartida(const GestorDeSprites& gestorSprites,
-                                             EstadoPartida estadoPartida,
-                                             int indiceSeleccionado) {
+                                              const InformacionHUD& informacionHud,
+                                              int indiceSeleccionado) {
     C2D_DrawRectSolid(0.0f, 0.0f, 0.91f, 320.0f, 240.0f, COLOR_VELO_MODAL);
-    dibujarPanelNineSlice(MODAL_FIN_X, MODAL_FIN_Y, MODAL_FIN_ANCHO, MODAL_FIN_ALTO, 0.93f, gestorSprites);
+    dibujarPanelNineSlice(MODAL_FIN_X, MODAL_FIN_Y, MODAL_FIN_ANCHO, MODAL_FIN_ALTO, 0.92f, gestorSprites);
+    dibujarCajaInterior(MODAL_FIN_X + 10.0f, MODAL_FIN_Y + 10.0f, MODAL_FIN_ANCHO - 20.0f, MODAL_FIN_ALTO - 20.0f, 0.93f);
 
-    const bool esMate = (estadoPartida == EstadoPartida::JaqueMateBlancasGanan ||
-                         estadoPartida == EstadoPartida::JaqueMateNegrasGanan);
-    const char* subtitulo = describirEstadoPartida(estadoPartida);
+    const EstadoPartida estadoPartida = informacionHud.estadoPartida;
+    const bool gananBlancas = (estadoPartida == EstadoPartida::JaqueMateBlancasGanan);
+    const bool gananNegras  = (estadoPartida == EstadoPartida::JaqueMateNegrasGanan);
+    const bool esVictoriaONoTablas = (gananBlancas || gananNegras);
 
-    C2D_DrawText(esMate ? &textoFinTituloMate_ : &textoFinTituloTablas_,
-                 C2D_WithColor, esMate ? 112.0f : 128.0f, 44.0f, 0.96f, 0.60f, 0.60f, COLOR_TEXTO_OSCURO);
-    dibujarTexto(72.0f, 66.0f, 0.44f, COLOR_TEXTO_OSCURO, subtitulo, 0.96f);
+    const char* tituloPrincipal = "TABLAS";
+    uint32_t    colorTitulo     = COLOR_TEXTO_ACENTO;
+    ClasificacionJugada iconoResultado = ClasificacionJugada::Libro;
+
+    if (esVictoriaONoTablas) {
+        if (informacionHud.colorJugadorHumano != ColorPieza::Ninguno) {
+            const bool ganoHumano = (gananBlancas && informacionHud.colorJugadorHumano == ColorPieza::Blancas) ||
+                                    (gananNegras  && informacionHud.colorJugadorHumano == ColorPieza::Negras);
+            tituloPrincipal = ganoHumano ? "VICTORIA!" : "DERROTA";
+            colorTitulo     = ganoHumano ? COLOR_TEXTO_ACENTO : COLOR_TEXTO_ALERTA;
+            iconoResultado  = ganoHumano ? ClasificacionJugada::Mejor : ClasificacionJugada::ErrorGarrafal;
+        } else {
+            tituloPrincipal = "JAQUE MATE";
+            colorTitulo     = COLOR_TEXTO_ACENTO;
+            iconoResultado  = ClasificacionJugada::Mejor;
+        }
+    }
+
+    // Icono del resultado + Titulo grande centrado con sombra
+    if (gestorSprites.estaCargado()) {
+        C2D_Image imgRes = gestorSprites.obtenerImagenInsignia(iconoResultado);
+        if (imgRes.subtex != nullptr && imgRes.subtex->width > 0) {
+            const float esc = 22.0f / static_cast<float>(imgRes.subtex->width);
+            C2D_DrawImageAt(imgRes, 68.0f, 34.0f, 0.96f, nullptr, esc, esc);
+        }
+    }
+    dibujarTexto(98.0f, 34.0f, 0.68f, colorTitulo, tituloPrincipal, 0.96f);
+
+    // Subtitulo + resumen rapido de jugadas
+    char resumenTxt[64];
+    std::snprintf(resumenTxt, sizeof(resumenTxt), "%s  (%u jug.)",
+                  describirEstadoPartida(estadoPartida),
+                  static_cast<unsigned>(informacionHud.totalJugadas));
+    dibujarTexto(48.0f, 64.0f, 0.43f, COLOR_TEXTO_PRINCIPAL, resumenTxt, 0.96f);
+    dibujarDivisorDorado(48.0f, 82.0f, 224.0f, 8.0f, 0.95f, gestorSprites);
+
+    constexpr const char* ETIQUETAS_FIN[4] = {
+        "Revancha",
+        "Analizar partida",
+        "Guardar PGN",
+        "Menu principal"
+    };
 
     for (int i = 0; i < 4; ++i) {
         const float by    = BOTON_FIN_Y_INICIAL + i * BOTON_FIN_PASO_Y;
         const bool activo = (i == indiceSeleccionado);
-        C2D_DrawRectSolid(BOTON_FIN_X, by, 0.95f, BOTON_FIN_ANCHO, BOTON_FIN_ALTO,
-                          activo ? COLOR_BOTON_ACTIVO : COLOR_BOTON_MODAL);
-        if (activo) {
-            dibujarContornoRectangulo(BOTON_FIN_X, by, BOTON_FIN_ANCHO, BOTON_FIN_ALTO,
-                                      2.0f, 0.97f, COLOR_BORDE_DORADO);
-        }
-        C2D_DrawText(&textoFinBotones_[i], C2D_WithColor, BOTON_FIN_X + 42.0f, by + 4.0f, 0.98f, 0.43f, 0.43f, COLOR_TEXTO_PRINCIPAL);
+        const IndiceSpriteUiHud texBtn = (i == 0 && activo)
+                                             ? IndiceSpriteUiHud::UiBotonVerde
+                                             : (activo ? IndiceSpriteUiHud::UiBotonActivo : IndiceSpriteUiHud::UiBotonOscuro);
+        dibujarBotonTexturizado(BOTON_FIN_X, by, BOTON_FIN_ANCHO, BOTON_FIN_ALTO, 0.95f, texBtn, gestorSprites);
+        dibujarTexto(BOTON_FIN_X + 34.0f, by + 4.0f, 0.48f,
+                     activo ? COLOR_TEXTO_ACENTO : COLOR_TEXTO_PRINCIPAL,
+                     ETIQUETAS_FIN[i], 0.98f);
     }
 }
 
@@ -600,16 +733,18 @@ void InterfazPantallas::dibujarPantallaInferior(const Tablero& tablero,
     // Tablero 8x8 + trazos de tinta + animacion/arrastre + selector radial tactil
     renderizadorTablero_.dibujar(tablero, gestorSprites, estadoVisual, configuracion, lienzoDeTinta);
 
-    // Coordenadas de filas (8..1) y columnas (a..h) pre-parseadas (cero C2D_TextParse por frame)
+    // Coordenadas de filas (8..1 o 1..8 si invertido) y columnas (a..h o h..a si invertido)
     for (int fila = 0; fila < 8; ++fila) {
+        const int idxCoord = estadoVisual.tableroInvertido ? (7 - fila) : fila;
         const float y = static_cast<float>(Constantes::MARGEN_TABLERO_Y + fila * Constantes::TAMANO_CASILLA_PX + 8);
-        C2D_DrawText(&textoCoordenadasFila_[fila], C2D_WithColor, 34.0f, y, 0.90f, 0.36f, 0.36f, COLOR_TEXTO_SECUNDARIO);
+        C2D_DrawText(&textoCoordenadasFila_[idxCoord], C2D_WithColor, 34.0f, y, 0.90f, 0.36f, 0.36f, COLOR_TEXTO_SECUNDARIO);
     }
 
     for (int columna = 0; columna < 8; ++columna) {
+        const int idxCoord = estadoVisual.tableroInvertido ? (7 - columna) : columna;
         const float x = static_cast<float>(Constantes::MARGEN_TABLERO_X + columna * Constantes::TAMANO_CASILLA_PX + 11);
-        C2D_DrawText(&textoCoordenadasColumna_[columna], C2D_WithColor, x, 0.0f, 0.90f, 0.28f, 0.28f, COLOR_TEXTO_SECUNDARIO);
-        C2D_DrawText(&textoCoordenadasColumna_[columna], C2D_WithColor, x, 230.0f, 0.90f, 0.28f, 0.28f, COLOR_TEXTO_SECUNDARIO);
+        C2D_DrawText(&textoCoordenadasColumna_[idxCoord], C2D_WithColor, x, 0.0f, 0.90f, 0.28f, 0.28f, COLOR_TEXTO_SECUNDARIO);
+        C2D_DrawText(&textoCoordenadasColumna_[idxCoord], C2D_WithColor, x, 230.0f, 0.90f, 0.28f, 0.28f, COLOR_TEXTO_SECUNDARIO);
     }
 
     // Barra lateral derecha de notas/tinta con stylus
@@ -617,7 +752,7 @@ void InterfazPantallas::dibujarPantallaInferior(const Tablero& tablero,
 
     // Modal Nine-Slice de fin de partida
     if (estadoModales.mostrarModalFinPartida) {
-        dibujarModalFinPartida(gestorSprites, informacionHud.estadoPartida, estadoModales.indiceFinPartidaSeleccionado);
+        dibujarModalFinPartida(gestorSprites, informacionHud, estadoModales.indiceFinPartidaSeleccionado);
     }
 }
 

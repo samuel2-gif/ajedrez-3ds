@@ -35,7 +35,12 @@ std::size_t calcularIndiceInsignia(ClasificacionJugada clasificacion) {
     if (clasificacion == ClasificacionJugada::Ninguna) {
         return 0;
     }
-    return static_cast<std::size_t>(clasificacion) - 1;
+    if (clasificacion == ClasificacionJugada::Forzada) {
+        // Reutiliza el check verde (indice 3 en insignias.t3x) para jugada forzada valida
+        return 3;
+    }
+    const std::size_t indice = static_cast<std::size_t>(clasificacion) - 1;
+    return (indice < 9) ? indice : 3;
 }
 
 void liberarHojaSiExiste(C2D_SpriteSheet& hoja) {
@@ -92,6 +97,9 @@ void GestorDeSprites::liberarRecursos() {
 }
 
 bool GestorDeSprites::cargarHojaMenu() {
+    if (hojaParticulas_ == nullptr) {
+        hojaParticulas_ = cargarHojaConFallback(nombreTemaActivo_, "particulas.t3x", Constantes::RUTA_ROMFS_PARTICULAS);
+    }
     if (hojaMenu_ != nullptr) return true;
     if (!rutaMenuPersonalizado_.empty() && archivoExisteEnSistema(rutaMenuPersonalizado_)) {
         hojaMenu_ = C2D_SpriteSheetLoad(rutaMenuPersonalizado_.c_str());
@@ -103,6 +111,7 @@ bool GestorDeSprites::cargarHojaMenu() {
 
 void GestorDeSprites::liberarHojaMenu() {
     liberarHojaSiExiste(hojaMenu_);
+    liberarHojaSiExiste(hojaParticulas_);
 }
 
 bool GestorDeSprites::cargarHojaPersonajes() {
@@ -265,6 +274,11 @@ C2D_Image GestorDeSprites::obtenerImagenCosmetico(IndiceSpriteCosmetico indice) 
 C2D_Image GestorDeSprites::obtenerImagenMutador(IndiceSpriteMutador indice) const {
     if (hojaMutadores_ == nullptr) return C2D_Image{};
     return C2D_SpriteSheetGetImage(hojaMutadores_, static_cast<std::size_t>(indice));
+}
+
+C2D_Image GestorDeSprites::obtenerImagenParticula(IndiceSpriteParticula indice) const {
+    if (hojaParticulas_ == nullptr) return C2D_Image{};
+    return C2D_SpriteSheetGetImage(hojaParticulas_, static_cast<std::size_t>(indice));
 }
 
 bool GestorDeSprites::estaCargado() const {

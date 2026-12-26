@@ -72,9 +72,9 @@ void inicializarUnaVez(bool esNew3DS) {
 
     // Configuracion estricta de RAM y CPU para Nintendo 3DS:
     // - Old 3DS: Hash = 4 MB, Threads = 1
-    // - New 3DS: Hash = 16 MB, Threads = 1
+    // - New 3DS: Hash = 8 MB, Threads = 1 (optimo para busquedas <=1s y deja >90 MB libres en modo 124MB)
     Options["Threads"] = std::string("1");
-    Options["Hash"]    = esNew3DS ? std::string("16") : std::string("4");
+    Options["Hash"]    = esNew3DS ? std::string("8") : std::string("4");
     Options["Ponder"]  = std::string("false");
 
     Threads.set(1);
@@ -111,7 +111,9 @@ std::string buscarMejorJugada(const std::string& notacionFen,
                               int tiempoMaximoMs,
                               int profundidadMaxima,
                               int& evaluacionBlancasSalida,
-                              int* jugadasParaMateSalida) {
+                              int* jugadasParaMateSalida,
+                              uint64_t limiteNodos,
+                              uint64_t* nodosBuscadosSalida) {
     BloqueoStockfishRAII bloqueo;
     if (!gInicializado) {
         // Inicializar directamente sin re-entrar al mismo LightLock
@@ -153,10 +155,18 @@ std::string buscarMejorJugada(const std::string& notacionFen,
     if (tiempoMaximoMs > 0) {
         limites.movetime = tiempoMaximoMs;
     }
+    if (limiteNodos > 0) {
+        limites.nodes = limiteNodos;
+    }
 
+    // Ejecutar MainThread::search() directamente en el hilo trabajador llamador
+    // (Core 2 en New 3DS / Core 1 en Old 3DS) sin rebotar al std::thread de Core 0.
     Threads.stop = false;
-    Threads.start_thinking(posicion, estados, limites, false);
-    Threads.main()->wait_for_search_finished();
+    Threads.start_thinking_sync(posicion, estados, limites, false);
+
+    if (nodosBuscadosSalida != nullptr) {
+        *nodosBuscadosSalida = Threads.nodes_searched();
+    }
 
     std::string mejorUCI;
     evaluacionBlancasSalida = 0;

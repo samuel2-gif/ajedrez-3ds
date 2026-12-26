@@ -8,6 +8,7 @@
 #include "graficos/GestorDeSprites.hpp"
 #include "modos/ConfiguracionPartida.hpp"
 #include "modos/GestorDeProgreso.hpp"
+#include "oponentes/OponenteMotorPropio.hpp"
 
 #include <citro2d.h>
 #include <cstdint>
@@ -16,9 +17,20 @@
 
 namespace Ajedrez3DS {
 
+/**
+ * @brief Opciones de rival y bando elegidas al iniciar una partida de Modo Arcade.
+ */
+struct ConfigInicioArcade {
+    bool                    contraBot        = false;
+    PerfilRivalBot          perfilBot;
+    int                     indiceBot        = 0;
+    PreferenciaColorJugador preferenciaColor = PreferenciaColorJugador::Blancas;
+};
+
 enum class AccionSelectorArcade : uint8_t {
     Ninguna = 0,
     IniciarPartidaArcade,
+    AbrirManualArcade,
     VolverAlMenu
 };
 
@@ -40,9 +52,17 @@ public:
     void prepararSelectorArcade();
     AccionSelectorArcade actualizarSelectorArcade(const EstadoEntrada& entrada,
                                                   ConfiguracionPartida& configuracionSalida,
+                                                  ConfigInicioArcade& inicioSalida,
                                                   bool& reprodujoClic);
     void dibujarSelectorArcadeSuperior(C2D_TextBuf buferTexto, const GestorDeSprites& gestorSprites);
     void dibujarSelectorArcadeInferior(C2D_TextBuf buferTexto, const GestorDeSprites& gestorSprites);
+    int  obtenerIndiceVarianteArcade() const { return indiceVarianteArcade_; }
+
+    // --- MINI-MANUAL INTERACTIVO DE MODOS ARCADE ---
+    void prepararManualArcade(int indiceModoInicial);
+    bool actualizarManualArcade(const EstadoEntrada& entrada, bool& reprodujoClic);
+    void dibujarManualArcadeSuperior(C2D_TextBuf buferTexto, const GestorDeSprites& gestorSprites);
+    void dibujarManualArcadeInferior(C2D_TextBuf buferTexto, const GestorDeSprites& gestorSprites);
 
     // --- PANTALLA PRIVACIDAD NIEBLA DE GUERRA ---
     bool actualizarPrivacidadNiebla(const EstadoEntrada& entrada);
@@ -81,10 +101,15 @@ private:
                             const char* texto,
                             float profundidadZ = 0.90f);
 
-    // Estado de Selector Arcade
-    int  indiceVarianteArcade_         = 0; // 0: KOTH, 1: Horda, 2: Niebla, 3: Atomico, 4: Rey Armado
-    bool toggleCaballoTeletransporte_  = false;
-    bool togglePeonEscudo_             = false;
+    // Estado de Selector Arcade y Mini-Manual
+    int                         indiceVarianteArcade_        = 0; // 0: KOTH, 1: Horda, 2: Niebla, 3: Atomico, 4: Rey Armado
+    int                         indiceManualArcade_          = 0; // 0..4 (hojeo dentro del manual)
+    bool                        toggleCaballoTeletransporte_ = false;
+    bool                        togglePeonEscudo_            = false;
+    bool                        arcadeContraBot_             = false;
+    int                         indiceBotArcade_             = 1; // Por defecto Capitan Veloz (Stockfish)
+    PreferenciaColorJugador     preferenciaColorArcade_      = PreferenciaColorJugador::Blancas;
+    std::vector<PerfilRivalBot> catalogoBotsArcade_;
 
     // Estado de Personalizar (0=Accesorios, 1=RGB, 2=Audio, 3=Sprites, 4=Bots QR)
     int  pestanaPersonalizar_          = 0;

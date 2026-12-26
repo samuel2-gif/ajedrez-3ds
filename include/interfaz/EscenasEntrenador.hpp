@@ -87,6 +87,7 @@ public:
                                             PerfilRivalBot& perfilElegidoSalida,
                                             int& indiceRivalSalida,
                                             bool& reprodujoClic);
+    PreferenciaColorJugador obtenerPreferenciaColorBot() const { return preferenciaColorBot_; }
     void dibujarSelectorBotSuperior(C2D_TextBuf buferTexto, const GestorDeSprites& gestorSprites);
     void dibujarSelectorBotInferior(C2D_TextBuf buferTexto, const GestorDeSprites& gestorSprites);
 
@@ -149,6 +150,7 @@ private:
     FotoBotPersonalizada            fotoBotPreview_;
     int                             pestanaSelectorBot_      = 0;
     int                             indiceRivalSeleccionado_ = 0;
+    PreferenciaColorJugador         preferenciaColorBot_     = PreferenciaColorJugador::Blancas;
 
     // Entrenador / Puzzles / Historicas
     ModoEntrenamiento             modoEntrenamiento_       = ModoEntrenamiento::MenuEntrenador;

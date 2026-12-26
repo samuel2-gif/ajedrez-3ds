@@ -31,14 +31,42 @@ struct InfoVariante {
     const char*         nombre;
     const char*         reglaCorta;
     IndiceSpriteMutador icono;
+    const char*         manualObjetivo;
+    const char*         manualReglaEspecial;
+    const char*         manualVictoria;
+    const char*         manualLeyendaDiagrama;
 };
 
-constexpr InfoVariante VARIANTES_ARCADE[5] = {
-    {"Rey de la Colina", "Lleva tu Rey a d4, e4, d5 o e5 para ganar al instante.", IndiceSpriteMutador::ReyDeLaColina},
-    {"Horda",            "36 peones blancos contra el ejercito negro completo.",    IndiceSpriteMutador::Horda},
-    {"Niebla de Guerra", "Solo ves tus casillas. Cierra la tapa para pasar turno.", IndiceSpriteMutador::NieblaDeGuerra},
-    {"Ajedrez Atomico",  "Cada captura detona 3x3 eliminando piezas (no peones).", IndiceSpriteMutador::Bomba},
-    {"Rey Armado",       "El Rey dispara a distancia 2 con 2 cartuchos tacticos.", IndiceSpriteMutador::Escopeta}
+constexpr int NUM_VARIANTES_ARCADE = 3;
+
+constexpr InfoVariante VARIANTES_ARCADE[NUM_VARIANTES_ARCADE] = {
+    {
+        "Rey de la Colina",
+        "Lleva tu Rey a d4, e4, d5 o e5 para ganar al instante.",
+        IndiceSpriteMutador::ReyDeLaColina,
+        "Objetivo: Controla el centro y escolta a tu Rey hacia la cima.",
+        "Regla especial: Las 4 casillas centrales (d4, e4, d5, e5) forman la Colina.",
+        "Victoria: Jaque mate clasico o colocar tu Rey en la Colina sin quedar en jaque.",
+        "Lleva tu Rey blanco hacia las 4 casillas doradas centrales."
+    },
+    {
+        "Horda",
+        "36 peones blancos contra el ejercito negro completo.",
+        IndiceSpriteMutador::Horda,
+        "Objetivo: Blancas atacan con 36 peones; Negras resisten con piezas.",
+        "Regla especial: Blancas no tienen Rey y sus peones pueden coronar.",
+        "Victoria: Blancas ganan por mate; Negras ganan capturando todos los peones.",
+        "Ejercito masivo de peones blancos contra piezas negras."
+    },
+    {
+        "Ajedrez Atomico",
+        "Capturar detona 3x3 completo (lados y esquinas); peones sobreviven.",
+        IndiceSpriteMutador::Bomba,
+        "Objetivo: Usa capturas explosivas 3x3 para destruir piezas cerca del Rey rival.",
+        "Regla especial: Radio 3x3 completo (lados y esquinas). Peones adyacentes sobreviven; el resto cae.",
+        "Victoria: Si el Rey explota, es jaque mate / derrota inmediata.",
+        "Radio 3x3 completo (8 vecinas); peones sobreviven, Rey cae."
+    }
 };
 
 bool enRect(uint16_t px, uint16_t py, float x, float y, float w, float h) {
@@ -92,20 +120,43 @@ void EscenasArcadeYPersonalizar::prepararSelectorArcade() {
     indiceVarianteArcade_        = 0;
     toggleCaballoTeletransporte_ = false;
     togglePeonEscudo_            = false;
+    catalogoBotsArcade_.clear();
+    for (const auto& r : OponenteMotorPropio::obtenerCatalogoRivales()) {
+        if (r.desbloqueadoAhora) {
+            catalogoBotsArcade_.push_back(r);
+        }
+    }
+    if (indiceBotArcade_ >= static_cast<int>(catalogoBotsArcade_.size())) {
+        indiceBotArcade_ = 0;
+    }
 }
 
 AccionSelectorArcade EscenasArcadeYPersonalizar::actualizarSelectorArcade(const EstadoEntrada& entrada,
                                                                           ConfiguracionPartida& configuracionSalida,
+                                                                          ConfigInicioArcade& inicioSalida,
                                                                           bool& reprodujoClic) {
     reprodujoClic = false;
+    if (catalogoBotsArcade_.empty()) {
+        prepararSelectorArcade();
+    }
 
     if (entrada.botonCancelar) {
         reprodujoClic = true;
         return AccionSelectorArcade::VolverAlMenu;
     }
+    // Atajo [X] para abrir el mini-manual interactivo del modo seleccionado
+    if (entrada.botonAlternarInsignias) {
+        reprodujoClic = true;
+        return AccionSelectorArcade::AbrirManualArcade;
+    }
 
     if (entrada.desplazamientoCursorY != 0) {
-        indiceVarianteArcade_ = (indiceVarianteArcade_ + entrada.desplazamientoCursorY + 5) % 5;
+        indiceVarianteArcade_ = (indiceVarianteArcade_ + entrada.desplazamientoCursorY + NUM_VARIANTES_ARCADE) % NUM_VARIANTES_ARCADE;
+        reprodujoClic = true;
+    }
+    if (entrada.desplazamientoCursorX != 0 && arcadeContraBot_ && !catalogoBotsArcade_.empty()) {
+        const int totalBots = static_cast<int>(catalogoBotsArcade_.size());
+        indiceBotArcade_ = (indiceBotArcade_ + entrada.desplazamientoCursorX + totalBots) % totalBots;
         reprodujoClic = true;
     }
 
@@ -114,29 +165,48 @@ AccionSelectorArcade EscenasArcadeYPersonalizar::actualizarSelectorArcade(const 
         const uint16_t px = entrada.posicionToqueX;
         const uint16_t py = entrada.posicionToqueY;
 
-        // 5 variantes arcade (y=24..144)
-        for (int i = 0; i < 5; ++i) {
-            const float by = 24.0f + i * 24.0f;
-            if (enRect(px, py, 14.0f, by, 292.0f, 21.0f)) {
+        // 3 variantes arcade v1.0 (y=24..114, tarjetas comodas de 28 px)
+        for (int i = 0; i < NUM_VARIANTES_ARCADE; ++i) {
+            const float by = 24.0f + i * 32.0f;
+            if (enRect(px, py, 14.0f, by, 292.0f, 28.0f)) {
                 indiceVarianteArcade_ = i;
                 reprodujoClic         = true;
             }
         }
-        // Toggles de mutadores combinables (y=154..184)
-        if (enRect(px, py, 14.0f, 154.0f, 142.0f, 28.0f)) {
+        // Fila Modo (2 Jug vs Vs. Bot) y Selector de Bot (y=128..150)
+        if (enRect(px, py, 14.0f, 128.0f, 142.0f, 22.0f)) {
+            arcadeContraBot_ = !arcadeContraBot_;
+            reprodujoClic    = true;
+        }
+        if (enRect(px, py, 164.0f, 128.0f, 142.0f, 22.0f) && arcadeContraBot_ && !catalogoBotsArcade_.empty()) {
+            indiceBotArcade_ = (indiceBotArcade_ + 1) % static_cast<int>(catalogoBotsArcade_.size());
+            reprodujoClic    = true;
+        }
+        // Fila Color + Mutadores combinables (y=156..182)
+        if (enRect(px, py, 14.0f, 156.0f, 94.0f, 26.0f)) {
+            preferenciaColorArcade_ = static_cast<PreferenciaColorJugador>(
+                (static_cast<int>(preferenciaColorArcade_) + 1) % 3
+            );
+            reprodujoClic = true;
+        }
+        if (enRect(px, py, 112.0f, 156.0f, 96.0f, 26.0f)) {
             toggleCaballoTeletransporte_ = !toggleCaballoTeletransporte_;
             reprodujoClic                = true;
         }
-        if (enRect(px, py, 164.0f, 154.0f, 142.0f, 28.0f)) {
+        if (enRect(px, py, 212.0f, 156.0f, 94.0f, 26.0f)) {
             togglePeonEscudo_ = !togglePeonEscudo_;
             reprodujoClic     = true;
         }
-        // Botones Volver y Jugar (y=196..226)
-        if (enRect(px, py, 14.0f, 196.0f, 120.0f, 28.0f)) {
+        // Botones inferiores: Volver (x=12..88), ? Como jugar (x=92..196), Jugar (x=200..308)
+        if (enRect(px, py, 12.0f, 196.0f, 76.0f, 28.0f)) {
             reprodujoClic = true;
             return AccionSelectorArcade::VolverAlMenu;
         }
-        if (enRect(px, py, 148.0f, 196.0f, 158.0f, 28.0f)) {
+        if (enRect(px, py, 92.0f, 196.0f, 104.0f, 28.0f)) {
+            reprodujoClic = true;
+            return AccionSelectorArcade::AbrirManualArcade;
+        }
+        if (enRect(px, py, 200.0f, 196.0f, 108.0f, 28.0f)) {
             iniciar = true;
         }
     }
@@ -146,11 +216,18 @@ AccionSelectorArcade EscenasArcadeYPersonalizar::actualizarSelectorArcade(const 
         configuracionSalida.esPartidaEnLinea                = false;
         configuracionSalida.modoReyDeLaColina               = (indiceVarianteArcade_ == 0);
         configuracionSalida.modoHorda                       = (indiceVarianteArcade_ == 1);
-        configuracionSalida.modoNieblaDeGuerra              = (indiceVarianteArcade_ == 2);
-        configuracionSalida.modoAjedrezAtomico              = (indiceVarianteArcade_ == 3);
-        configuracionSalida.mutadorReyConArma               = (indiceVarianteArcade_ == 4);
+        configuracionSalida.modoNieblaDeGuerra              = false;
+        configuracionSalida.modoAjedrezAtomico              = (indiceVarianteArcade_ == 2);
+        configuracionSalida.mutadorReyConArma               = false;
         configuracionSalida.mutadorCaballoTeletransportador = toggleCaballoTeletransporte_;
         configuracionSalida.mutadorPeonAriete               = togglePeonEscudo_;
+
+        inicioSalida.contraBot        = arcadeContraBot_;
+        inicioSalida.preferenciaColor = preferenciaColorArcade_;
+        inicioSalida.indiceBot        = indiceBotArcade_;
+        if (!catalogoBotsArcade_.empty() && indiceBotArcade_ < static_cast<int>(catalogoBotsArcade_.size())) {
+            inicioSalida.perfilBot = catalogoBotsArcade_[static_cast<std::size_t>(indiceBotArcade_)];
+        }
         return AccionSelectorArcade::IniciarPartidaArcade;
     }
 
@@ -172,71 +249,299 @@ void EscenasArcadeYPersonalizar::dibujarSelectorArcadeSuperior(C2D_TextBuf bufer
                                 : 1.0f;
         C2D_DrawImageAt(icoAr, 34.0f, 26.0f, 0.60f, nullptr, escAr, escAr);
     }
-    dibujarTextoSimple(buferTexto, 94.0f, 24.0f, 0.66f, COLOR_TEXTO_DORADO, v.nombre, 0.70f);
-    dibujarTextoSimple(buferTexto, 94.0f, 54.0f, 0.48f, COLOR_TEXTO_SUAVE, "Modo Arcade Offline (Pass & Play)", 0.70f);
+    dibujarTextoSimple(buferTexto, 94.0f, 22.0f, 0.64f, COLOR_TEXTO_DORADO, v.nombre, 0.70f);
+    char subModo[72];
+    if (arcadeContraBot_ && !catalogoBotsArcade_.empty() &&
+        indiceBotArcade_ < static_cast<int>(catalogoBotsArcade_.size())) {
+        const PerfilRivalBot& bot = catalogoBotsArcade_[static_cast<std::size_t>(indiceBotArcade_)];
+        std::snprintf(subModo, sizeof(subModo), "Arcade Vs. Bot: %s (%d)", bot.nombre, bot.eloEstimado);
+    } else {
+        std::snprintf(subModo, sizeof(subModo), "Modo Arcade: Pass & Play (2 jugadores)");
+    }
+    dibujarTextoSimple(buferTexto, 94.0f, 52.0f, 0.45f, COLOR_TEXTO_EXITO, subModo, 0.70f);
 
     // Sub-tarjeta biselada inferior con reglas en letra grande y word-wrap estricto
     InterfazPantallas::dibujarTarjetaInfo(20.0f, 92.0f, 360.0f, 132.0f, 0.40f, gestorSprites);
     float yDesc = InterfazPantallas::dibujarTextoEnvuelto(
-        buferTexto, 36.0f, 102.0f, 328.0f, 0.54f, COLOR_TEXTO_CREMA, v.reglaCorta, 2, 20.0f, 0.70f
+        buferTexto, 36.0f, 102.0f, 328.0f, 0.52f, COLOR_TEXTO_CREMA, v.reglaCorta, 2, 19.0f, 0.70f
     );
     InterfazPantallas::dibujarDivisorDorado(36.0f, yDesc + 2.0f, 328.0f, 10.0f, 0.55f, gestorSprites);
     yDesc += 14.0f;
-    yDesc = InterfazPantallas::dibujarTextoEnvuelto(
-        buferTexto, 36.0f, yDesc, 328.0f, 0.48f, COLOR_TEXTO_DORADO,
-        "Solo offline (Fair Play bloquea mutadores online).", 2, 17.0f, 0.70f
-    );
+    const char* txtBando = (preferenciaColorArcade_ == PreferenciaColorJugador::Blancas)
+                               ? "Bando: Blancas"
+                               : (preferenciaColorArcade_ == PreferenciaColorJugador::Negras
+                                      ? "Bando: Negras (tablero invertido)"
+                                      : "Bando: Aleatorio");
+    dibujarTextoSimple(buferTexto, 36.0f, yDesc, 0.48f, COLOR_TEXTO_DORADO, txtBando, 0.70f);
     InterfazPantallas::dibujarTextoEnvuelto(
-        buferTexto, 36.0f, yDesc + 2.0f, 328.0f, 0.48f, COLOR_TEXTO_SUAVE,
-        "Combina Caballo Teletransporte y Peon Escudo.", 2, 17.0f, 0.70f
+        buferTexto, 36.0f, yDesc + 20.0f, 328.0f, 0.46f, COLOR_TEXTO_SUAVE,
+        "Elige 2 Jugadores o Vs. Bot (Izq/Der cambia rival) y combina mutadores.", 2, 17.0f, 0.70f
     );
 }
 
 void EscenasArcadeYPersonalizar::dibujarSelectorArcadeInferior(C2D_TextBuf buferTexto,
                                                                const GestorDeSprites& gestorSprites) {
     C2D_DrawRectSolid(0.0f, 0.0f, 0.05f, 320.0f, 240.0f, COLOR_FONDO);
-    dibujarTextoSimple(buferTexto, 44.0f, 2.0f, 0.52f, COLOR_TEXTO_DORADO, "Modos Arcade y Mutadores", 0.60f);
+    dibujarTextoSimple(buferTexto, 44.0f, 1.0f, 0.50f, COLOR_TEXTO_DORADO, "Modos Arcade y Mutadores", 0.60f);
 
-    for (int i = 0; i < 5; ++i) {
-        const float by = 24.0f + i * 24.0f;
+    for (int i = 0; i < NUM_VARIANTES_ARCADE; ++i) {
+        const float by = 24.0f + i * 32.0f;
         const bool activo = (i == indiceVarianteArcade_);
         InterfazPantallas::dibujarBotonTexturizado(
-            14.0f, by, 292.0f, 21.0f, 0.35f,
+            14.0f, by, 292.0f, 28.0f, 0.35f,
             activo ? IndiceSpriteUiHud::UiBotonActivo : IndiceSpriteUiHud::UiBotonOscuro,
             gestorSprites
         );
         if (gestorSprites.tieneHojaMutadores()) {
             C2D_Image icoFila = gestorSprites.obtenerImagenMutador(VARIANTES_ARCADE[i].icono);
             const float escFila = (icoFila.subtex != nullptr && icoFila.subtex->width > 0)
-                                      ? (18.0f / static_cast<float>(icoFila.subtex->width))
-                                      : 0.60f;
-            C2D_DrawImageAt(icoFila, 20.0f, by + 1.5f, 0.45f, nullptr, escFila, escFila);
+                                      ? (20.0f / static_cast<float>(icoFila.subtex->width))
+                                      : 0.65f;
+            C2D_DrawImageAt(icoFila, 22.0f, by + 4.0f, 0.45f, nullptr, escFila, escFila);
         }
-        dibujarTextoSimple(buferTexto, 44.0f, by + 2.0f, 0.48f, COLOR_TEXTO_CLARO, VARIANTES_ARCADE[i].nombre, 0.55f);
+        dibujarTextoSimple(buferTexto, 48.0f, by + 5.0f, 0.50f, COLOR_TEXTO_CLARO, VARIANTES_ARCADE[i].nombre, 0.55f);
     }
 
-    // Mutadores combinables (botones texturizados con letra >= 0.48f y padding >= 10 px)
+    // Fila de modo (Pass & Play vs Vs. Bot) y selector de Bot
     InterfazPantallas::dibujarBotonTexturizado(
-        14.0f, 154.0f, 142.0f, 28.0f, 0.35f,
+        14.0f, 128.0f, 142.0f, 22.0f, 0.35f,
+        arcadeContraBot_ ? IndiceSpriteUiHud::UiBotonVerde : IndiceSpriteUiHud::UiBotonActivo,
+        gestorSprites
+    );
+    dibujarTextoSimple(buferTexto, 24.0f, 131.0f, 0.46f, COLOR_TEXTO_CLARO,
+                       arcadeContraBot_ ? "Modo: Vs. Bot" : "Modo: 2 Jug.", 0.55f);
+
+    InterfazPantallas::dibujarBotonTexturizado(
+        164.0f, 128.0f, 142.0f, 22.0f, 0.35f,
+        arcadeContraBot_ ? IndiceSpriteUiHud::UiBotonActivo : IndiceSpriteUiHud::UiBotonBloqueado,
+        gestorSprites
+    );
+    char lblBot[32] = "Rival: Local";
+    if (arcadeContraBot_ && !catalogoBotsArcade_.empty() &&
+        indiceBotArcade_ < static_cast<int>(catalogoBotsArcade_.size())) {
+        std::snprintf(lblBot, sizeof(lblBot), "%.14s", catalogoBotsArcade_[static_cast<std::size_t>(indiceBotArcade_)].nombre);
+    }
+    dibujarTextoSimple(buferTexto, 172.0f, 131.0f, 0.44f,
+                       arcadeContraBot_ ? COLOR_TEXTO_DORADO : COLOR_TEXTO_SUAVE, lblBot, 0.55f);
+
+    // Fila de Color + Mutadores combinables (y=156..182)
+    const char* lblColor = (preferenciaColorArcade_ == PreferenciaColorJugador::Blancas)
+                               ? "Blancas"
+                               : (preferenciaColorArcade_ == PreferenciaColorJugador::Negras
+                                      ? "Negras"
+                                      : "Azar");
+    InterfazPantallas::dibujarBotonTexturizado(14.0f, 156.0f, 94.0f, 26.0f, 0.35f, IndiceSpriteUiHud::UiBotonActivo, gestorSprites);
+    dibujarTextoSimple(buferTexto, 24.0f, 161.0f, 0.46f, COLOR_TEXTO_DORADO, lblColor, 0.55f);
+
+    InterfazPantallas::dibujarBotonTexturizado(
+        112.0f, 156.0f, 96.0f, 26.0f, 0.35f,
         toggleCaballoTeletransporte_ ? IndiceSpriteUiHud::UiBotonVerde : IndiceSpriteUiHud::UiBotonOscuro,
         gestorSprites
     );
-    dibujarTextoSimple(buferTexto, 24.0f, 160.0f, 0.48f, COLOR_TEXTO_CLARO,
-                       toggleCaballoTeletransporte_ ? "Cab. Tele: SI" : "Cab. Tele: NO", 0.55f);
+    dibujarTextoSimple(buferTexto, 120.0f, 161.0f, 0.45f, COLOR_TEXTO_CLARO,
+                       toggleCaballoTeletransporte_ ? "Tele: SI" : "Tele: NO", 0.55f);
 
     InterfazPantallas::dibujarBotonTexturizado(
-        164.0f, 154.0f, 142.0f, 28.0f, 0.35f,
+        212.0f, 156.0f, 94.0f, 26.0f, 0.35f,
         togglePeonEscudo_ ? IndiceSpriteUiHud::UiBotonVerde : IndiceSpriteUiHud::UiBotonOscuro,
         gestorSprites
     );
-    dibujarTextoSimple(buferTexto, 174.0f, 160.0f, 0.48f, COLOR_TEXTO_CLARO,
-                       togglePeonEscudo_ ? "Escudo: SI" : "Escudo: NO", 0.55f);
+    dibujarTextoSimple(buferTexto, 219.0f, 161.0f, 0.45f, COLOR_TEXTO_CLARO,
+                       togglePeonEscudo_ ? "Esc: SI" : "Esc: NO", 0.55f);
 
-    InterfazPantallas::dibujarBotonTexturizado(14.0f, 196.0f, 120.0f, 28.0f, 0.40f, IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
-    dibujarTextoSimple(buferTexto, 48.0f, 201.0f, 0.52f, COLOR_TEXTO_CLARO, "Volver", 0.55f);
+    InterfazPantallas::dibujarBotonTexturizado(12.0f, 196.0f, 76.0f, 28.0f, 0.40f, IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
+    dibujarTextoSimple(buferTexto, 24.0f, 201.0f, 0.50f, COLOR_TEXTO_CLARO, "Volver", 0.55f);
 
-    InterfazPantallas::dibujarBotonTexturizado(148.0f, 196.0f, 158.0f, 28.0f, 0.40f, IndiceSpriteUiHud::UiBotonVerde, gestorSprites);
-    dibujarTextoSimple(buferTexto, 174.0f, 201.0f, 0.52f, COLOR_TEXTO_CLARO, "Jugar Arcade", 0.55f);
+    InterfazPantallas::dibujarBotonTexturizado(92.0f, 196.0f, 104.0f, 28.0f, 0.40f, IndiceSpriteUiHud::UiBotonActivo, gestorSprites);
+    dibujarTextoSimple(buferTexto, 99.0f, 202.0f, 0.45f, COLOR_TEXTO_DORADO, "? Como jugar", 0.55f);
+
+    InterfazPantallas::dibujarBotonTexturizado(200.0f, 196.0f, 108.0f, 28.0f, 0.40f, IndiceSpriteUiHud::UiBotonVerde, gestorSprites);
+    dibujarTextoSimple(buferTexto, 224.0f, 201.0f, 0.52f, COLOR_TEXTO_CLARO, "Jugar", 0.55f);
+}
+
+// ============================================================================
+// 1B. MINI-MANUAL INTERACTIVO DE MODOS ARCADE
+// ============================================================================
+
+void EscenasArcadeYPersonalizar::prepararManualArcade(int indiceModoInicial) {
+    if (indiceModoInicial < 0 || indiceModoInicial >= NUM_VARIANTES_ARCADE) {
+        indiceManualArcade_ = 0;
+    } else {
+        indiceManualArcade_ = indiceModoInicial;
+    }
+}
+
+bool EscenasArcadeYPersonalizar::actualizarManualArcade(const EstadoEntrada& entrada, bool& reprodujoClic) {
+    reprodujoClic = false;
+
+    if (entrada.botonConfirmar || entrada.botonCancelar) {
+        reprodujoClic = true;
+        return true; // Cerrar manual
+    }
+
+    if (entrada.desplazamientoCursorX != 0) {
+        indiceManualArcade_ = (indiceManualArcade_ + entrada.desplazamientoCursorX + NUM_VARIANTES_ARCADE) % NUM_VARIANTES_ARCADE;
+        reprodujoClic = true;
+    }
+
+    if (entrada.toqueNuevo) {
+        const uint16_t px = entrada.posicionToqueX;
+        const uint16_t py = entrada.posicionToqueY;
+        // Flecha < (x=14..58, y=198..226)
+        if (enRect(px, py, 14.0f, 198.0f, 44.0f, 28.0f)) {
+            indiceManualArcade_ = (indiceManualArcade_ + NUM_VARIANTES_ARCADE - 1) % NUM_VARIANTES_ARCADE;
+            reprodujoClic = true;
+        }
+        // Boton [A] Entendido (x=64..256, y=198..226)
+        if (enRect(px, py, 64.0f, 198.0f, 192.0f, 28.0f)) {
+            reprodujoClic = true;
+            return true;
+        }
+        // Flecha > (x=262..306, y=198..226)
+        if (enRect(px, py, 262.0f, 198.0f, 44.0f, 28.0f)) {
+            indiceManualArcade_ = (indiceManualArcade_ + 1) % NUM_VARIANTES_ARCADE;
+            reprodujoClic = true;
+        }
+    }
+
+    return false;
+}
+
+void EscenasArcadeYPersonalizar::dibujarManualArcadeSuperior(C2D_TextBuf buferTexto,
+                                                             const GestorDeSprites& gestorSprites) {
+    InterfazPantallas::dibujarPanelSuperiorDecorado(0.0f, 0.0f, 400.0f, 240.0f, 0.10f, gestorSprites);
+
+    const InfoVariante& v = VARIANTES_ARCADE[indiceManualArcade_];
+
+    // Cabecera dorada con titulo y numero de pagina (1/3 .. 3/3)
+    InterfazPantallas::dibujarCabeceraTitulo(20.0f, 10.0f, 360.0f, 34.0f, 0.25f, gestorSprites);
+    char cabecera[64];
+    std::snprintf(cabecera, sizeof(cabecera), "MANUAL ARCADE (%d / %d)", indiceManualArcade_ + 1, NUM_VARIANTES_ARCADE);
+    dibujarTextoSimple(buferTexto, 96.0f, 17.0f, 0.58f, COLOR_TEXTO_DORADO, cabecera, 0.65f);
+
+    // Mini-tablero ilustrativo 5x5 (casillas de 28x28 px = 140x140 px) a la izquierda
+    constexpr float TAB_X = 24.0f;
+    constexpr float TAB_Y = 58.0f;
+    constexpr float TAM   = 28.0f;
+    dibujarMarco(TAB_X - 3.0f, TAB_Y - 3.0f, 146.0f, 146.0f, 3.0f, 0.30f, COLOR_BORDE_DORADO);
+
+    for (int f = 0; f < 5; ++f) {
+        for (int c = 0; c < 5; ++c) {
+            const float x = TAB_X + c * TAM;
+            const float y = TAB_Y + f * TAM;
+            const bool clara = ((f + c) % 2 == 0);
+            if (gestorSprites.estaCargado()) {
+                C2D_Image tile = gestorSprites.obtenerImagenCasilla(clara);
+                const float esc = (tile.subtex != nullptr && tile.subtex->width > 0)
+                                      ? (TAM / static_cast<float>(tile.subtex->width))
+                                      : 1.0f;
+                C2D_DrawImageAt(tile, x, y, 0.35f, nullptr, esc, esc);
+            } else {
+                C2D_DrawRectSolid(x, y, 0.35f, TAM, TAM,
+                                  clara ? C2D_Color32(226, 200, 158, 255) : C2D_Color32(138, 92, 54, 255));
+            }
+        }
+    }
+
+    auto dibujarPiezaMini = [&](int f, int c, TipoPieza tipo, ColorPieza color) {
+        if (!gestorSprites.estaCargado()) return;
+        C2D_Image img = gestorSprites.obtenerImagenPieza(tipo, color);
+        if (img.subtex == nullptr || img.subtex->width == 0) return;
+        const float esc = TAM / static_cast<float>(img.subtex->width);
+        C2D_DrawImageAt(img, TAB_X + c * TAM, TAB_Y + f * TAM, 0.55f, nullptr, esc, esc);
+    };
+    auto dibujarMutadorMini = [&](int f, int c, IndiceSpriteMutador mut, float z) {
+        if (!gestorSprites.tieneHojaMutadores()) return;
+        C2D_Image img = gestorSprites.obtenerImagenMutador(mut);
+        if (img.subtex == nullptr || img.subtex->width == 0) return;
+        const float esc = TAM / static_cast<float>(img.subtex->width);
+        C2D_DrawImageAt(img, TAB_X + c * TAM, TAB_Y + f * TAM, z, nullptr, esc, esc);
+    };
+
+    // Diagrama ilustrativo especifico de los 3 modos Arcade v1.0
+    if (indiceManualArcade_ == 0) {
+        // Rey de la Colina: 4 tiles dorados dedicados con corona + Rey blanco subiendo al centro
+        for (int f = 1; f <= 2; ++f) {
+            for (int c = 1; c <= 2; ++c) {
+                dibujarMutadorMini(f, c, IndiceSpriteMutador::ColinaCasilla, 0.44f);
+            }
+        }
+        dibujarPiezaMini(3, 2, TipoPieza::Rey, ColorPieza::Blancas);
+        dibujarPiezaMini(0, 4, TipoPieza::Rey, ColorPieza::Negras);
+        C2D_DrawLine(TAB_X + 2.5f * TAM, TAB_Y + 3.2f * TAM, C2D_Color32(255, 224, 96, 255),
+                     TAB_X + 2.5f * TAM, TAB_Y + 2.5f * TAM, C2D_Color32(255, 224, 96, 255), 3.0f, 0.65f);
+    } else if (indiceManualArcade_ == 1) {
+        // Horda: 2 filas llenas de peones blancos vs piezas negras
+        dibujarPiezaMini(0, 0, TipoPieza::Torre, ColorPieza::Negras);
+        dibujarPiezaMini(0, 2, TipoPieza::Rey, ColorPieza::Negras);
+        dibujarPiezaMini(0, 3, TipoPieza::Dama, ColorPieza::Negras);
+        dibujarPiezaMini(0, 4, TipoPieza::Torre, ColorPieza::Negras);
+        for (int c = 0; c < 5; ++c) {
+            dibujarPiezaMini(3, c, TipoPieza::Peon, ColorPieza::Blancas);
+            dibujarPiezaMini(4, c, TipoPieza::Peon, ColorPieza::Blancas);
+        }
+    } else {
+        // Ajedrez Atomico: detonacion 3x3 completa (lados y esquinas) + peon inmune resaltado
+        for (int f = 1; f <= 3; ++f) {
+            for (int c = 1; c <= 3; ++c) {
+                C2D_DrawRectSolid(TAB_X + c * TAM, TAB_Y + f * TAM, 0.44f, TAM, TAM, C2D_Color32(236, 92, 42, 115));
+            }
+        }
+        dibujarPiezaMini(1, 2, TipoPieza::Caballo, ColorPieza::Negras);
+        dibujarPiezaMini(2, 3, TipoPieza::Peon, ColorPieza::Blancas);
+        dibujarMarco(TAB_X + 3 * TAM, TAB_Y + 2 * TAM, TAM, TAM, 2.0f, 0.65f, COLOR_TEXTO_EXITO);
+        dibujarMutadorMini(2, 2, IndiceSpriteMutador::Bomba, 0.64f);
+    }
+
+    // Panel derecho explicativo con icono grande y leyenda del diagrama
+    InterfazPantallas::dibujarTarjetaInfo(180.0f, 56.0f, 200.0f, 152.0f, 0.30f, gestorSprites);
+    if (gestorSprites.tieneHojaMutadores()) {
+        C2D_Image ico = gestorSprites.obtenerImagenMutador(v.icono);
+        const float esc = (ico.subtex != nullptr && ico.subtex->width > 0)
+                              ? (36.0f / static_cast<float>(ico.subtex->width))
+                              : 1.0f;
+        C2D_DrawImageAt(ico, 192.0f, 66.0f, 0.55f, nullptr, esc, esc);
+    }
+    InterfazPantallas::dibujarTextoEnvuelto(buferTexto, 234.0f, 66.0f, 138.0f, 0.50f, COLOR_TEXTO_DORADO,
+                                            v.nombre, 2, 17.0f, 0.65f);
+    InterfazPantallas::dibujarDivisorDorado(192.0f, 108.0f, 176.0f, 8.0f, 0.45f, gestorSprites);
+    dibujarTextoSimple(buferTexto, 192.0f, 118.0f, 0.44f, COLOR_TEXTO_EXITO, "Diagrama tactico:", 0.65f);
+    InterfazPantallas::dibujarTextoEnvuelto(buferTexto, 192.0f, 138.0f, 176.0f, 0.45f, COLOR_TEXTO_CREMA,
+                                            v.manualLeyendaDiagrama, 3, 18.0f, 0.65f);
+}
+
+void EscenasArcadeYPersonalizar::dibujarManualArcadeInferior(C2D_TextBuf buferTexto,
+                                                             const GestorDeSprites& gestorSprites) {
+    InterfazPantallas::dibujarPanelSuperiorDecorado(0.0f, 0.0f, 320.0f, 240.0f, 0.05f, gestorSprites);
+
+    const InfoVariante& v = VARIANTES_ARCADE[indiceManualArcade_];
+
+    // Tarjeta marco madera/dorado con las 3 vinetas claras
+    InterfazPantallas::dibujarPanelNineSlice(12.0f, 10.0f, 296.0f, 180.0f, 0.25f, gestorSprites);
+    InterfazPantallas::dibujarCajaInterior(20.0f, 18.0f, 280.0f, 164.0f, 0.30f);
+
+    dibujarTextoSimple(buferTexto, 28.0f, 23.0f, 0.54f, COLOR_TEXTO_DORADO, v.nombre, 0.65f);
+    InterfazPantallas::dibujarDivisorDorado(28.0f, 44.0f, 264.0f, 8.0f, 0.45f, gestorSprites);
+
+    float yTxt = 54.0f;
+    yTxt = InterfazPantallas::dibujarTextoEnvuelto(buferTexto, 28.0f, yTxt, 264.0f, 0.44f, COLOR_TEXTO_CREMA,
+                                                   v.manualObjetivo, 2, 16.0f, 0.65f);
+    yTxt += 6.0f;
+    yTxt = InterfazPantallas::dibujarTextoEnvuelto(buferTexto, 28.0f, yTxt, 264.0f, 0.44f, COLOR_TEXTO_DORADO,
+                                                   v.manualReglaEspecial, 2, 16.0f, 0.65f);
+    yTxt += 6.0f;
+    InterfazPantallas::dibujarTextoEnvuelto(buferTexto, 28.0f, yTxt, 264.0f, 0.44f, COLOR_TEXTO_EXITO,
+                                            v.manualVictoria, 2, 16.0f, 0.65f);
+
+    // Barra inferior tactil: <  |  [A] Entendido  |  >
+    InterfazPantallas::dibujarBotonTexturizado(14.0f, 198.0f, 44.0f, 28.0f, 0.40f, IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
+    dibujarTextoSimple(buferTexto, 30.0f, 203.0f, 0.56f, COLOR_TEXTO_DORADO, "<", 0.65f);
+
+    InterfazPantallas::dibujarBotonTexturizado(64.0f, 198.0f, 192.0f, 28.0f, 0.40f, IndiceSpriteUiHud::UiBotonVerde, gestorSprites);
+    dibujarTextoSimple(buferTexto, 102.0f, 203.0f, 0.52f, COLOR_TEXTO_CLARO, "[A] Entendido", 0.65f);
+
+    InterfazPantallas::dibujarBotonTexturizado(262.0f, 198.0f, 44.0f, 28.0f, 0.40f, IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
+    dibujarTextoSimple(buferTexto, 278.0f, 203.0f, 0.56f, COLOR_TEXTO_DORADO, ">", 0.65f);
 }
 
 // ============================================================================
@@ -351,6 +656,12 @@ AccionPersonalizar EscenasArcadeYPersonalizar::actualizarPersonalizar(const Esta
         } else if (qr.tipo == TipoContenidoQR::RetoFen) {
             mensajePersonalizar_ = "QR de reto FEN detectado (usa Online -> QR para jugarlo).";
             reprodujoClic = true;
+        }
+    } else if (!gestorQr.estaEscaneando()) {
+        const std::string errQr = gestorQr.obtenerMensajeEstado();
+        if (errQr.find("Error") != std::string::npos || errQr.find("fallo") != std::string::npos ||
+            errQr.find("Sin RAM") != std::string::npos) {
+            mensajePersonalizar_ = errQr;
         }
     }
 
@@ -943,10 +1254,11 @@ void EscenasArcadeYPersonalizar::dibujarPersonalizarSuperior(C2D_TextBuf buferTe
                                                                static_cast<float>(pct) / 100.0f, 0.55f, gestorSprites);
         }
     } else if (gestorQr.estaEscaneando()) {
-        dibujarTextoSimple(buferTexto, 142.0f, 114.0f, 0.52f, COLOR_TEXTO_EXITO, "Camara QR Activa", 0.70f);
-        dibujarTextoSimple(buferTexto, 142.0f, 140.0f, 0.48f, COLOR_TEXTO_CREMA, "Apunta a un QR:", 0.70f);
-        dibujarTextoSimple(buferTexto, 142.0f, 162.0f, 0.44f, COLOR_TEXTO_SUAVE, "CH3D:BOT| / TEMA| / PACK|", 0.70f);
-        dibujarTextoSimple(buferTexto, 142.0f, 188.0f, 0.46f, COLOR_TEXTO_DORADO, "Pulsa B para cancelar.", 0.70f);
+        gestorQr.dibujarVistaPreviaCamara(138.0f, 112.0f, 128.0f, 96.0f, 0.55f, buferTexto);
+        dibujarTextoSimple(buferTexto, 272.0f, 114.0f, 0.44f, COLOR_TEXTO_EXITO, "Camara QR", 0.70f);
+        InterfazPantallas::dibujarTextoEnvuelto(buferTexto, 272.0f, 134.0f, 100.0f, 0.39f, COLOR_TEXTO_CREMA,
+                                                "BOT / TEMA / PACK", 2, 15.0f, 0.70f);
+        dibujarTextoSimple(buferTexto, 272.0f, 184.0f, 0.40f, COLOR_TEXTO_DORADO, "B: Cancelar", 0.70f);
     } else if (pestanaPersonalizar_ == 4 && !listaBotsSD_.empty()) {
         const auto& bot = listaBotsSD_[static_cast<std::size_t>(indiceBotSel_)];
         const std::string& fotoActiva = creandoBot_

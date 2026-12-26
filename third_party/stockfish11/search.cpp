@@ -1695,6 +1695,11 @@ moves_loop: // When in check, search starts from here
     // random. Then we choose the move with the resulting highest score.
     for (size_t i = 0; i < multiPV; ++i)
     {
+        // Evitar que niveles intermedios/bajos (Skill >= 3) regalen torres o damas gratis
+        // por ruido excesivo cuando la posicion aun es competitiva.
+        if (i > 0 && level >= 3 && topScore > Value(-250) && (topScore - rootMoves[i].score) > Value(350))
+            continue;
+
         // This is our magic formula
         int push = (  weakness * int(topScore - rootMoves[i].score)
                     + delta * (rng.rand<unsigned>() % weakness)) / 128;

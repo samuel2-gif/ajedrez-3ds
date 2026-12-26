@@ -73,6 +73,8 @@ bool Aplicacion::inicializar() {
     if (esNew3DS_) {
         osSetSpeedupEnable(true);
     }
+    // Habilitar cuota oficial de CPU en nucleo 1 para hilos secundarios (Stockfish, Analizador, QR, Red)
+    APT_SetAppCpuTimeLimit(30);
 
     C3D_Init(C3D_DEFAULT_CMDBUF_SIZE);
     C2D_Init(C2D_DEFAULT_MAX_OBJECTS);
@@ -121,7 +123,10 @@ bool Aplicacion::inicializar() {
     jugadorBlancas_ = std::make_unique<OponenteHumano>("Blancas");
     jugadorNegras_  = std::make_unique<OponenteHumano>("Negras");
 
-    cambiarEstado(EstadoAplicacion::MenuPrincipal);
+    // Arrancar en Pantalla de Inicio dedicada con fundido suave desde negro
+    cambiarEstado(EstadoAplicacion::PantallaTitulo);
+    faseTransicion_ = FaseTransicion::FundidoEntrada;
+    alfaTransicion_ = 1.0f;
     inicializada_ = true;
     return true;
 }
@@ -137,15 +142,45 @@ void Aplicacion::aplicarVolumenesActuales() {
     bancoDeAudio_.establecerVolumenEfectos((static_cast<float>(ajustes_.volumenEfectosPorcentaje) / 100.0f) * factorSilencio);
 }
 
+void Aplicacion::solicitarTransicion(EstadoAplicacion nuevoEstado) {
+    estadoPendienteTransicion_ = nuevoEstado;
+    if (faseTransicion_ == FaseTransicion::Ninguna) {
+        faseTransicion_ = FaseTransicion::FundidoSalida;
+        alfaTransicion_ = 0.0f;
+    } else if (faseTransicion_ == FaseTransicion::FundidoEntrada) {
+        faseTransicion_ = FaseTransicion::FundidoSalida;
+    }
+}
+
+void Aplicacion::actualizarTransicion() {
+    // ~180 ms totales a 60 FPS (~6 frames salida + ~6 frames entrada)
+    constexpr float PASO_ALFA = 1.0f / 6.0f;
+    if (faseTransicion_ == FaseTransicion::FundidoSalida) {
+        alfaTransicion_ += PASO_ALFA;
+        if (alfaTransicion_ >= 1.0f) {
+            alfaTransicion_ = 1.0f;
+            cambiarEstado(estadoPendienteTransicion_);
+            faseTransicion_ = FaseTransicion::FundidoEntrada;
+        }
+    } else if (faseTransicion_ == FaseTransicion::FundidoEntrada) {
+        alfaTransicion_ -= PASO_ALFA;
+        if (alfaTransicion_ <= 0.0f) {
+            alfaTransicion_ = 0.0f;
+            faseTransicion_ = FaseTransicion::Ninguna;
+        }
+    }
+}
+
 void Aplicacion::cambiarEstado(EstadoAplicacion nuevoEstado) {
     estadoActual_ = nuevoEstado;
 
     // Gestion estricta de VRAM por escena para Old 3DS:
-    // - menu.t3x solo en pantallas de menu
+    // - menu.t3x solo en pantallas de menu y pantalla de titulo
     // - personajes.t3x solo en SelectorBot, Entrenador o partida contra Bot
     // - cosmeticos.t3x solo en Personalizar o en partida con cosmetico equipado
     // - mutadores.t3x solo en SelectorArcade o en partida con variantes/mutadores activos
-    const bool necesitaMenu = (nuevoEstado == EstadoAplicacion::MenuPrincipal ||
+    const bool necesitaMenu = (nuevoEstado == EstadoAplicacion::PantallaTitulo ||
+                               nuevoEstado == EstadoAplicacion::MenuPrincipal ||
                                nuevoEstado == EstadoAplicacion::ConfigPartida ||
                                nuevoEstado == EstadoAplicacion::Ajustes);
     if (necesitaMenu) gestorSprites_.cargarHojaMenu();
@@ -171,14 +206,19 @@ void Aplicacion::cambiarEstado(EstadoAplicacion nuevoEstado) {
     else                    gestorSprites_.liberarHojaCosmeticos();
 
     const bool necesitaMutadores = (nuevoEstado == EstadoAplicacion::SelectorArcade) ||
+                                   (nuevoEstado == EstadoAplicacion::ManualArcade) ||
                                    (enJuego && configuracion_.tieneMutadoresActivos());
     if (necesitaMutadores) gestorSprites_.cargarHojaMutadores();
     else                   gestorSprites_.liberarHojaMutadores();
 
     gfxSet3D(nuevoEstado == EstadoAplicacion::Entrenador);
 
-    if (nuevoEstado == EstadoAplicacion::MenuPrincipal) {
-        if (jugadorNegras_) jugadorNegras_->cancelarBusqueda();
+    if (nuevoEstado == EstadoAplicacion::PantallaTitulo) {
+        aplicarVolumenesActuales();
+        bancoDeAudio_.cambiarContexto(ContextoAudio::Menu);
+    } else if (nuevoEstado == EstadoAplicacion::MenuPrincipal) {
+        if (jugadorBlancas_) jugadorBlancas_->cancelarBusqueda();
+        if (jugadorNegras_)  jugadorNegras_->cancelarBusqueda();
         hayAutoguardado_ = PersistenciaPartida::existeAutoguardado();
         escenasMenu_.reiniciarNavegacion();
         aplicarVolumenesActuales();
@@ -196,7 +236,8 @@ void Aplicacion::cambiarEstado(EstadoAplicacion nuevoEstado) {
         escenasArcade_.prepararPersonalizar(progreso_);
     } else if (nuevoEstado == EstadoAplicacion::EnPartida) {
         estadoVisual_.paletaActiva = progreso_.obtenerPaleta();
-        motorArcade_.actualizarEstadoVisual(tablero_, configuracion_, estadoVisual_.variantes);
+        motorArcade_.actualizarEstadoVisual(tablero_, configuracion_, estadoVisual_.variantes,
+                                        jugandoContraBot_ ? colorJugadorHumano_ : ColorPieza::Ninguno);
         aplicarVolumenesActuales();
         bancoDeAudio_.cambiarContexto(ContextoAudio::PartidaCalma);
     }
@@ -221,7 +262,8 @@ void Aplicacion::reiniciarTableroYEstado() {
     estadoVisual_               = EstadoVisualTablero{};
     estadoVisual_.casillaCursor = Casilla{6, 4};
     estadoVisual_.paletaActiva  = progreso_.obtenerPaleta();
-    motorArcade_.actualizarEstadoVisual(tablero_, configuracion_, estadoVisual_.variantes);
+    motorArcade_.actualizarEstadoVisual(tablero_, configuracion_, estadoVisual_.variantes,
+                                        jugandoContraBot_ ? colorJugadorHumano_ : ColorPieza::Ninguno);
 
     estadoModales_                 = EstadoModalesUI{};
     movimientoPendienteCoronacion_ = Movimiento{};
@@ -250,34 +292,93 @@ void Aplicacion::iniciarPartidaLocal() {
     configuracion_.mutadorPeonAriete               = false;
 
     jugandoContraBot_      = false;
+    jugandoArcade_         = false;
     jugandoEnLineaLichess_ = false;
     jugandoLocalUds_       = false;
+    colorJugadorHumano_    = ColorPieza::Ninguno;
     indiceBotActivo_       = -1;
     jugadorBlancas_        = std::make_unique<OponenteHumano>("Blancas");
     jugadorNegras_         = std::make_unique<OponenteHumano>("Negras");
 
     reiniciarTableroYEstado();
+    estadoVisual_.tableroInvertido = false;
     mensajeEstado_ = opcionesPartida_.modoTintaPermitido
                          ? "Pass & Play: toca/arrastra. Manten L o Tinta para anotar."
                          : "Pass & Play iniciado. Turno de Blancas.";
-    cambiarEstado(EstadoAplicacion::EnPartida);
+    solicitarTransicion(EstadoAplicacion::EnPartida);
 }
 
-void Aplicacion::iniciarPartidaArcade() {
+void Aplicacion::iniciarPartidaArcade(const ConfigInicioArcade& configArcade) {
     configuracion_.esPartidaEnLinea = false;
-    jugandoContraBot_               = false;
+    jugandoArcade_                  = true;
+    ultimaConfigArcade_             = configArcade;
     jugandoEnLineaLichess_          = false;
     jugandoLocalUds_                = false;
-    indiceBotActivo_                = -1;
-    jugadorBlancas_                 = std::make_unique<OponenteHumano>("Blancas");
-    jugadorNegras_                  = std::make_unique<OponenteHumano>("Negras");
 
-    reiniciarTableroYEstado();
-    mensajeEstado_ = "Modo Arcade Pass & Play iniciado!";
-    cambiarEstado(EstadoAplicacion::EnPartida);
+    ColorPieza bandoHumano = ColorPieza::Blancas;
+    if (configArcade.preferenciaColor == PreferenciaColorJugador::Negras) {
+        bandoHumano = ColorPieza::Negras;
+    } else if (configArcade.preferenciaColor == PreferenciaColorJugador::Aleatorio) {
+        bandoHumano = ((osGetTime() & 1ULL) == 0ULL) ? ColorPieza::Blancas : ColorPieza::Negras;
+    }
+
+    if (configArcade.contraBot) {
+        jugandoContraBot_   = true;
+        colorJugadorHumano_ = bandoHumano;
+        indiceBotActivo_    = configArcade.indiceBot;
+        perfilBotActivo_    = configArcade.perfilBot;
+        if (perfilBotActivo_.rutaFotoPersonalizada != nullptr && perfilBotActivo_.rutaFotoPersonalizada[0] != '\0') {
+            fotoBotEnPartida_.cargarDesdeNombreSD(perfilBotActivo_.rutaFotoPersonalizada);
+        } else {
+            fotoBotEnPartida_.liberar();
+        }
+
+        // Stockfish 11 soporta variantes con FEN estandar (Colina, Niebla, Atomico sin mutadores ilegales);
+        // Horda, Rey Armado y mutadores de movimiento especial usan OponenteMotorPropio calibrado.
+        const bool compatibleStockfish =
+            perfilBotActivo_.usarStockfish &&
+            !configuracion_.modoHorda &&
+            !configuracion_.mutadorReyConArma &&
+            !configuracion_.mutadorCaballoTeletransportador &&
+            !configuracion_.mutadorPeonAriete;
+        botActualUsaStockfish_ = compatibleStockfish;
+
+        auto crearOponenteBot = [&]() -> std::unique_ptr<IOponente> {
+            if (compatibleStockfish) {
+                return std::make_unique<OponenteStockfish>(perfilBotActivo_, esNew3DS_);
+            }
+            return std::make_unique<OponenteMotorPropio>(perfilBotActivo_, esNew3DS_);
+        };
+
+        if (bandoHumano == ColorPieza::Negras) {
+            jugadorBlancas_ = crearOponenteBot();
+            jugadorNegras_  = std::make_unique<OponenteHumano>("Tu (Negras)");
+        } else {
+            jugadorBlancas_ = std::make_unique<OponenteHumano>("Tu (Blancas)");
+            jugadorNegras_  = crearOponenteBot();
+        }
+
+        reiniciarTableroYEstado();
+        estadoVisual_.tableroInvertido = (bandoHumano == ColorPieza::Negras);
+        mensajeEstado_ = std::string("Arcade Vs. ") + perfilBotActivo_.nombre + "!";
+    } else {
+        jugandoContraBot_   = false;
+        colorJugadorHumano_ = ColorPieza::Ninguno;
+        indiceBotActivo_    = -1;
+        jugadorBlancas_     = std::make_unique<OponenteHumano>("Blancas");
+        jugadorNegras_      = std::make_unique<OponenteHumano>("Negras");
+
+        reiniciarTableroYEstado();
+        estadoVisual_.tableroInvertido = (bandoHumano == ColorPieza::Negras);
+        mensajeEstado_ = "Modo Arcade Pass & Play iniciado!";
+    }
+
+    solicitarTransicion(EstadoAplicacion::EnPartida);
 }
 
-void Aplicacion::iniciarPartidaContraBot(const PerfilRivalBot& perfil, int indiceRival) {
+void Aplicacion::iniciarPartidaContraBot(const PerfilRivalBot& perfil,
+                                         int indiceRival,
+                                         PreferenciaColorJugador preferenciaColor) {
     configuracion_.esPartidaEnLinea                = false;
     configuracion_.modoReyDeLaColina               = false;
     configuracion_.modoHorda                       = false;
@@ -287,33 +388,63 @@ void Aplicacion::iniciarPartidaContraBot(const PerfilRivalBot& perfil, int indic
     configuracion_.mutadorCaballoTeletransportador = false;
     configuracion_.mutadorPeonAriete               = false;
 
-    jugandoContraBot_      = true;
-    jugandoEnLineaLichess_ = false;
-    jugandoLocalUds_       = false;
-    indiceBotActivo_       = indiceRival;
-    perfilBotActivo_       = perfil;
+    jugandoContraBot_       = true;
+    jugandoArcade_          = false;
+    jugandoEnLineaLichess_  = false;
+    jugandoLocalUds_        = false;
+    indiceBotActivo_        = indiceRival;
+    perfilBotActivo_        = perfil;
+    ultimaPreferenciaColor_ = preferenciaColor;
+
+    ColorPieza bandoHumano = ColorPieza::Blancas;
+    if (preferenciaColor == PreferenciaColorJugador::Negras) {
+        bandoHumano = ColorPieza::Negras;
+    } else if (preferenciaColor == PreferenciaColorJugador::Aleatorio) {
+        bandoHumano = ((osGetTime() & 1ULL) == 0ULL) ? ColorPieza::Blancas : ColorPieza::Negras;
+    }
+    colorJugadorHumano_ = bandoHumano;
+
     if (perfil.rutaFotoPersonalizada != nullptr && perfil.rutaFotoPersonalizada[0] != '\0') {
         fotoBotEnPartida_.cargarDesdeNombreSD(perfil.rutaFotoPersonalizada);
     } else {
         fotoBotEnPartida_.liberar();
     }
-    jugadorBlancas_        = std::make_unique<OponenteHumano>("Tu (Blancas)");
 
-    // Stockfish 11 exclusivo para ajedrez estandar offline (nunca en arcade ni online)
-    if (perfil.usarStockfish && !configuracion_.esPartidaEnLinea && !configuracion_.tieneMutadoresActivos()) {
-        jugadorNegras_ = std::make_unique<OponenteStockfish>(perfil, esNew3DS_);
+    auto crearBot = [&]() -> std::unique_ptr<IOponente> {
+        if (perfil.usarStockfish && !configuracion_.esPartidaEnLinea && !configuracion_.tieneMutadoresActivos()) {
+            botActualUsaStockfish_ = true;
+            return std::make_unique<OponenteStockfish>(perfil, esNew3DS_);
+        }
+        botActualUsaStockfish_ = false;
+        return std::make_unique<OponenteMotorPropio>(perfil, esNew3DS_);
+    };
+
+    if (bandoHumano == ColorPieza::Negras) {
+        jugadorBlancas_ = crearBot();
+        jugadorNegras_  = std::make_unique<OponenteHumano>("Tu (Negras)");
     } else {
-        jugadorNegras_ = std::make_unique<OponenteMotorPropio>(perfil, esNew3DS_);
+        jugadorBlancas_ = std::make_unique<OponenteHumano>("Tu (Blancas)");
+        jugadorNegras_  = crearBot();
     }
 
     reiniciarTableroYEstado();
+    estadoVisual_.tableroInvertido = (bandoHumano == ColorPieza::Negras);
     mensajeEstado_ = std::string(perfil.nombre) + ": \"" + perfil.dialogoInicio + "\"";
-    cambiarEstado(EstadoAplicacion::EnPartida);
+    solicitarTransicion(EstadoAplicacion::EnPartida);
 }
 
 void Aplicacion::iniciarPartidaEnLineaLichess() {
     // Regla estricta de Fair Play: desactiva motor, barra, flechas, insignias y mutadores
     configuracion_.aplicarModoFairPlayEnLinea();
+    const VarianteLichessBoardAPI varLichess = oponenteLichess_.obtenerVarianteActiva();
+    if (varLichess == VarianteLichessBoardAPI::ReyDeLaColina) {
+        configuracion_.modoReyDeLaColina = true;
+    } else if (varLichess == VarianteLichessBoardAPI::Horda) {
+        configuracion_.modoHorda = true;
+    } else if (varLichess == VarianteLichessBoardAPI::Atomico) {
+        configuracion_.modoAjedrezAtomico = true;
+    }
+
     jugandoContraBot_      = false;
     jugandoLocalUds_       = false;
     jugandoEnLineaLichess_ = true;
@@ -323,6 +454,7 @@ void Aplicacion::iniciarPartidaEnLineaLichess() {
     jugadorNegras_.reset();
 
     reiniciarTableroYEstado();
+    estadoVisual_.tableroInvertido = (oponenteLichess_.obtenerColorJugadorLocal() == ColorPieza::Negras);
     mensajeEstado_ = "Lichess Online activo (Fair Play: analisis bloqueado).";
     cambiarEstado(EstadoAplicacion::EnPartida);
 }
@@ -353,9 +485,24 @@ void Aplicacion::iniciarPartidaLocalUDS(bool comoAnfitrion) {
 }
 
 bool Aplicacion::validarMovimientoConVariantes(Casilla origen, Casilla destino, Movimiento& validadoSalida) const {
-    if (ValidadorReglas::esMovimientoLegal(tablero_, origen, destino, validadoSalida)) {
+    // 1. Priorizar disparo tactico en Rey Armado cuando el modo disparo esta activo o a distancia 2..3
+    if (!configuracion_.esPartidaEnLinea &&
+        motorArcade_.esDisparoReyArmado(tablero_, origen, destino, configuracion_, estadoVisual_.variantes.modoDisparoReyActivo)) {
+        validadoSalida                 = Movimiento{};
+        validadoSalida.posicionOrigen  = origen;
+        validadoSalida.posicionDestino = destino;
+        validadoSalida.esCaptura       = true;
         return true;
     }
+
+    if (ValidadorReglas::esMovimientoLegal(tablero_, origen, destino, validadoSalida)) {
+        // 2. En Ajedrez Atomico prohibir capturas suicidas que destruyan al propio Rey
+        if (motorArcade_.esCapturaSuicidaAtomica(tablero_, validadoSalida, configuracion_)) {
+            return false;
+        }
+        return true;
+    }
+
     if (!configuracion_.esPartidaEnLinea && configuracion_.tieneMutadoresActivos()) {
         ListaMovimientos combinados;
         ValidadorReglas::generarMovimientosLegalesDesde(tablero_, origen, combinados);
@@ -363,6 +510,9 @@ bool Aplicacion::validarMovimientoConVariantes(Casilla origen, Casilla destino, 
         motorArcade_.agregarMovimientosExtra(tablero_, origen, configuracion_, combinados, tempVisual);
         for (std::size_t i = 0; i < combinados.cantidad; ++i) {
             if (combinados.elementos[i].posicionDestino == destino) {
+                if (motorArcade_.esCapturaSuicidaAtomica(tablero_, combinados.elementos[i], configuracion_)) {
+                    return false;
+                }
                 validadoSalida = combinados.elementos[i];
                 return true;
             }
@@ -617,24 +767,72 @@ void Aplicacion::actualizarAnimacionesYRelojes() {
         oponenteLocalUds_.actualizarRecepcionNoBloqueante();
     }
 
-    // Watchdog de tiempo real para Stockfish 11: garantiza que ningun bot tarde mas de movetime + 250 ms
+    // Watchdog de tiempo real para Stockfish 11 (Blancas o Negras): max movetime + 250 ms
     if (jugandoContraBot_ &&
         perfilBotActivo_.usarStockfish &&
-        jugadorNegras_ &&
-        jugadorNegras_->estaPensando() &&
         tiempoInicioTurnoOponenteMs_ > 0) {
-        int tiempoMs = 400;
-        int profMax  = 10;
-        OponenteStockfish::calcularPresupuestoNivel(perfilBotActivo_.nivelSkillStockfish, tiempoMs, profMax);
-        if ((osGetTime() - tiempoInicioTurnoOponenteMs_) >= static_cast<uint64_t>(tiempoMs + 250)) {
-            OponenteStockfish::forzarDetencionWatchdog();
+        const bool botPensando =
+            (jugadorNegras_ && !jugadorNegras_->esHumanoLocal() && jugadorNegras_->estaPensando()) ||
+            (jugadorBlancas_ && !jugadorBlancas_->esHumanoLocal() && jugadorBlancas_->estaPensando());
+        if (botPensando) {
+            int tiempoMs = 400;
+            int profMax  = 10;
+            OponenteStockfish::calcularPresupuestoNivel(perfilBotActivo_.nivelSkillStockfish, tiempoMs, profMax);
+            if ((osGetTime() - tiempoInicioTurnoOponenteMs_) >= static_cast<uint64_t>(tiempoMs + 250)) {
+                OponenteStockfish::forzarDetencionWatchdog();
+            }
         }
     }
 
-    // Si Lichess reporto fin de partida en el stream, desbloquear modal final y analisis post-partida
+    // Mantener orientacion y estado del tablero sincronizados con Lichess
+    if (jugandoEnLineaLichess_ && estadoActual_ == EstadoAplicacion::EnPartida) {
+        if (historial_.estaVacio()) {
+            estadoVisual_.tableroInvertido = (oponenteLichess_.obtenerColorJugadorLocal() == ColorPieza::Negras);
+        }
+        std::vector<std::string> movesServidor;
+        if (oponenteLichess_.consumirResincronizacionTablero(movesServidor)) {
+            tablero_.reiniciarPosicionInicial();
+            if (configuracion_.modoHorda) {
+                motorArcade_.prepararTableroInicial(tablero_, configuracion_, progreso_.obtenerCosmeticoEquipado());
+            }
+            historial_.limpiar();
+            for (const auto& uci : movesServidor) {
+                Movimiento parsed = Movimiento::desdeFormatoUCI(uci);
+                Movimiento validado;
+                if (validarMovimientoConVariantes(parsed.posicionOrigen, parsed.posicionDestino, validado)) {
+                    if (parsed.coronacion != TipoPieza::Ninguna) validado.coronacion = parsed.coronacion;
+                    motorArcade_.aplicarMovimientoConVariante(tablero_, validado, configuracion_, estadoVisual_.variantes);
+                    historial_.registrarMovimiento(validado);
+                }
+            }
+            estadoVisual_.casillaSeleccionada = Casilla{-1, -1};
+            estadoVisual_.movimientosLegalesSeleccionados.limpiar();
+            estadoVisual_.ultimoMovimiento = historial_.obtenerUltimoMovimiento();
+            estadoVisual_.tableroInvertido = (oponenteLichess_.obtenerColorJugadorLocal() == ColorPieza::Negras);
+            turnoSolicitado_ = false;
+            actualizarEstadoVisualJaque();
+        }
+        const std::string msgRed = oponenteLichess_.obtenerMensajeEstado();
+        if (msgRed.rfind("Error /move/", 0) == 0) {
+            mensajeEstado_ = msgRed;
+        }
+    }
+
+    // Si Lichess reporto fin de partida en el stream, mapear resultado real y desbloquear analisis
     if (jugandoEnLineaLichess_ &&
         estadoActual_ == EstadoAplicacion::EnPartida &&
         oponenteLichess_.estaPartidaFinalizadaEnServidor()) {
+        const std::string ganador = oponenteLichess_.obtenerGanadorServidor();
+        const std::string estadoSrv = oponenteLichess_.obtenerEstadoFinalServidor();
+        if (ganador == "white") {
+            estadoPartida_ = EstadoPartida::JaqueMateBlancasGanan;
+        } else if (ganador == "black") {
+            estadoPartida_ = EstadoPartida::JaqueMateNegrasGanan;
+        } else if (estadoSrv == "stalemate") {
+            estadoPartida_ = EstadoPartida::TablasAhogado;
+        } else {
+            estadoPartida_ = EstadoPartida::TablasAcuerdo;
+        }
         estadoActual_                               = EstadoAplicacion::FinPartida;
         estadoModales_.mostrarModalFinPartida       = true;
         estadoModales_.indiceFinPartidaSeleccionado = 0;
@@ -726,6 +924,7 @@ void Aplicacion::ejecutarBuclePrincipal() {
 
     while (aptMainLoop() && !solicitudSalida_) {
         actualizarAnimacionesYRelojes();
+        actualizarTransicion();
 
         const bool permitirTinta = (estadoActual_ == EstadoAplicacion::EnPartida) && opcionesPartida_.modoTintaPermitido;
         EstadoEntrada entrada = gestorEntrada_.actualizar(permitirTinta && modoTintaFijo_);
@@ -737,21 +936,61 @@ void Aplicacion::ejecutarBuclePrincipal() {
             interfazPantallas_.actualizarMetricasPerfilador();
         }
 
-        procesarEntrada(entrada);
-        procesarTurnoOponente();
+        // Bloquear inputs durante el fundido para evitar dobles clics entre escenas
+        if (faseTransicion_ == FaseTransicion::Ninguna) {
+            procesarEntrada(entrada);
+            procesarTurnoOponente();
+        }
         renderizarEscenaActual(entrada);
     }
 }
 
 void Aplicacion::renderizarEscenaActual(const EstadoEntrada& entrada) {
     InformacionHUD infoHud;
-    if (jugandoEnLineaLichess_)                infoHud.modoCabecera = ModoCabeceraHUD::Lichess;
-    else if (jugandoLocalUds_)                 infoHud.modoCabecera = ModoCabeceraHUD::LocalUDS;
-    else if (jugandoContraBot_)                infoHud.modoCabecera = ModoCabeceraHUD::VsBot;
+    if (jugandoEnLineaLichess_)                      infoHud.modoCabecera = ModoCabeceraHUD::Lichess;
+    else if (jugandoLocalUds_)                       infoHud.modoCabecera = ModoCabeceraHUD::LocalUDS;
     else if (configuracion_.tieneMutadoresActivos()) infoHud.modoCabecera = ModoCabeceraHUD::Arcade;
-    else                                       infoHud.modoCabecera = ModoCabeceraHUD::PassAndPlay;
+    else if (jugandoContraBot_)                      infoHud.modoCabecera = ModoCabeceraHUD::VsBot;
+    else                                             infoHud.modoCabecera = ModoCabeceraHUD::PassAndPlay;
     infoHud.nombreBlancas   = jugadorBlancas_ ? jugadorBlancas_->obtenerNombre() : "Blancas";
     infoHud.nombreNegras    = jugadorNegras_  ? jugadorNegras_->obtenerNombre()  : "Negras";
+    char bufRelojBlancas[16]{};
+    char bufRelojNegras[16]{};
+    char bufTuLichess[64]{};
+    char bufRivalLichess[64]{};
+    if (jugandoEnLineaLichess_) {
+        auto truncarConPuntos = [](const std::string& texto, std::size_t maxChars, char* destino, std::size_t cap) {
+            if (texto.size() <= maxChars) {
+                std::snprintf(destino, cap, "%s", texto.c_str());
+            } else {
+                const std::size_t corte = (maxChars > 3) ? (maxChars - 3) : maxChars;
+                std::snprintf(destino, cap, "%.*s...", static_cast<int>(corte), texto.c_str());
+            }
+        };
+
+        const InfoJugadoresLichess infoLichess = oponenteLichess_.obtenerInfoJugadores();
+        truncarConPuntos(infoLichess.nombreBlancas, 10, bufRelojBlancas, sizeof(bufRelojBlancas));
+        truncarConPuntos(infoLichess.nombreNegras,  10, bufRelojNegras,  sizeof(bufRelojNegras));
+
+        const bool localEsBlancas = (infoLichess.colorLocal == ColorPieza::Blancas);
+        const std::string& tuNom  = localEsBlancas ? infoLichess.nombreBlancas : infoLichess.nombreNegras;
+        const std::string& tuElo  = localEsBlancas ? infoLichess.eloBlancas    : infoLichess.eloNegras;
+        const std::string& rivNom = localEsBlancas ? infoLichess.nombreNegras  : infoLichess.nombreBlancas;
+        const std::string& rivElo = localEsBlancas ? infoLichess.eloNegras     : infoLichess.eloBlancas;
+
+        char tuCorto[20]{};
+        char rivCorto[20]{};
+        truncarConPuntos(tuNom,  12, tuCorto,  sizeof(tuCorto));
+        truncarConPuntos(rivNom, 11, rivCorto, sizeof(rivCorto));
+        std::snprintf(bufTuLichess, sizeof(bufTuLichess), "Tu: %s (%s)", tuCorto, tuElo.c_str());
+        std::snprintf(bufRivalLichess, sizeof(bufRivalLichess), "Rival: %s (%s)", rivCorto, rivElo.c_str());
+
+        infoHud.esPartidaLichess  = true;
+        infoHud.nombreBlancas     = bufRelojBlancas;
+        infoHud.nombreNegras      = bufRelojNegras;
+        infoHud.lineaTuLichess    = bufTuLichess;
+        infoHud.lineaRivalLichess = bufRivalLichess;
+    }
     infoHud.segundosBlancas = segundosBlancas_;
     infoHud.segundosNegras  = segundosNegras_;
     infoHud.estadoPartida   = estadoPartida_;
@@ -761,6 +1000,8 @@ void Aplicacion::renderizarEscenaActual(const EstadoEntrada& entrada) {
     infoHud.mensajeEstado              = mensajeEstado_.c_str();
     infoHud.mostrarRetratoBot          = jugandoContraBot_;
     infoHud.avatarBot                  = perfilBotActivo_.avatar;
+    infoHud.totalJugadas               = historial_.obtenerCantidadJugadas();
+    infoHud.colorJugadorHumano         = colorJugadorHumano_;
     C2D_Image imgFotoBot{};
     if (jugandoContraBot_ && fotoBotEnPartida_.estaCargada()) {
         imgFotoBot = fotoBotEnPartida_.obtenerImagen();
@@ -770,13 +1011,30 @@ void Aplicacion::renderizarEscenaActual(const EstadoEntrada& entrada) {
     interfazPantallas_.iniciarFotogramaEscena();
     C2D_TextBuf buferTexto = interfazPantallas_.obtenerBuferTexto();
 
-    auto dibujarPerfiladorSiActivo = [this]() {
+    const uint8_t alphaFundido = static_cast<uint8_t>(std::min(1.0f, std::max(0.0f, alfaTransicion_)) * 255.0f);
+    auto dibujarPerfiladorSiActivo = [this, alphaFundido]() {
         if (mostrarMicroPerfilador_) {
             interfazPantallas_.dibujarMicroPerfilador();
+        }
+        if (alphaFundido > 2) {
+            C2D_DrawRectSolid(0.0f, 0.0f, 0.999f, 400.0f, 240.0f, C2D_Color32(0, 0, 0, alphaFundido));
+        }
+    };
+    auto dibujarFundidoInferiorSiActivo = [alphaFundido]() {
+        if (alphaFundido > 2) {
+            C2D_DrawRectSolid(0.0f, 0.0f, 0.999f, 320.0f, 240.0f, C2D_Color32(0, 0, 0, alphaFundido));
         }
     };
 
     switch (estadoActual_) {
+        case EstadoAplicacion::PantallaTitulo:
+            interfazPantallas_.comenzarPantallaSuperior();
+            escenasMenu_.dibujarPantallaTituloSuperior(buferTexto, gestorSprites_, esNew3DS_);
+            dibujarPerfiladorSiActivo();
+            interfazPantallas_.comenzarPantallaInferior();
+            escenasMenu_.dibujarPantallaTituloInferior(buferTexto, gestorSprites_);
+            break;
+
         case EstadoAplicacion::MenuPrincipal:
             interfazPantallas_.comenzarPantallaSuperior();
             escenasMenu_.dibujarMenuPrincipalSuperior(buferTexto, gestorSprites_, esNew3DS_,
@@ -808,6 +1066,14 @@ void Aplicacion::renderizarEscenaActual(const EstadoEntrada& entrada) {
             dibujarPerfiladorSiActivo();
             interfazPantallas_.comenzarPantallaInferior();
             escenasArcade_.dibujarSelectorArcadeInferior(buferTexto, gestorSprites_);
+            break;
+
+        case EstadoAplicacion::ManualArcade:
+            interfazPantallas_.comenzarPantallaSuperior();
+            escenasArcade_.dibujarManualArcadeSuperior(buferTexto, gestorSprites_);
+            dibujarPerfiladorSiActivo();
+            interfazPantallas_.comenzarPantallaInferior();
+            escenasArcade_.dibujarManualArcadeInferior(buferTexto, gestorSprites_);
             break;
 
         case EstadoAplicacion::Conectividad:
@@ -870,13 +1136,22 @@ void Aplicacion::renderizarEscenaActual(const EstadoEntrada& entrada) {
             break;
         }
 
-        case EstadoAplicacion::Pausa:
+        case EstadoAplicacion::Pausa: {
             interfazPantallas_.dibujarEscenaPartidaSuperior(tablero_, historial_, gestorSprites_, configuracion_, infoHud);
             dibujarPerfiladorSiActivo();
             interfazPantallas_.dibujarEscenaPartidaInferior(tablero_, gestorSprites_, estadoVisual_, configuracion_,
                                                             infoHud, estadoModales_, lienzoDeTinta_);
-            escenasMenu_.dibujarOverlayPausa(buferTexto, gestorSprites_, jugandoEnLineaLichess_);
+            ContextoPausaLichess ctxPausaLichess{};
+            if (jugandoEnLineaLichess_) {
+                ctxPausaLichess.activo             = true;
+                ctxPausaLichess.puedeAbortar       = (historial_.obtenerCantidadJugadas() <= 2);
+                ctxPausaLichess.rivalOfrecioTablas = oponenteLichess_.rivalOfrecioTablas();
+                ctxPausaLichess.rivalDesconectado  = oponenteLichess_.rivalDesconectadoReclamable();
+            }
+            escenasMenu_.dibujarOverlayPausa(buferTexto, gestorSprites_, jugandoEnLineaLichess_,
+                                             configuracion_.tieneMutadoresActivos(), ctxPausaLichess);
             break;
+        }
 
         case EstadoAplicacion::EnPartida:
         case EstadoAplicacion::CoronandoPeon:
@@ -889,6 +1164,7 @@ void Aplicacion::renderizarEscenaActual(const EstadoEntrada& entrada) {
             break;
     }
 
+    dibujarFundidoInferiorSiActivo();
     interfazPantallas_.finalizarFotogramaEscena();
 }
 
@@ -898,16 +1174,35 @@ void Aplicacion::guardarPartidaEnSD() {
     else if (estadoPartida_ == EstadoPartida::JaqueMateNegrasGanan) resultado = "0-1";
     else if (estadoPartida_ == EstadoPartida::TablasAhogado || estadoPartida_ == EstadoPartida::TablasAcuerdo) resultado = "1/2-1/2";
 
-    PersistenciaPartida::registrarAperturaEnFantasma(historial_);
+    std::string nombreBlancas = "Blancas";
+    std::string nombreNegras  = "Negras";
+    if (jugandoEnLineaLichess_) {
+        const InfoJugadoresLichess info = oponenteLichess_.obtenerInfoJugadores();
+        if (!info.nombreBlancas.empty()) nombreBlancas = info.nombreBlancas;
+        if (!info.nombreNegras.empty())  nombreNegras  = info.nombreNegras;
+    } else {
+        if (jugadorBlancas_ != nullptr && jugadorBlancas_->obtenerNombre() != nullptr) {
+            nombreBlancas = jugadorBlancas_->obtenerNombre();
+        }
+        if (jugadorNegras_ != nullptr && jugadorNegras_->obtenerNombre() != nullptr) {
+            nombreNegras = jugadorNegras_->obtenerNombre();
+        } else if (jugandoLocalUds_) {
+            nombreNegras = oponenteLocalUds_.esAnfitrion() ? "Invitado" : "Anfitrion";
+        }
+    }
+
+    if (!jugandoEnLineaLichess_) {
+        PersistenciaPartida::registrarAperturaEnFantasma(historial_);
+    }
 
     const bool guardado = historial_.guardarEnTarjetaSD(
         "ultima_partida.pgn",
-        jugadorBlancas_->obtenerNombre(),
-        jugadorNegras_->obtenerNombre(),
+        nombreBlancas,
+        nombreNegras,
         resultado
     );
     mensajeEstado_ = guardado
-                         ? "PGN guardado y libro Tu Fantasma actualizado en SD."
+                         ? "PGN guardado en sdmc:/3ds/chess_3ds/partidas/."
                          : "No se pudo escribir PGN en la tarjeta SD.";
 }
 
@@ -915,30 +1210,38 @@ void Aplicacion::procesarEntrada(const EstadoEntrada& entrada) {
     bool clicMenu = false;
 
     switch (estadoActual_) {
+        case EstadoAplicacion::PantallaTitulo: {
+            if (escenasMenu_.actualizarPantallaTitulo(entrada)) {
+                bancoDeAudio_.reproducirEfecto(EfectoSonido::ClicMenu);
+                solicitarTransicion(EstadoAplicacion::MenuPrincipal);
+            }
+            return;
+        }
+
         case EstadoAplicacion::MenuPrincipal: {
             AccionMenuPrincipal accion = escenasMenu_.actualizarMenuPrincipal(entrada, hayAutoguardado_, clicMenu);
             if (clicMenu) bancoDeAudio_.reproducirEfecto(EfectoSonido::ClicMenu);
             if (accion == AccionMenuPrincipal::ContinuarAutoguardado) {
                 reanudarDesdeAutoguardado();
             } else if (accion == AccionMenuPrincipal::AbrirConfigPassAndPlay) {
-                cambiarEstado(EstadoAplicacion::ConfigPartida);
+                solicitarTransicion(EstadoAplicacion::ConfigPartida);
             } else if (accion == AccionMenuPrincipal::AbrirSelectorBot) {
-                cambiarEstado(EstadoAplicacion::SelectorBot);
+                solicitarTransicion(EstadoAplicacion::SelectorBot);
             } else if (accion == AccionMenuPrincipal::AbrirEntrenador) {
                 escenasEntrenador_.prepararMenuEntrenador();
-                cambiarEstado(EstadoAplicacion::Entrenador);
+                solicitarTransicion(EstadoAplicacion::Entrenador);
             } else if (accion == AccionMenuPrincipal::AbrirPuzzles) {
                 escenasEntrenador_.prepararRachaTactica();
-                cambiarEstado(EstadoAplicacion::Entrenador);
+                solicitarTransicion(EstadoAplicacion::Entrenador);
             } else if (accion == AccionMenuPrincipal::AbrirArcade) {
-                cambiarEstado(EstadoAplicacion::SelectorArcade);
+                solicitarTransicion(EstadoAplicacion::SelectorArcade);
             } else if (accion == AccionMenuPrincipal::AbrirConectividad) {
-                cambiarEstado(EstadoAplicacion::Conectividad);
+                solicitarTransicion(EstadoAplicacion::Conectividad);
             } else if (accion == AccionMenuPrincipal::AbrirPersonalizar) {
-                cambiarEstado(EstadoAplicacion::Personalizar);
+                solicitarTransicion(EstadoAplicacion::Personalizar);
             } else if (accion == AccionMenuPrincipal::AbrirAjustes) {
                 estadoRetornoAjustes_ = EstadoAplicacion::MenuPrincipal;
-                cambiarEstado(EstadoAplicacion::Ajustes);
+                solicitarTransicion(EstadoAplicacion::Ajustes);
             } else if (accion == AccionMenuPrincipal::SalirAplicacion) {
                 solicitudSalida_ = true;
             }
@@ -951,7 +1254,7 @@ void Aplicacion::procesarEntrada(const EstadoEntrada& entrada) {
             if (accion == AccionConfigPartida::IniciarPartida) {
                 iniciarPartidaLocal();
             } else if (accion == AccionConfigPartida::VolverAlMenu) {
-                cambiarEstado(EstadoAplicacion::MenuPrincipal);
+                solicitarTransicion(EstadoAplicacion::MenuPrincipal);
             }
             return;
         }
@@ -962,20 +1265,34 @@ void Aplicacion::procesarEntrada(const EstadoEntrada& entrada) {
             AccionSelectorBot accion = escenasEntrenador_.actualizarSelectorBot(entrada, perfilElegido, indiceElegido, clicMenu);
             if (clicMenu) bancoDeAudio_.reproducirEfecto(EfectoSonido::ClicMenu);
             if (accion == AccionSelectorBot::IniciarContraBot) {
-                iniciarPartidaContraBot(perfilElegido, indiceElegido);
+                iniciarPartidaContraBot(perfilElegido, indiceElegido, escenasEntrenador_.obtenerPreferenciaColorBot());
             } else if (accion == AccionSelectorBot::VolverAlMenu) {
-                cambiarEstado(EstadoAplicacion::MenuPrincipal);
+                solicitarTransicion(EstadoAplicacion::MenuPrincipal);
             }
             return;
         }
 
         case EstadoAplicacion::SelectorArcade: {
-            AccionSelectorArcade accion = escenasArcade_.actualizarSelectorArcade(entrada, configuracion_, clicMenu);
+            ConfigInicioArcade configArcade;
+            AccionSelectorArcade accion = escenasArcade_.actualizarSelectorArcade(entrada, configuracion_, configArcade, clicMenu);
             if (clicMenu) bancoDeAudio_.reproducirEfecto(EfectoSonido::ClicMenu);
             if (accion == AccionSelectorArcade::IniciarPartidaArcade) {
-                iniciarPartidaArcade();
+                iniciarPartidaArcade(configArcade);
+            } else if (accion == AccionSelectorArcade::AbrirManualArcade) {
+                escenasArcade_.prepararManualArcade(escenasArcade_.obtenerIndiceVarianteArcade());
+                estadoRetornoManualArcade_ = EstadoAplicacion::SelectorArcade;
+                solicitarTransicion(EstadoAplicacion::ManualArcade);
             } else if (accion == AccionSelectorArcade::VolverAlMenu) {
-                cambiarEstado(EstadoAplicacion::MenuPrincipal);
+                solicitarTransicion(EstadoAplicacion::MenuPrincipal);
+            }
+            return;
+        }
+
+        case EstadoAplicacion::ManualArcade: {
+            const bool cerrar = escenasArcade_.actualizarManualArcade(entrada, clicMenu);
+            if (clicMenu) bancoDeAudio_.reproducirEfecto(EfectoSonido::ClicMenu);
+            if (cerrar) {
+                solicitarTransicion(estadoRetornoManualArcade_);
             }
             return;
         }
@@ -988,7 +1305,7 @@ void Aplicacion::procesarEntrada(const EstadoEntrada& entrada) {
             );
             if (clicMenu) bancoDeAudio_.reproducirEfecto(EfectoSonido::ClicMenu);
             if (accion == AccionConectividad::VolverAlMenu) {
-                cambiarEstado(EstadoAplicacion::MenuPrincipal);
+                solicitarTransicion(EstadoAplicacion::MenuPrincipal);
             } else if (accion == AccionConectividad::IniciarPartidaLichess) {
                 iniciarPartidaEnLineaLichess();
             } else if (accion == AccionConectividad::IniciarPartidaUDSAnfitrion) {
@@ -1101,20 +1418,73 @@ void Aplicacion::procesarEntrada(const EstadoEntrada& entrada) {
         }
 
         case EstadoAplicacion::Pausa: {
-            AccionMenuPausa accion = escenasMenu_.actualizarPausa(entrada, clicMenu);
+            const bool esPartidaArcade = configuracion_.tieneMutadoresActivos();
+            ContextoPausaLichess ctxPausaLichess{};
+            if (jugandoEnLineaLichess_) {
+                ctxPausaLichess.activo             = true;
+                ctxPausaLichess.puedeAbortar       = (historial_.obtenerCantidadJugadas() <= 2);
+                ctxPausaLichess.rivalOfrecioTablas = oponenteLichess_.rivalOfrecioTablas();
+                ctxPausaLichess.rivalDesconectado  = oponenteLichess_.rivalDesconectadoReclamable();
+            }
+            AccionMenuPausa accion = escenasMenu_.actualizarPausa(entrada, clicMenu, esPartidaArcade, ctxPausaLichess);
             if (clicMenu) bancoDeAudio_.reproducirEfecto(EfectoSonido::ClicMenu);
             if (accion == AccionMenuPausa::Reanudar) {
                 cambiarEstado(EstadoAplicacion::EnPartida);
+            } else if (accion == AccionMenuPausa::AbrirManualArcade) {
+                int idxModo = 0;
+                if (configuracion_.modoHorda)               idxModo = 1;
+                else if (configuracion_.modoAjedrezAtomico) idxModo = 2;
+                escenasArcade_.prepararManualArcade(idxModo);
+                estadoRetornoManualArcade_ = EstadoAplicacion::Pausa;
+                solicitarTransicion(EstadoAplicacion::ManualArcade);
             } else if (accion == AccionMenuPausa::ReiniciarPartida) {
                 if (jugandoEnLineaLichess_) {
                     oponenteLichess_.ofrecerOAceptarTablas();
                     mensajeEstado_ = "Oferta/aceptacion de tablas enviada a Lichess.";
                     cambiarEstado(EstadoAplicacion::EnPartida);
+                } else if (jugandoArcade_) {
+                    iniciarPartidaArcade(ultimaConfigArcade_);
                 } else if (jugandoContraBot_) {
-                    iniciarPartidaContraBot(perfilBotActivo_, indiceBotActivo_);
+                    iniciarPartidaContraBot(perfilBotActivo_, indiceBotActivo_, ultimaPreferenciaColor_);
                 } else {
                     iniciarPartidaLocal();
                 }
+            } else if (accion == AccionMenuPausa::RechazarTablasLichess) {
+                if (jugandoEnLineaLichess_) {
+                    oponenteLichess_.rechazarTablas();
+                    mensajeEstado_ = "Oferta de tablas rechazada.";
+                }
+                cambiarEstado(EstadoAplicacion::EnPartida);
+            } else if (accion == AccionMenuPausa::AbortarPartidaLichess) {
+                if (jugandoEnLineaLichess_) {
+                    oponenteLichess_.abortarPartida();
+                    mensajeEstado_ = "Solicitud de abortar enviada a Lichess.";
+                }
+                cambiarEstado(EstadoAplicacion::EnPartida);
+            } else if (accion == AccionMenuPausa::ReclamarVictoriaLichess) {
+                if (jugandoEnLineaLichess_) {
+                    oponenteLichess_.reclamarVictoria();
+                    mensajeEstado_ = "Reclamando victoria por desconexion...";
+                }
+                cambiarEstado(EstadoAplicacion::EnPartida);
+            } else if (accion == AccionMenuPausa::ChatBuenaSuerte) {
+                if (jugandoEnLineaLichess_) {
+                    oponenteLichess_.enviarMensajeChat("Buena suerte!");
+                    mensajeEstado_ = "Chat: Buena suerte!";
+                }
+                cambiarEstado(EstadoAplicacion::EnPartida);
+            } else if (accion == AccionMenuPausa::ChatBuenaPartida) {
+                if (jugandoEnLineaLichess_) {
+                    oponenteLichess_.enviarMensajeChat("Buena partida!");
+                    mensajeEstado_ = "Chat: Buena partida!";
+                }
+                cambiarEstado(EstadoAplicacion::EnPartida);
+            } else if (accion == AccionMenuPausa::ChatGracias) {
+                if (jugandoEnLineaLichess_) {
+                    oponenteLichess_.enviarMensajeChat("Gracias");
+                    mensajeEstado_ = "Chat: Gracias";
+                }
+                cambiarEstado(EstadoAplicacion::EnPartida);
             } else if (accion == AccionMenuPausa::GuardarPGN) {
                 if (jugandoEnLineaLichess_ && !oponenteLichess_.estaPartidaFinalizadaEnServidor()) {
                     mensajeEstado_ = "Fair Play: exportacion PGN disponible al finalizar en Lichess.";
@@ -1129,8 +1499,11 @@ void Aplicacion::procesarEntrada(const EstadoEntrada& entrada) {
                 if (jugandoEnLineaLichess_) {
                     oponenteLichess_.rendirseEnLinea();
                     oponenteLichess_.cancelarBusqueda();
+                    jugandoEnLineaLichess_          = false;
+                    configuracion_.esPartidaEnLinea = false;
                 } else if (jugandoLocalUds_) {
                     oponenteLocalUds_.cerrarConexion();
+                    jugandoLocalUds_ = false;
                 } else {
                     guardarAutoguardadoActual();
                 }
@@ -1241,15 +1614,26 @@ void Aplicacion::procesarEntradaModalFinPartida(const EstadoEntrada& entrada) {
         };
         accion = ACCIONES[estadoModales_.indiceFinPartidaSeleccionado];
     } else if (entrada.botonCancelar || entrada.botonSalir) {
-        cambiarEstado(EstadoAplicacion::MenuPrincipal);
+        if (jugandoEnLineaLichess_) {
+            oponenteLichess_.cancelarBusqueda();
+            jugandoEnLineaLichess_          = false;
+            configuracion_.esPartidaEnLinea = false;
+        }
+        solicitarTransicion(EstadoAplicacion::MenuPrincipal);
         return;
     }
 
     switch (accion) {
         case AccionModalFinPartida::Revancha:
             bancoDeAudio_.reproducirEfecto(EfectoSonido::ClicMenu);
-            if (jugandoContraBot_) iniciarPartidaContraBot(perfilBotActivo_, indiceBotActivo_);
-            else                   iniciarPartidaLocal();
+            if (jugandoEnLineaLichess_) {
+                oponenteLichess_.cancelarBusqueda();
+                jugandoEnLineaLichess_          = false;
+                configuracion_.esPartidaEnLinea = false;
+                solicitarTransicion(EstadoAplicacion::Conectividad);
+            } else if (jugandoArcade_)  iniciarPartidaArcade(ultimaConfigArcade_);
+            else if (jugandoContraBot_) iniciarPartidaContraBot(perfilBotActivo_, indiceBotActivo_, ultimaPreferenciaColor_);
+            else                        iniciarPartidaLocal();
             break;
         case AccionModalFinPartida::AnalizarPartida:
             // Regla estricta de Fair Play: en Lichess solo analizar si el servidor ya cerro la partida
@@ -1258,12 +1642,25 @@ void Aplicacion::procesarEntradaModalFinPartida(const EstadoEntrada& entrada) {
                 bancoDeAudio_.reproducirEfecto(EfectoSonido::MovimientoInvalido);
                 break;
             }
+            if (historial_.estaVacio()) {
+                mensajeEstado_ = "No hay jugadas registradas para analizar.";
+                bancoDeAudio_.reproducirEfecto(EfectoSonido::MovimientoInvalido);
+                break;
+            }
             bancoDeAudio_.reproducirEfecto(EfectoSonido::ClicMenu);
-            if (jugadorNegras_) jugadorNegras_->cancelarBusqueda();
+            estadoModales_.mostrarModalFinPartida = false;
+            if (jugadorBlancas_) jugadorBlancas_->cancelarBusqueda();
+            if (jugadorNegras_)  jugadorNegras_->cancelarBusqueda();
+            // Detener limpiamente ambos hilos de Lichess y sus handles CURL* sin desmontar
+            // socInit/curl_global_init a mitad de sesion (evita crash de socExit en 3DS real).
+            if (jugandoEnLineaLichess_) {
+                oponenteLichess_.detenerPartidaActiva();
+                jugandoEnLineaLichess_ = false;
+            }
             configuracion_.esPartidaEnLinea = false; // Ya finalizo: habilita analisis post-partida
             analizador_.analizarHistorial(historial_, "Analisis de tu partida", true);
             estadoRetornoAnalisis_ = EstadoAplicacion::MenuPrincipal;
-            cambiarEstado(EstadoAplicacion::Analisis);
+            solicitarTransicion(EstadoAplicacion::Analisis);
             break;
         case AccionModalFinPartida::GuardarPGN:
             bancoDeAudio_.reproducirEfecto(EfectoSonido::ClicMenu);
@@ -1271,7 +1668,12 @@ void Aplicacion::procesarEntradaModalFinPartida(const EstadoEntrada& entrada) {
             break;
         case AccionModalFinPartida::Reiniciar:
             bancoDeAudio_.reproducirEfecto(EfectoSonido::ClicMenu);
-            cambiarEstado(EstadoAplicacion::MenuPrincipal);
+            if (jugandoEnLineaLichess_) {
+                oponenteLichess_.cancelarBusqueda();
+                jugandoEnLineaLichess_          = false;
+                configuracion_.esPartidaEnLinea = false;
+            }
+            solicitarTransicion(EstadoAplicacion::MenuPrincipal);
             break;
         default:
             break;
@@ -1287,7 +1689,7 @@ void Aplicacion::procesarEntradaPartida(const EstadoEntrada& entrada) {
         return;
     }
 
-    if (entrada.botonReiniciarPartida) {
+    if (entrada.botonReiniciarPartida && !jugandoEnLineaLichess_) {
         bancoDeAudio_.reproducirEfecto(EfectoSonido::ClicMenu);
         if (jugandoContraBot_) iniciarPartidaContraBot(perfilBotActivo_, indiceBotActivo_);
         else                   iniciarPartidaLocal();
@@ -1345,8 +1747,10 @@ void Aplicacion::procesarEntradaPartida(const EstadoEntrada& entrada) {
     }
 
     if (entrada.desplazamientoCursorX != 0 || entrada.desplazamientoCursorY != 0) {
-        int nuevaCol  = estadoVisual_.casillaCursor.columna + entrada.desplazamientoCursorX;
-        int nuevaFila = estadoVisual_.casillaCursor.fila + entrada.desplazamientoCursorY;
+        const int dx = estadoVisual_.tableroInvertido ? -entrada.desplazamientoCursorX : entrada.desplazamientoCursorX;
+        const int dy = estadoVisual_.tableroInvertido ? -entrada.desplazamientoCursorY : entrada.desplazamientoCursorY;
+        int nuevaCol  = estadoVisual_.casillaCursor.columna + dx;
+        int nuevaFila = estadoVisual_.casillaCursor.fila + dy;
         if (nuevaCol < 0)  nuevaCol = 0;
         if (nuevaCol > 7)  nuevaCol = 7;
         if (nuevaFila < 0) nuevaFila = 0;
@@ -1357,8 +1761,25 @@ void Aplicacion::procesarEntradaPartida(const EstadoEntrada& entrada) {
     if (entrada.botonCancelar) {
         estadoVisual_.casillaSeleccionada = Casilla{-1, -1};
         estadoVisual_.movimientosLegalesSeleccionados.limpiar();
+        estadoVisual_.variantes.objetivosDisparoRey.limpiar();
+        estadoVisual_.variantes.modoDisparoReyActivo = false;
         estadoVisual_.arrastre.activo = false;
         toquePendienteArrastre_       = false;
+        return;
+    }
+
+    // Boton tactil izquierdo (x=4..38, y=96..130) o [X] para alternar modo Disparo en Rey Armado
+    if (estadoVisual_.variantes.reyArmadoActivo &&
+        estadoVisual_.variantes.objetivosDisparoRey.cantidad > 0 &&
+        (entrada.botonAlternarInsignias ||
+         (entrada.toqueNuevo &&
+          entrada.posicionToqueX >= 4 && entrada.posicionToqueX <= 38 &&
+          entrada.posicionToqueY >= 96 && entrada.posicionToqueY <= 130))) {
+        estadoVisual_.variantes.modoDisparoReyActivo = !estadoVisual_.variantes.modoDisparoReyActivo;
+        bancoDeAudio_.reproducirEfecto(EfectoSonido::ClicMenu);
+        mensajeEstado_ = estadoVisual_.variantes.modoDisparoReyActivo
+                             ? "Modo Disparo ACTIVO: toca objetivo con reticula!"
+                             : "Modo Disparo apagado: movimiento normal del Rey.";
         return;
     }
 
@@ -1378,32 +1799,43 @@ void Aplicacion::procesarEntradaPartida(const EstadoEntrada& entrada) {
 void Aplicacion::procesarArrastreStylus(const EstadoEntrada& entrada) {
     const ColorPieza turnoActual = tablero_.obtenerTurnoActual();
 
+    // Si el tablero esta invertido (jugador con Negras), mapear la casilla tactil a su coordenada logica real
+    Casilla casillaLogica = entrada.casillaTocada;
+    if (estadoVisual_.tableroInvertido && casillaLogica.esValida()) {
+        casillaLogica = Casilla{static_cast<int8_t>(7 - casillaLogica.fila),
+                                static_cast<int8_t>(7 - casillaLogica.columna)};
+    }
+
     if (entrada.toqueNuevoEnTablero) {
-        estadoVisual_.casillaCursor = entrada.casillaTocada;
-        const Pieza& piezaTocada    = tablero_.obtenerPieza(entrada.casillaTocada);
+        estadoVisual_.casillaCursor = casillaLogica;
+        const Pieza& piezaTocada    = tablero_.obtenerPieza(casillaLogica);
 
         if (!piezaTocada.estaVacia() && piezaTocada.color == turnoActual) {
             toquePendienteArrastre_       = true;
-            casillaOrigenPosibleArrastre_ = entrada.casillaTocada;
+            casillaOrigenPosibleArrastre_ = casillaLogica;
             toqueInicialX_                = entrada.posicionToqueX;
             toqueInicialY_                = entrada.posicionToqueY;
             fotogramasToqueMantenido_     = 0;
 
-            estadoVisual_.casillaSeleccionada = entrada.casillaTocada;
+            estadoVisual_.casillaSeleccionada = casillaLogica;
             ValidadorReglas::generarMovimientosLegalesDesde(
                 tablero_,
-                entrada.casillaTocada,
+                casillaLogica,
                 estadoVisual_.movimientosLegalesSeleccionados
             );
             motorArcade_.agregarMovimientosExtra(
-                tablero_, entrada.casillaTocada, configuracion_,
+                tablero_, casillaLogica, configuracion_,
                 estadoVisual_.movimientosLegalesSeleccionados, estadoVisual_.variantes
             );
             bancoDeAudio_.reproducirEfecto(EfectoSonido::SeleccionarCasilla);
-            mensajeEstado_ = "Pieza seleccionada en " + entrada.casillaTocada.aNotacionAlgebraica() + ".";
+            if (estadoVisual_.variantes.objetivosDisparoRey.cantidad > 0) {
+                mensajeEstado_ = "Rey Armado: toca objetivo con reticula para disparar!";
+            } else {
+                mensajeEstado_ = "Pieza seleccionada en " + casillaLogica.aNotacionAlgebraica() + ".";
+            }
         } else {
             toquePendienteArrastre_ = false;
-            manejarInteraccionCasilla(entrada.casillaTocada, true);
+            manejarInteraccionCasilla(casillaLogica, true);
         }
         return;
     }
@@ -1426,8 +1858,8 @@ void Aplicacion::procesarArrastreStylus(const EstadoEntrada& entrada) {
         if (estadoVisual_.arrastre.activo) {
             estadoVisual_.arrastre.posicionX = static_cast<float>(entrada.posicionToqueX);
             estadoVisual_.arrastre.posicionY = static_cast<float>(entrada.posicionToqueY);
-            if (entrada.casillaTocada.esValida()) {
-                estadoVisual_.casillaCursor = entrada.casillaTocada;
+            if (casillaLogica.esValida()) {
+                estadoVisual_.casillaCursor = casillaLogica;
             }
         }
         return;
@@ -1436,7 +1868,7 @@ void Aplicacion::procesarArrastreStylus(const EstadoEntrada& entrada) {
     if (entrada.toqueSoltado) {
         if (estadoVisual_.arrastre.activo) {
             const Casilla origen  = estadoVisual_.arrastre.casillaOrigen;
-            const Casilla destino = entrada.casillaTocada;
+            const Casilla destino = casillaLogica;
             const Pieza   pieza   = estadoVisual_.arrastre.pieza;
 
             const float soltadoX = estadoVisual_.arrastre.posicionX - (Constantes::TAMANO_CASILLA_PX * 0.5f);
@@ -1455,7 +1887,7 @@ void Aplicacion::procesarArrastreStylus(const EstadoEntrada& entrada) {
             } else {
                 float origenX = 0.0f;
                 float origenY = 0.0f;
-                RenderizadorTablero::calcularCoordenadasCasilla(origen, origenX, origenY);
+                RenderizadorTablero::calcularCoordenadasCasilla(origen, origenX, origenY, estadoVisual_.tableroInvertido);
                 iniciarAnimacionPieza(pieza, origen, soltadoX, soltadoY, origenX, origenY);
                 if (destino != origen) {
                     bancoDeAudio_.reproducirEfecto(EfectoSonido::MovimientoInvalido);
@@ -1531,7 +1963,8 @@ void Aplicacion::intentarEnviarMovimientoHumano(const Movimiento& movimientoVali
         RenderizadorTablero::calcularCentroSeguroRadial(
             movimientoValidado.posicionDestino,
             estadoVisual_.selectorRadial.centroX,
-            estadoVisual_.selectorRadial.centroY
+            estadoVisual_.selectorRadial.centroY,
+            estadoVisual_.tableroInvertido
         );
         mensajeEstado_ = "Coronacion radial: elige Dama, Caballo, Torre o Alfil.";
         return;
@@ -1550,7 +1983,8 @@ void Aplicacion::intentarEnviarMovimientoHumano(const Movimiento& movimientoVali
 }
 
 void Aplicacion::procesarTurnoOponente() {
-    if (estadoActual_ != EstadoAplicacion::EnPartida) {
+    if (estadoActual_ != EstadoAplicacion::EnPartida ||
+        (estadoPartida_ != EstadoPartida::EnCurso && estadoPartida_ != EstadoPartida::Jaque)) {
         return;
     }
 
@@ -1566,7 +2000,7 @@ void Aplicacion::procesarTurnoOponente() {
             for (const auto& m : historial_.obtenerMovimientos()) {
                 listaUCI.push_back(m.aFormatoUCI());
             }
-            if (perfilBotActivo_.usarStockfish) {
+            if (botActualUsaStockfish_) {
                 static_cast<OponenteStockfish*>(oponente)->establecerHistorialUCI(listaUCI);
             } else {
                 static_cast<OponenteMotorPropio*>(oponente)->establecerHistorialUCI(listaUCI);
@@ -1579,9 +2013,10 @@ void Aplicacion::procesarTurnoOponente() {
     }
 
     if (oponente->tieneJugadaLista()) {
-        // Pausa natural minima de 300 ms para oponentes IA (evita que "teletransporten" la pieza)
+        // Pausa natural minima de 300 ms solo para bots locales (en Lichess aplicar al instante)
         constexpr uint64_t PAUSA_MINIMA_BOT_MS = 300ULL;
         if (!oponente->esHumanoLocal() &&
+            !jugandoEnLineaLichess_ &&
             (osGetTime() - tiempoInicioTurnoOponenteMs_) < PAUSA_MINIMA_BOT_MS) {
             return;
         }
@@ -1596,6 +2031,16 @@ void Aplicacion::procesarTurnoOponente() {
                 validado.coronacion = interpretado.coronacion;
             }
             ejecutarMovimientoValidado(validado);
+        } else if (!oponente->esHumanoLocal()) {
+            // Respaldo seguro para variantes (ej. si Stockfish propuso una captura suicida en Atomico)
+            ListaMovimientos legalesBot;
+            ValidadorReglas::generarTodosLosMovimientosLegales(tablero_, legalesBot);
+            for (std::size_t k = 0; k < legalesBot.cantidad; ++k) {
+                if (!motorArcade_.esCapturaSuicidaAtomica(tablero_, legalesBot.elementos[k], configuracion_)) {
+                    ejecutarMovimientoValidado(legalesBot.elementos[k]);
+                    break;
+                }
+            }
         }
     }
 }
@@ -1624,8 +2069,8 @@ void Aplicacion::ejecutarMovimientoValidado(const Movimiento& movimiento) {
     if ((proximoMovimientoConAnimacion_ || usarAnimacionOponente) && mensajeVariante.empty()) {
         float origenX = 0.0f, origenY = 0.0f;
         float destinoX = 0.0f, destinoY = 0.0f;
-        RenderizadorTablero::calcularCoordenadasCasilla(movimiento.posicionOrigen, origenX, origenY);
-        RenderizadorTablero::calcularCoordenadasCasilla(movimiento.posicionDestino, destinoX, destinoY);
+        RenderizadorTablero::calcularCoordenadasCasilla(movimiento.posicionOrigen, origenX, origenY, estadoVisual_.tableroInvertido);
+        RenderizadorTablero::calcularCoordenadasCasilla(movimiento.posicionDestino, destinoX, destinoY, estadoVisual_.tableroInvertido);
 
         Pieza piezaAnimada = tablero_.obtenerPieza(movimiento.posicionDestino);
         if (piezaAnimada.estaVacia()) {
@@ -1661,12 +2106,22 @@ void Aplicacion::ejecutarMovimientoValidado(const Movimiento& movimiento) {
     estadoVisual_.ultimoMovimiento = movimientoRegistrado;
 
     estadoPartida_ = motorArcade_.evaluarEstadoPartida(tablero_, configuracion_);
-    if ((estadoPartida_ == EstadoPartida::EnCurso || estadoPartida_ == EstadoPartida::Jaque) &&
-        !configuracion_.tieneMutadoresActivos() &&
-        registrarYVerificarTripleRepeticion()) {
+    if (jugandoEnLineaLichess_) {
+        // En partidas de Lichess el servidor es la autoridad de tablas (repeticion, 50 jugadas,
+        // ahogado o acuerdo): evita falsos positivos locales tras el primer movimiento.
+        if (estadoPartida_ == EstadoPartida::TablasAcuerdo ||
+            estadoPartida_ == EstadoPartida::TablasAhogado) {
+            estadoPartida_ = ValidadorReglas::reyEstaEnJaque(tablero_, tablero_.obtenerTurnoActual())
+                                 ? EstadoPartida::Jaque
+                                 : EstadoPartida::EnCurso;
+        }
+    } else if ((estadoPartida_ == EstadoPartida::EnCurso || estadoPartida_ == EstadoPartida::Jaque) &&
+               !configuracion_.tieneMutadoresActivos() &&
+               registrarYVerificarTripleRepeticion()) {
         estadoPartida_ = EstadoPartida::TablasAcuerdo;
     }
-    motorArcade_.actualizarEstadoVisual(tablero_, configuracion_, estadoVisual_.variantes);
+    motorArcade_.actualizarEstadoVisual(tablero_, configuracion_, estadoVisual_.variantes,
+                                        jugandoContraBot_ ? colorJugadorHumano_ : ColorPieza::Ninguno);
     actualizarEstadoVisualJaque();
 
     const EfectoSonido efectoBase = movimiento.esEnroque
@@ -1685,7 +2140,7 @@ void Aplicacion::ejecutarMovimientoValidado(const Movimiento& movimiento) {
         }
         guardarAutoguardadoActual();
         mensajeEstado_ = !mensajeVariante.empty() ? mensajeVariante : ("Jugada " + movimiento.aFormatoUCI() + " - JAQUE!");
-        if (!configuracion_.esPartidaEnLinea && configuracion_.modoNieblaDeGuerra) {
+        if (!configuracion_.esPartidaEnLinea && configuracion_.modoNieblaDeGuerra && !jugandoContraBot_) {
             cambiarEstado(EstadoAplicacion::PrivacidadNiebla);
         }
     } else if (estadoPartida_ == EstadoPartida::JaqueMateBlancasGanan ||
@@ -1706,7 +2161,7 @@ void Aplicacion::ejecutarMovimientoValidado(const Movimiento& movimiento) {
                              ? mensajeVariante
                              : (!dialogoBot.empty() ? dialogoBot : ("Ultima jugada: " + movimiento.aFormatoUCI()));
         // En Niebla de Guerra local, pasar por la pantalla de privacidad (cierre de tapa o Listo)
-        if (!configuracion_.esPartidaEnLinea && configuracion_.modoNieblaDeGuerra) {
+        if (!configuracion_.esPartidaEnLinea && configuracion_.modoNieblaDeGuerra && !jugandoContraBot_) {
             cambiarEstado(EstadoAplicacion::PrivacidadNiebla);
         }
     }

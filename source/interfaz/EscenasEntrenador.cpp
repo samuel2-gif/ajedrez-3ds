@@ -101,14 +101,31 @@ const char* nombreClasificacion(ClasificacionJugada clasif) {
     switch (clasif) {
         case ClasificacionJugada::Brillante:     return "Brillante (!!)";
         case ClasificacionJugada::Genial:        return "Genial (!)";
-        case ClasificacionJugada::Mejor:         return "Mejor jugada";
+        case ClasificacionJugada::Mejor:         return "Mejor";
         case ClasificacionJugada::Excelente:     return "Excelente";
         case ClasificacionJugada::Bueno:         return "Buena";
-        case ClasificacionJugada::Libro:         return "Libro de apertura";
+        case ClasificacionJugada::Libro:         return "Libro";
+        case ClasificacionJugada::Forzada:       return "Forzada";
         case ClasificacionJugada::Imprecision:   return "Imprecision (?!)";
         case ClasificacionJugada::Error:         return "Error (?)";
-        case ClasificacionJugada::ErrorGarrafal: return "Error garrafal (?\?)";
+        case ClasificacionJugada::ErrorGarrafal: return "Blunder (?\?)";
         default:                                 return "Inicio";
+    }
+}
+
+uint32_t colorFondoClasificacion(ClasificacionJugada clasif) {
+    switch (clasif) {
+        case ClasificacionJugada::Brillante:     return C2D_Color32( 22, 142, 168, 240);
+        case ClasificacionJugada::Genial:        return C2D_Color32( 46, 118, 206, 240);
+        case ClasificacionJugada::Mejor:         return C2D_Color32( 42, 146,  72, 240);
+        case ClasificacionJugada::Excelente:     return C2D_Color32( 66, 152,  82, 240);
+        case ClasificacionJugada::Bueno:         return C2D_Color32( 78, 128,  98, 240);
+        case ClasificacionJugada::Libro:         return C2D_Color32(142, 102,  52, 240);
+        case ClasificacionJugada::Forzada:       return C2D_Color32(104, 118, 134, 240);
+        case ClasificacionJugada::Imprecision:   return C2D_Color32(178, 144,  38, 240);
+        case ClasificacionJugada::Error:         return C2D_Color32(198, 104,  36, 240);
+        case ClasificacionJugada::ErrorGarrafal: return C2D_Color32(182,  44,  44, 240);
+        default:                                 return C2D_Color32( 62,  52,  42, 240);
     }
 }
 
@@ -236,12 +253,19 @@ AccionSelectorBot EscenasEntrenador::actualizarSelectorBot(const EstadoEntrada& 
                 reprodujoClic            = true;
             }
         }
-        // Botones Volver (x=16..136, y=200..228) y Jugar (x=152..304, y=200..228)
-        if (enRect(px, py, 16.0f, 200.0f, 120.0f, 28.0f)) {
+        // Botones inferiores: Volver (x=12..90), Color (x=96..212), Jugar (x=218..308)
+        if (enRect(px, py, 12.0f, 200.0f, 78.0f, 28.0f)) {
             reprodujoClic = true;
             return AccionSelectorBot::VolverAlMenu;
         }
-        if (enRect(px, py, 152.0f, 200.0f, 152.0f, 28.0f)) {
+        if (enRect(px, py, 96.0f, 200.0f, 116.0f, 28.0f)) {
+            preferenciaColorBot_ = static_cast<PreferenciaColorJugador>(
+                (static_cast<int>(preferenciaColorBot_) + 1) % 3
+            );
+            reprodujoClic = true;
+            return AccionSelectorBot::Ninguna;
+        }
+        if (enRect(px, py, 218.0f, 200.0f, 90.0f, 28.0f)) {
             intentarJugar = true;
         }
     }
@@ -311,9 +335,15 @@ void EscenasEntrenador::dibujarSelectorBotSuperior(C2D_TextBuf buferTexto,
     }
 
     InterfazPantallas::dibujarTarjetaInfo(20.0f, 132.0f, 360.0f, 92.0f, 0.50f, gestorSprites);
-    InterfazPantallas::dibujarTextoEnvuelto(buferTexto, 36.0f, 142.0f, 328.0f, 0.52f, COLOR_TEXTO_DORADO, rival.dialogoInicio, 2, 20.0f, 0.70f);
-    dibujarTextoSimple(buferTexto, 36.0f, 192.0f, 0.46f, COLOR_TEXTO_SUAVE,
-                       "Toca un rival y pulsa Jugar (A) | B: Volver", 0.70f);
+    InterfazPantallas::dibujarTextoEnvuelto(buferTexto, 36.0f, 140.0f, 328.0f, 0.50f, COLOR_TEXTO_DORADO, rival.dialogoInicio, 2, 19.0f, 0.70f);
+    const char* txtColor = (preferenciaColorBot_ == PreferenciaColorJugador::Blancas)
+                               ? "Tu bando: BLANCAS (mueves primero)"
+                               : (preferenciaColorBot_ == PreferenciaColorJugador::Negras
+                                      ? "Tu bando: NEGRAS (el Bot abre primero)"
+                                      : "Tu bando: ALEATORIO (Blancas o Negras)");
+    dibujarTextoSimple(buferTexto, 36.0f, 182.0f, 0.45f, COLOR_TEXTO_EXITO, txtColor, 0.70f);
+    dibujarTextoSimple(buferTexto, 36.0f, 200.0f, 0.42f, COLOR_TEXTO_SUAVE,
+                       "Toca Color para cambiar bando | A: Jugar | B: Volver", 0.70f);
 }
 
 void EscenasEntrenador::dibujarSelectorBotInferior(C2D_TextBuf buferTexto,
@@ -374,19 +404,27 @@ void EscenasEntrenador::dibujarSelectorBotInferior(C2D_TextBuf buferTexto,
         }
     }
 
-    // Botones Volver y Jugar (texturizados)
-    InterfazPantallas::dibujarBotonTexturizado(16.0f, 200.0f, 120.0f, 28.0f, 0.40f, IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
-    dibujarTextoSimple(buferTexto, 54.0f, 206.0f, 0.45f, COLOR_TEXTO_CLARO, "Volver", 0.55f);
+    // Botones Volver, Color y Jugar (texturizados)
+    InterfazPantallas::dibujarBotonTexturizado(12.0f, 200.0f, 78.0f, 28.0f, 0.40f, IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
+    dibujarTextoSimple(buferTexto, 24.0f, 206.0f, 0.50f, COLOR_TEXTO_CLARO, "Volver", 0.55f);
+
+    const char* etiquetaColor = (preferenciaColorBot_ == PreferenciaColorJugador::Blancas)
+                                    ? "Col: Blancas"
+                                    : (preferenciaColorBot_ == PreferenciaColorJugador::Negras
+                                           ? "Col: Negras"
+                                           : "Col: Azar");
+    InterfazPantallas::dibujarBotonTexturizado(96.0f, 200.0f, 116.0f, 28.0f, 0.40f, IndiceSpriteUiHud::UiBotonActivo, gestorSprites);
+    dibujarTextoSimple(buferTexto, 106.0f, 206.0f, 0.48f, COLOR_TEXTO_DORADO, etiquetaColor, 0.55f);
 
     const bool puedeJugar = !listaActiva.empty() &&
                             indiceRivalSeleccionado_ < total &&
                             listaActiva[static_cast<std::size_t>(indiceRivalSeleccionado_)].desbloqueadoAhora;
     InterfazPantallas::dibujarBotonTexturizado(
-        152.0f, 200.0f, 152.0f, 28.0f, 0.40f,
+        218.0f, 200.0f, 90.0f, 28.0f, 0.40f,
         puedeJugar ? IndiceSpriteUiHud::UiBotonVerde : IndiceSpriteUiHud::UiBotonBloqueado,
         gestorSprites
     );
-    dibujarTextoSimple(buferTexto, 198.0f, 206.0f, 0.46f, COLOR_TEXTO_CLARO, "Jugar", 0.55f);
+    dibujarTextoSimple(buferTexto, 238.0f, 206.0f, 0.52f, COLOR_TEXTO_CLARO, "Jugar", 0.55f);
 }
 
 // ============================================================================
@@ -402,15 +440,7 @@ AccionEscenaAnalisis EscenasEntrenador::actualizarAnalisis(const EstadoEntrada& 
         return AccionEscenaAnalisis::Volver;
     }
 
-    if (analizador.estaAnalizando()) {
-        if (entrada.toqueNuevo && enRect(entrada.posicionToqueX, entrada.posicionToqueY, 96.0f, 152.0f, 128.0f, 34.0f)) {
-            analizador.cancelarAnalisis();
-            return AccionEscenaAnalisis::Volver;
-        }
-        return AccionEscenaAnalisis::Ninguna;
-    }
-
-    // Navegacion con D-Pad
+    // Navegacion inmediata en modo Streaming (incluso mientras el hilo sigue evaluando)
     if (entrada.desplazamientoCursorX < 0) { analizador.jugadaAnterior();  return AccionEscenaAnalisis::SonidoClic; }
     if (entrada.desplazamientoCursorX > 0) { analizador.jugadaSiguiente(); return AccionEscenaAnalisis::SonidoClic; }
 
@@ -423,15 +453,20 @@ AccionEscenaAnalisis EscenasEntrenador::actualizarAnalisis(const EstadoEntrada& 
         if (cstick.dx >  45) { analizador.jugadaSiguiente(); cooldownCstick_ = 10; return AccionEscenaAnalisis::SonidoClic; }
     }
 
-    // Botones tactiles de reproduccion en la barra lateral derecha (x=280..314)
+    // Botones tactiles texturizados de reproduccion en la barra lateral derecha (x=276..316)
     if (entrada.toqueNuevo) {
         const uint16_t px = entrada.posicionToqueX;
         const uint16_t py = entrada.posicionToqueY;
-        if (enRect(px, py, 280.0f, 16.0f, 34.0f, 34.0f))  { analizador.irAlInicio();      return AccionEscenaAnalisis::SonidoClic; }
-        if (enRect(px, py, 280.0f, 58.0f, 34.0f, 34.0f))  { analizador.jugadaAnterior();  return AccionEscenaAnalisis::SonidoClic; }
-        if (enRect(px, py, 280.0f, 100.0f, 34.0f, 34.0f)) { analizador.jugadaSiguiente(); return AccionEscenaAnalisis::SonidoClic; }
-        if (enRect(px, py, 280.0f, 142.0f, 34.0f, 34.0f)) { analizador.irAlFinal();       return AccionEscenaAnalisis::SonidoClic; }
-        if (enRect(px, py, 280.0f, 190.0f, 34.0f, 34.0f)) { return AccionEscenaAnalisis::Volver; }
+        if (enRect(px, py, 276.0f,  14.0f, 40.0f, 36.0f)) { analizador.irAlInicio();      return AccionEscenaAnalisis::SonidoClic; }
+        if (enRect(px, py, 276.0f,  56.0f, 40.0f, 36.0f)) { analizador.jugadaAnterior();  return AccionEscenaAnalisis::SonidoClic; }
+        if (enRect(px, py, 276.0f,  98.0f, 40.0f, 36.0f)) { analizador.jugadaSiguiente(); return AccionEscenaAnalisis::SonidoClic; }
+        if (enRect(px, py, 276.0f, 140.0f, 40.0f, 36.0f)) { analizador.irAlFinal();       return AccionEscenaAnalisis::SonidoClic; }
+        if (enRect(px, py, 276.0f, 186.0f, 40.0f, 40.0f)) {
+            if (analizador.estaAnalizando()) {
+                analizador.cancelarAnalisis();
+            }
+            return AccionEscenaAnalisis::Volver;
+        }
     }
 
     return AccionEscenaAnalisis::Ninguna;
@@ -440,42 +475,37 @@ AccionEscenaAnalisis EscenasEntrenador::actualizarAnalisis(const EstadoEntrada& 
 void EscenasEntrenador::dibujarAnalisisSuperior(C2D_TextBuf buferTexto,
                                                 const GestorDeSprites& gestorSprites,
                                                 const AnalizadorPartida& analizador) {
-    C2D_DrawRectSolid(0.0f, 0.0f, 0.05f, 400.0f, 240.0f, COLOR_FONDO);
+    InterfazPantallas::dibujarPanelSuperiorDecorado(0.0f, 0.0f, 400.0f, 240.0f, 0.10f, gestorSprites);
 
-    if (analizador.estaAnalizando()) {
-        std::size_t actual = 0;
-        std::size_t total  = 1;
-        analizador.obtenerProgreso(actual, total);
-        const float fraccion = (total > 0) ? (static_cast<float>(actual) / static_cast<float>(total)) : 0.0f;
+    const bool            enCurso = analizador.estaAnalizando();
+    const PasoAnalisis    paso    = analizador.obtenerPasoActualCopia();
+    const ResumenAnalisis resumen = analizador.obtenerResumenAnalisisCopia();
 
-        InterfazPantallas::dibujarPanelNineSlice(42.0f, 46.0f, 316.0f, 148.0f, 0.35f, gestorSprites);
-        InterfazPantallas::dibujarCajaInterior(54.0f, 58.0f, 292.0f, 124.0f, 0.45f);
-        dibujarTextoSimple(buferTexto, 66.0f, 66.0f, 0.54f, COLOR_TEXTO_DORADO, "Analizando partida...", 0.70f);
-        InterfazPantallas::dibujarTextoEnvuelto(buferTexto, 66.0f, 94.0f, 268.0f, 0.41f, COLOR_TEXTO_CLARO,
-                                                "Stockfish 11 evalua en segundo plano (60 FPS).", 1, 16.0f, 0.70f);
+    // Barra vertical de evaluacion en el borde izquierdo (se actualiza en vivo conforme llegan resultados)
+    AnalizadorPartida::dibujarBarraEvaluacion(10.0f, 12.0f, 18.0f, 216.0f, 0.45f,
+                                              paso.evaluado ? paso.evaluacionCentipeones : 0);
+    dibujarMarco(10.0f, 12.0f, 18.0f, 216.0f, 1.5f, 0.50f, COLOR_BORDE_DORADO);
 
-        char progresoTxt[64];
-        std::snprintf(progresoTxt, sizeof(progresoTxt), "Jugada %u de %u",
-                      static_cast<unsigned>(actual), static_cast<unsigned>(total));
-        dibujarTextoSimple(buferTexto, 66.0f, 120.0f, 0.44f, COLOR_TEXTO_CLARO, progresoTxt, 0.70f);
+    // Fila superior: tarjetas de precision de Blancas y Negras (actualizadas en vivo)
+    InterfazPantallas::dibujarTarjetaInfo(36.0f, 12.0f, 172.0f, 48.0f, 0.30f, gestorSprites);
+    dibujarTextoSimple(buferTexto, 48.0f, 18.0f, 0.44f, COLOR_TEXTO_SUAVE, "BLANCAS", 0.65f);
+    char accB[24];
+    std::snprintf(accB, sizeof(accB), "%.1f%%", static_cast<double>(resumen.precisionBlancas));
+    dibujarTextoSimple(buferTexto, 122.0f, 24.0f, 0.62f, COLOR_TEXTO_EXITO, accB, 0.65f);
 
-        C2D_DrawRectSolid(66.0f, 146.0f, 0.55f, 268.0f, 18.0f, COLOR_BOTON_OSCURO);
-        C2D_DrawRectSolid(68.0f, 148.0f, 0.60f, 264.0f * fraccion, 14.0f, COLOR_BOTON_VERDE);
-        return;
-    }
+    InterfazPantallas::dibujarTarjetaInfo(214.0f, 12.0f, 174.0f, 48.0f, 0.30f, gestorSprites);
+    dibujarTextoSimple(buferTexto, 226.0f, 18.0f, 0.44f, COLOR_TEXTO_SUAVE, "NEGRAS", 0.65f);
+    char accN[24];
+    std::snprintf(accN, sizeof(accN), "%.1f%%", static_cast<double>(resumen.precisionNegras));
+    dibujarTextoSimple(buferTexto, 298.0f, 24.0f, 0.62f, COLOR_TEXTO_DORADO, accN, 0.65f);
 
-    const PasoAnalisis& paso = analizador.obtenerPasoActual();
-
-    // Barra vertical de evaluacion en el borde izquierdo (geometria directa, cero VRAM)
-    AnalizadorPartida::dibujarBarraEvaluacion(12.0f, 16.0f, 20.0f, 208.0f, 0.50f, paso.evaluacionCentipeones);
-    dibujarMarco(12.0f, 16.0f, 20.0f, 208.0f, 1.5f, 0.55f, COLOR_BORDE_DORADO);
-
-    InterfazPantallas::dibujarPanelNineSlice(42.0f, 16.0f, 344.0f, 208.0f, 0.35f, gestorSprites);
-    InterfazPantallas::dibujarCajaInterior(52.0f, 26.0f, 324.0f, 188.0f, 0.45f);
-    dibujarTextoSimple(buferTexto, 62.0f, 32.0f, 0.52f, COLOR_TEXTO_DORADO, analizador.obtenerTituloPartida().c_str(), 0.70f);
+    // Tarjeta central: evaluacion, etiqueta con color e insignia, y mejor jugada
+    InterfazPantallas::dibujarTarjetaInfo(36.0f, 66.0f, 352.0f, 114.0f, 0.30f, gestorSprites);
 
     char textoEval[24];
-    if (paso.jugadasParaMate > 0) {
+    if (!paso.evaluado) {
+        std::snprintf(textoEval, sizeof(textoEval), "...");
+    } else if (paso.jugadasParaMate > 0) {
         std::snprintf(textoEval, sizeof(textoEval), "M%d", paso.jugadasParaMate);
     } else if (paso.jugadasParaMate < 0) {
         std::snprintf(textoEval, sizeof(textoEval), "-M%d", -paso.jugadasParaMate);
@@ -483,76 +513,130 @@ void EscenasEntrenador::dibujarAnalisisSuperior(C2D_TextBuf buferTexto,
         std::snprintf(textoEval, sizeof(textoEval), "%+.2f", static_cast<float>(paso.evaluacionCentipeones) / 100.0f);
     }
 
+    const std::size_t totalJugadas = (analizador.obtenerTotalPasos() > 0) ? (analizador.obtenerTotalPasos() - 1) : 0;
     char lineaPaso[80];
-    std::snprintf(lineaPaso, sizeof(lineaPaso), "Jugada %u / %u  |  Eval: %s",
+    std::snprintf(lineaPaso, sizeof(lineaPaso), "Jugada %u / %u   |   Eval: %s",
                   static_cast<unsigned>(analizador.obtenerIndiceActual()),
-                  static_cast<unsigned>(analizador.obtenerTotalPasos() > 0 ? analizador.obtenerTotalPasos() - 1 : 0),
+                  static_cast<unsigned>(totalJugadas),
                   textoEval);
-    dibujarTextoSimple(buferTexto, 62.0f, 60.0f, 0.45f, COLOR_TEXTO_CLARO, lineaPaso, 0.70f);
+    dibujarTextoSimple(buferTexto, 48.0f, 74.0f, 0.48f, COLOR_TEXTO_DORADO, lineaPaso, 0.65f);
 
-    char lineaJugada[80];
-    std::snprintf(lineaJugada, sizeof(lineaJugada), "Jugada: %s  ->  %s",
-                  paso.movimientoJugado.esValido() ? paso.movimientoJugado.aFormatoUCI().c_str() : "--",
-                  nombreClasificacion(paso.clasificacion));
-    dibujarTextoSimple(buferTexto, 62.0f, 88.0f, 0.44f, COLOR_TEXTO_CLARO, lineaJugada, 0.70f);
-
-    char lineaMejor[80];
-    std::snprintf(lineaMejor, sizeof(lineaMejor), "Mejor sugerida (flecha): %s",
-                  paso.mejorJugadaSugerida.esValido() ? paso.mejorJugadaSugerida.aFormatoUCI().c_str() : "--");
-    dibujarTextoSimple(buferTexto, 62.0f, 114.0f, 0.43f, COLOR_TEXTO_EXITO, lineaMejor, 0.70f);
-
-    if (!paso.nombreApertura.empty()) {
-        std::string textoAp = "Apertura: " + paso.nombreApertura;
-        InterfazPantallas::dibujarTextoEnvuelto(buferTexto, 62.0f, 140.0f, 304.0f, 0.41f, COLOR_TEXTO_DORADO, textoAp.c_str(), 1, 16.0f, 0.70f);
+    // Indicador discreto de progreso mientras analiza
+    if (enCurso) {
+        std::size_t actualProg = 0;
+        std::size_t totalProg  = 1;
+        analizador.obtenerProgreso(actualProg, totalProg);
+        char badgeProg[36];
+        std::snprintf(badgeProg, sizeof(badgeProg), "Analiz. %u/%u",
+                      static_cast<unsigned>(actualProg), static_cast<unsigned>(totalProg));
+        C2D_DrawRectSolid(280.0f, 71.0f, 0.48f, 100.0f, 19.0f, C2D_Color32(28, 86, 116, 235));
+        dibujarMarco(280.0f, 71.0f, 100.0f, 19.0f, 1.0f, 0.52f, COLOR_BORDE_DORADO);
+        dibujarTextoSimple(buferTexto, 286.0f, 74.0f, 0.38f, COLOR_TEXTO_CLARO, badgeProg, 0.65f);
     }
 
-    dibujarTextoSimple(buferTexto, 62.0f, 170.0f, 0.38f, COLOR_TEXTO_SUAVE,
-                       "Errores (?\?) guardados en Diario de Errores.", 0.70f);
-    dibujarTextoSimple(buferTexto, 62.0f, 192.0f, 0.37f, COLOR_TEXTO_SUAVE,
-                       "D-Pad / C-Stick / Tactil: navegar | B: Volver", 0.70f);
+    // Pildora de color para la etiqueta de clasificacion + icono de insignias.t3x
+    const uint32_t colorPill = paso.evaluado
+                                   ? colorFondoClasificacion(paso.clasificacion)
+                                   : C2D_Color32(58, 62, 74, 240);
+    C2D_DrawRectSolid(48.0f, 98.0f, 0.45f, 184.0f, 24.0f, colorPill);
+    dibujarMarco(48.0f, 98.0f, 184.0f, 24.0f, 1.0f, 0.50f, COLOR_BORDE_DORADO);
+
+    float textoClasifX = 56.0f;
+    if (paso.evaluado && paso.clasificacion != ClasificacionJugada::Ninguna && gestorSprites.estaCargado()) {
+        C2D_Image imgInsignia = gestorSprites.obtenerImagenInsignia(paso.clasificacion);
+        if (imgInsignia.subtex != nullptr) {
+            const float esc = 16.0f / static_cast<float>(imgInsignia.subtex->width > 0 ? imgInsignia.subtex->width : 16);
+            C2D_DrawImageAt(imgInsignia, 54.0f, 102.0f, 0.55f, nullptr, esc, esc);
+            textoClasifX = 76.0f;
+        }
+    }
+    dibujarTextoSimple(buferTexto, textoClasifX, 102.0f, 0.46f, COLOR_TEXTO_CLARO,
+                       paso.evaluado ? nombreClasificacion(paso.clasificacion) : "Evaluando...", 0.65f);
+
+    char txtJug[32];
+    std::snprintf(txtJug, sizeof(txtJug), "Jug: %s",
+                  paso.movimientoJugado.esValido() ? paso.movimientoJugado.aFormatoUCI().c_str() : "--");
+    dibujarTextoSimple(buferTexto, 242.0f, 102.0f, 0.48f, COLOR_TEXTO_CLARO, txtJug, 0.65f);
+
+    char lineaMejor[80];
+    if (paso.evaluado) {
+        std::snprintf(lineaMejor, sizeof(lineaMejor), "Mejor (flecha): %s  |  Acc: %.0f%%",
+                      paso.mejorJugadaSugerida.esValido() ? paso.mejorJugadaSugerida.aFormatoUCI().c_str() : "--",
+                      static_cast<double>(paso.precisionJugada));
+    } else {
+        std::snprintf(lineaMejor, sizeof(lineaMejor), "Esperando evaluacion en segundo plano...");
+    }
+    dibujarTextoSimple(buferTexto, 48.0f, 128.0f, 0.46f, COLOR_TEXTO_EXITO, lineaMejor, 0.65f);
+
+    char lineaInfo[96];
+    if (paso.evaluado && !paso.nombreApertura.empty()) {
+        std::snprintf(lineaInfo, sizeof(lineaInfo), "Apertura: %.42s", paso.nombreApertura.c_str());
+        dibujarTextoSimple(buferTexto, 48.0f, 152.0f, 0.44f, COLOR_TEXTO_DORADO, lineaInfo, 0.65f);
+    } else if (paso.evaluado) {
+        const double perdidaMostrada = (paso.deltaWin > 0.0) ? paso.deltaWin : 0.0;
+        std::snprintf(lineaInfo, sizeof(lineaInfo), "Perdida Win%%: %.1f%%  |  %.24s",
+                      perdidaMostrada, analizador.obtenerTituloPartida().c_str());
+        dibujarTextoSimple(buferTexto, 48.0f, 152.0f, 0.44f, COLOR_TEXTO_SUAVE, lineaInfo, 0.65f);
+    } else {
+        std::snprintf(lineaInfo, sizeof(lineaInfo), "Puedes navegar libremente | B: Salir");
+        dibujarTextoSimple(buferTexto, 48.0f, 152.0f, 0.44f, COLOR_TEXTO_SUAVE, lineaInfo, 0.65f);
+    }
+
+    // Tarjeta inferior: conteo global de etiquetas + temporizador / estado
+    InterfazPantallas::dibujarTarjetaInfo(36.0f, 186.0f, 352.0f, 42.0f, 0.30f, gestorSprites);
+    char lineaResumen[96];
+    std::snprintf(lineaResumen, sizeof(lineaResumen), "!! %d   Mej %d   ?! %d   ? %d   ?\? %d",
+                  resumen.brillantes,
+                  resumen.mejores + resumen.excelentes,
+                  resumen.imprecisiones,
+                  resumen.errores,
+                  resumen.erroresGarrafales);
+    dibujarTextoSimple(buferTexto, 48.0f, 191.0f, 0.44f, COLOR_TEXTO_CLARO, lineaResumen, 0.65f);
+
+    char lineaPie[96];
+    if (enCurso) {
+        std::size_t actualProg = 0;
+        std::size_t totalProg  = 1;
+        analizador.obtenerProgreso(actualProg, totalProg);
+        std::snprintf(lineaPie, sizeof(lineaPie), "Analizando %u/%u...  |  D-Pad  |  B: Cancelar",
+                      static_cast<unsigned>(actualProg), static_cast<unsigned>(totalProg));
+    } else {
+        std::snprintf(lineaPie, sizeof(lineaPie), "Listo  |  D-Pad / C-Stick  |  B: Salir");
+    }
+    dibujarTextoSimple(buferTexto, 48.0f, 209.0f, 0.40f, COLOR_TEXTO_SUAVE, lineaPie, 0.65f);
 }
 
 void EscenasEntrenador::dibujarAnalisisInferior(C2D_TextBuf buferTexto,
                                                 const GestorDeSprites& gestorSprites,
                                                 const AnalizadorPartida& analizador,
                                                 const ConfiguracionPartida& configuracion) {
-    C2D_DrawRectSolid(0.0f, 0.0f, 0.05f, 320.0f, 240.0f, COLOR_FONDO);
+    InterfazPantallas::dibujarPanelSuperiorDecorado(0.0f, 0.0f, 320.0f, 240.0f, 0.05f, gestorSprites);
 
-    if (analizador.estaAnalizando()) {
-        InterfazPantallas::dibujarPanelNineSlice(28.0f, 64.0f, 264.0f, 134.0f, 0.35f, gestorSprites);
-        InterfazPantallas::dibujarCajaInterior(38.0f, 74.0f, 244.0f, 114.0f, 0.45f);
-        dibujarTextoSimple(buferTexto, 52.0f, 84.0f, 0.48f, COLOR_TEXTO_DORADO, "Procesando jugadas...", 0.70f);
-        dibujarTextoSimple(buferTexto, 44.0f, 112.0f, 0.38f, COLOR_TEXTO_CLARO,
-                           "Puedes cancelar en cualquier momento.", 0.70f);
-        C2D_DrawRectSolid(96.0f, 152.0f, 0.55f, 128.0f, 34.0f, COLOR_BOTON_OSCURO);
-        dibujarMarco(96.0f, 152.0f, 128.0f, 34.0f, 2.0f, 0.60f, COLOR_BORDE_DORADO);
-        dibujarTextoSimple(buferTexto, 126.0f, 160.0f, 0.48f, COLOR_TEXTO_CLARO, "Cancelar", 0.70f);
-        return;
-    }
-
-    const PasoAnalisis& paso = analizador.obtenerPasoActual();
+    const PasoAnalisis paso = analizador.obtenerPasoActualCopia();
     EstadoVisualTablero visualAnalisis;
     visualAnalisis.ultimoMovimiento = paso.movimientoJugado;
     visualAnalisis.casillaCursor    = Casilla{-1, -1};
 
     // En analisis post-partida offline mostramos las insignias de calidad (respetando Fair Play si online)
     ConfiguracionPartida configAnalisis = configuracion;
-    if (!configAnalisis.esPartidaEnLinea) {
+    if (!configAnalisis.esPartidaEnLinea && paso.evaluado) {
         configAnalisis.insigniasCalidadSolicitadas = true;
     }
 
     // Barra vertical compacta a la izquierda del tablero
-    AnalizadorPartida::dibujarBarraEvaluacion(12.0f, 8.0f, 14.0f, 224.0f, 0.40f, paso.evaluacionCentipeones);
+    AnalizadorPartida::dibujarBarraEvaluacion(8.0f, 8.0f, 14.0f, 224.0f, 0.40f,
+                                              paso.evaluado ? paso.evaluacionCentipeones : 0);
+    dibujarMarco(8.0f, 8.0f, 14.0f, 224.0f, 1.0f, 0.45f, COLOR_BORDE_DORADO);
 
     // Tablero con insignias en Capa 4
     renderizadorTablero_.dibujar(paso.tableroResultante, gestorSprites, visualAnalisis, configAnalisis, lienzoVacio_);
 
-    // Flecha vectorial de mejor jugada sobre el tablero (solo si no es partida online activa)
-    if (!configAnalisis.esPartidaEnLinea && paso.mejorJugadaSugerida.esValido()) {
+    // Flecha vectorial de mejor jugada sobre el tablero (solo si ya fue evaluada y no es online)
+    if (!configAnalisis.esPartidaEnLinea && paso.evaluado && paso.mejorJugadaSugerida.esValido()) {
         AnalizadorPartida::dibujarFlechaMejorJugada(paso.mejorJugadaSugerida, 0.84f);
     }
 
-    // Controles tactiles de reproduccion (|<, <, >, >| de ui_hud.t3x) + Volver
+    // Controles tactiles texturizados 16-bit de reproduccion (|<, <, >, >| de ui_hud.t3x) + Salir
     constexpr IndiceSpriteUiHud ICONOS[4] = {
         IndiceSpriteUiHud::IconoInicioPartida,
         IndiceSpriteUiHud::IconoJugadaAnterior,
@@ -560,16 +644,19 @@ void EscenasEntrenador::dibujarAnalisisInferior(C2D_TextBuf buferTexto,
         IndiceSpriteUiHud::IconoFinPartida
     };
     for (int i = 0; i < 4; ++i) {
-        const float by = 16.0f + i * 42.0f;
-        C2D_DrawRectSolid(280.0f, by, 0.35f, 34.0f, 34.0f, COLOR_BOTON_OSCURO);
-        dibujarMarco(280.0f, by, 34.0f, 34.0f, 1.5f, 0.40f, COLOR_BORDE_DORADO);
+        const float by = 14.0f + i * 42.0f;
+        InterfazPantallas::dibujarBotonTexturizado(
+            276.0f, by, 40.0f, 36.0f, 0.35f, IndiceSpriteUiHud::UiBotonOscuro, gestorSprites
+        );
         if (gestorSprites.tieneHojaUiHud()) {
-            C2D_DrawImageAt(gestorSprites.obtenerImagenUiHud(ICONOS[i]), 289.0f, by + 9.0f, 0.50f);
+            C2D_DrawImageAt(gestorSprites.obtenerImagenUiHud(ICONOS[i]), 288.0f, by + 10.0f, 0.50f);
         }
     }
 
-    C2D_DrawRectSolid(280.0f, 190.0f, 0.35f, 34.0f, 34.0f, COLOR_TARJETA_ACTIVA);
-    dibujarTextoSimple(buferTexto, 285.0f, 200.0f, 0.32f, COLOR_TEXTO_CLARO, "Salir", 0.55f);
+    InterfazPantallas::dibujarBotonTexturizado(
+        276.0f, 186.0f, 40.0f, 40.0f, 0.35f, IndiceSpriteUiHud::UiBotonActivo, gestorSprites
+    );
+    dibujarTextoSimple(buferTexto, 281.0f, 198.0f, 0.42f, COLOR_TEXTO_CLARO, "Salir", 0.55f);
 }
 
 // ============================================================================

@@ -133,7 +133,7 @@ void MotorVariantesArcade::agregarMovimientosExtra(const Tablero& tablero,
         }
     }
 
-    // 2. Modo Rey Armado: disparo tactico en linea recta/diagonal a distancia 1..2 con cartuchos
+    // 2. Modo Rey Armado: disparo tactico en linea recta/diagonal a distancia 1..3 con cartuchos
     if (configuracion.mutadorReyConArma && pieza.tipo == TipoPieza::Rey) {
         const int cartuchos = (pieza.color == ColorPieza::Blancas) ? cartuchosBlancas_ : cartuchosNegras_;
         if (cartuchos > 0) {
@@ -147,15 +147,29 @@ void MotorVariantesArcade::agregarMovimientosExtra(const Tablero& tablero,
                     const int dc = std::abs(c - origen.columna);
                     const bool enLinea = (df == 0 || dc == 0 || df == dc);
                     const int distMax  = (df > dc) ? df : dc;
-                    if (enLinea && distMax == 2 && lineaDespejadaHasta(tablero, origen, Casilla{static_cast<int8_t>(f), static_cast<int8_t>(c)})) {
+                    const Casilla casDest{static_cast<int8_t>(f), static_cast<int8_t>(c)};
+                    if (enLinea && distMax >= 1 && distMax <= 3 && lineaDespejadaHasta(tablero, origen, casDest)) {
                         Movimiento disparo;
                         disparo.posicionOrigen  = origen;
-                        disparo.posicionDestino = Casilla{static_cast<int8_t>(f), static_cast<int8_t>(c)};
+                        disparo.posicionDestino = casDest;
                         disparo.esCaptura       = true;
-                        listaSalida.agregar(disparo);
+                        bool yaEnLista = false;
+                        for (std::size_t i = 0; i < listaSalida.cantidad; ++i) {
+                            if (listaSalida.elementos[i].posicionDestino == casDest) {
+                                yaEnLista = true;
+                                break;
+                            }
+                        }
+                        if (!yaEnLista) {
+                            listaSalida.agregar(disparo);
+                        }
                         estadoVisual.objetivosDisparoRey.agregar(disparo);
                     }
                 }
+            }
+            // Activar modo disparo automaticamente si hay objetivos a tiro con cartuchos
+            if (estadoVisual.objetivosDisparoRey.cantidad > 0) {
+                estadoVisual.modoDisparoReyActivo = true;
             }
         }
     }
@@ -164,7 +178,8 @@ void MotorVariantesArcade::agregarMovimientosExtra(const Tablero& tablero,
 bool MotorVariantesArcade::esDisparoReyArmado(const Tablero& tablero,
                                               Casilla origen,
                                               Casilla destino,
-                                              const ConfiguracionPartida& configuracion) const {
+                                              const ConfiguracionPartida& configuracion,
+                                              bool permitirDistanciaUno) const {
     if (configuracion.esPartidaEnLinea || !configuracion.mutadorReyConArma) {
         return false;
     }
@@ -183,7 +198,34 @@ bool MotorVariantesArcade::esDisparoReyArmado(const Tablero& tablero,
     const int df = std::abs(destino.fila - origen.fila);
     const int dc = std::abs(destino.columna - origen.columna);
     const int distMax = (df > dc) ? df : dc;
-    return (df == 0 || dc == 0 || df == dc) && distMax == 2 && lineaDespejadaHasta(tablero, origen, destino);
+    const int distMin = permitirDistanciaUno ? 1 : 2;
+    return (df == 0 || dc == 0 || df == dc) && distMax >= distMin && distMax <= 3 &&
+           lineaDespejadaHasta(tablero, origen, destino);
+}
+
+bool MotorVariantesArcade::esCapturaSuicidaAtomica(const Tablero& tablero,
+                                                   const Movimiento& movimiento,
+                                                   const ConfiguracionPartida& configuracion) const {
+    if (configuracion.esPartidaEnLinea || !configuracion.modoAjedrezAtomico) {
+        return false;
+    }
+    const Pieza& piezaDestino = tablero.obtenerPieza(movimiento.posicionDestino);
+    const bool esCaptura = movimiento.esCaptura || movimiento.esCapturaAlPaso || !piezaDestino.estaVacia();
+    if (!esCaptura) {
+        return false;
+    }
+    const Pieza& piezaOrigen = tablero.obtenerPieza(movimiento.posicionOrigen);
+    // El Rey nunca puede capturar en Ajedrez Atomico (se autodestruiria en la explosion)
+    if (piezaOrigen.tipo == TipoPieza::Rey) {
+        return true;
+    }
+    const Casilla reyPropio = tablero.encontrarRey(piezaOrigen.color);
+    if (!reyPropio.esValida()) {
+        return false;
+    }
+    const int df = std::abs(reyPropio.fila - movimiento.posicionDestino.fila);
+    const int dc = std::abs(reyPropio.columna - movimiento.posicionDestino.columna);
+    return (df <= 1 && dc <= 1);
 }
 
 std::string MotorVariantesArcade::aplicarMovimientoConVariante(Tablero& tablero,
@@ -199,11 +241,15 @@ std::string MotorVariantesArcade::aplicarMovimientoConVariante(Tablero& tablero,
         return "";
     }
 
-    // 1. Disparo de Rey Armado (destruye a distancia 2 sin mover al Rey)
-    if (esDisparoReyArmado(tablero, movimiento.posicionOrigen, movimiento.posicionDestino, configuracion)) {
+    // 1. Disparo de Rey Armado (destruye a distancia 1..3 sin mover al Rey)
+    if (esDisparoReyArmado(tablero, movimiento.posicionOrigen, movimiento.posicionDestino,
+                           configuracion, estadoVisual.modoDisparoReyActivo)) {
         tablero.establecerPieza(movimiento.posicionDestino, Pieza{});
         if (bandoActual == ColorPieza::Blancas) --cartuchosBlancas_;
         else --cartuchosNegras_;
+        estadoVisual.modoDisparoReyActivo = false;
+        estadoVisual.framesFogonazoRey    = 14;
+        estadoVisual.casillaDisparoRey    = movimiento.posicionOrigen;
         // Pasar el turno manteniendo el Rey en su casilla sin revocar enroque
         tablero.pasarTurnoSinMover();
         return "Disparo del Rey Armado en " + movimiento.posicionDestino.aNotacionAlgebraica() + "!";
@@ -240,11 +286,13 @@ std::string MotorVariantesArcade::aplicarMovimientoConVariante(Tablero& tablero,
     // Aplicar movimiento estandar
     tablero.aplicarMovimiento(movimiento);
 
-    // 4. Modo Ajedrez Atomico: detonacion 3x3 en capturas (elimina todo salvo peones)
-    if (configuracion.modoAjedrezAtomico && (movimiento.esCaptura || !piezaDestino.estaVacia())) {
+    // 4. Modo Ajedrez Atomico: detonacion 3x3 en capturas (elimina pieza que captura, capturada y no-peones adyacentes)
+    if (configuracion.modoAjedrezAtomico &&
+        (movimiento.esCaptura || movimiento.esCapturaAlPaso || !piezaDestino.estaVacia())) {
         tablero.establecerPieza(movimiento.posicionDestino, Pieza{});
         for (int df = -1; df <= 1; ++df) {
             for (int dc = -1; dc <= 1; ++dc) {
+                if (df == 0 && dc == 0) continue;
                 const int nf = movimiento.posicionDestino.fila + df;
                 const int nc = movimiento.posicionDestino.columna + dc;
                 if (nf < 0 || nf >= 8 || nc < 0 || nc >= 8) continue;
@@ -257,7 +305,7 @@ std::string MotorVariantesArcade::aplicarMovimientoConVariante(Tablero& tablero,
         estadoVisual.explosionAtomica.activa          = true;
         estadoVisual.explosionAtomica.casillaCentro   = movimiento.posicionDestino;
         estadoVisual.explosionAtomica.fotogramaActual = 0;
-        return "BOOM! Detonacion atomica en " + movimiento.posicionDestino.aNotacionAlgebraica() + "!";
+        return "BOOM! Detonacion atomica 3x3 en " + movimiento.posicionDestino.aNotacionAlgebraica() + "!";
     }
 
     return "";
@@ -307,31 +355,46 @@ EstadoPartida MotorVariantesArcade::evaluarEstadoPartida(const Tablero& tablero,
 
 void MotorVariantesArcade::calcularVisibilidadNiebla(const Tablero& tablero,
                                                      ColorPieza bando,
-                                                     std::array<std::array<bool, 8>, 8>& salida) {
+                                                     std::array<std::array<bool, 8>, 8>& salidaVisible,
+                                                     std::array<std::array<bool, 8>, 8>& salidaAmenaza) {
     for (int f = 0; f < 8; ++f) {
         for (int c = 0; c < 8; ++c) {
-            salida[f][c] = false;
+            salidaVisible[f][c] = false;
+            salidaAmenaza[f][c] = false;
         }
     }
 
-    Tablero copiaConTurno = tablero;
-    ListaMovimientos destinos;
-
+    // Nueva regla: SOLO se ven claramente las casillas ocupadas por tus propias piezas
     for (int f = 0; f < 8; ++f) {
         for (int c = 0; c < 8; ++c) {
             const Pieza& pieza = tablero.obtenerPieza(f, c);
             if (!pieza.estaVacia() && pieza.color == bando) {
-                salida[f][c] = true;
-                // Si el turno coincide, revelar tambien todas las casillas alcanzables legalmente
-                if (tablero.obtenerTurnoActual() == bando) {
-                    ValidadorReglas::generarMovimientosLegalesDesde(
-                        copiaConTurno, Casilla{static_cast<int8_t>(f), static_cast<int8_t>(c)}, destinos
-                    );
-                    for (std::size_t i = 0; i < destinos.cantidad; ++i) {
-                        const Casilla d = destinos.elementos[i].posicionDestino;
-                        if (d.esValida()) {
-                            salida[d.fila][d.columna] = true;
-                        }
+                salidaVisible[f][c] = true;
+            }
+        }
+    }
+
+    // Nube roja de amenaza/captura: casilla bajo niebla donde una pieza propia puede capturar legalmente este turno
+    if (tablero.obtenerTurnoActual() == bando) {
+        ListaMovimientos destinos;
+        for (int f = 0; f < 8; ++f) {
+            for (int c = 0; c < 8; ++c) {
+                const Pieza& pieza = tablero.obtenerPieza(f, c);
+                if (pieza.estaVacia() || pieza.color != bando) {
+                    continue;
+                }
+                ValidadorReglas::generarMovimientosLegalesDesde(
+                    tablero, Casilla{static_cast<int8_t>(f), static_cast<int8_t>(c)}, destinos
+                );
+                for (std::size_t i = 0; i < destinos.cantidad; ++i) {
+                    const Movimiento& m = destinos.elementos[i];
+                    const Casilla d = m.posicionDestino;
+                    if (!d.esValida() || salidaVisible[d.fila][d.columna]) {
+                        continue;
+                    }
+                    const Pieza& enDest = tablero.obtenerPieza(d);
+                    if (m.esCaptura || m.esCapturaAlPaso || (!enDest.estaVacia() && enDest.color != bando)) {
+                        salidaAmenaza[d.fila][d.columna] = true;
                     }
                 }
             }
@@ -341,7 +404,8 @@ void MotorVariantesArcade::calcularVisibilidadNiebla(const Tablero& tablero,
 
 void MotorVariantesArcade::actualizarEstadoVisual(const Tablero& tablero,
                                                   const ConfiguracionPartida& configuracion,
-                                                  EstadoVisualVariantes& estadoVisual) const {
+                                                  EstadoVisualVariantes& estadoVisual,
+                                                  ColorPieza perspectivaNieblaOpcional) const {
     estadoVisual.mostrarColinaCentral = (!configuracion.esPartidaEnLinea && configuracion.modoReyDeLaColina);
     estadoVisual.nieblaActiva         = (!configuracion.esPartidaEnLinea && configuracion.modoNieblaDeGuerra);
     estadoVisual.reyArmadoActivo      = (!configuracion.esPartidaEnLinea && configuracion.mutadorReyConArma);
@@ -349,11 +413,21 @@ void MotorVariantesArcade::actualizarEstadoVisual(const Tablero& tablero,
     estadoVisual.cartuchosNegras      = cartuchosNegras_;
 
     if (estadoVisual.nieblaActiva) {
-        calcularVisibilidadNiebla(tablero, tablero.obtenerTurnoActual(), estadoVisual.casillaVisibleNiebla);
+        const ColorPieza bandoVis = (perspectivaNieblaOpcional != ColorPieza::Ninguno)
+                                        ? perspectivaNieblaOpcional
+                                        : tablero.obtenerTurnoActual();
+        calcularVisibilidadNiebla(tablero, bandoVis, estadoVisual.casillaVisibleNiebla, estadoVisual.casillaAmenazaNiebla);
     }
 }
 
 void MotorVariantesArcade::actualizarAnimaciones(EstadoVisualVariantes& estadoVisual) {
+    if (estadoVisual.nieblaActiva) {
+        // 24 frames continuos avanzando 1 frame cada 4 fotogramas a 60 FPS (~15 FPS)
+        estadoVisual.fotogramaNiebla = (estadoVisual.fotogramaNiebla + 1) % 96;
+    }
+    if (estadoVisual.framesFogonazoRey > 0) {
+        --estadoVisual.framesFogonazoRey;
+    }
     if (!estadoVisual.explosionAtomica.activa) {
         return;
     }

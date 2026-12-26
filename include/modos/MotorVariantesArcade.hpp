@@ -25,10 +25,15 @@ struct AnimacionExplosionAtomica {
 struct EstadoVisualVariantes {
     bool                                  nieblaActiva           = false;
     std::array<std::array<bool, 8>, 8>    casillaVisibleNiebla{};
+    std::array<std::array<bool, 8>, 8>    casillaAmenazaNiebla{}; // Nube roja: captura legal bajo niebla
     bool                                  mostrarColinaCentral   = false;
     bool                                  reyArmadoActivo        = false;
+    bool                                  modoDisparoReyActivo   = false;
     int                                   cartuchosBlancas       = 0;
     int                                   cartuchosNegras        = 0;
+    int                                   fotogramaNiebla        = 0; // Animacion suave de nubes (0..3)
+    int                                   framesFogonazoRey      = 0; // Fogonazo breve al disparar en Rey Armado
+    Casilla                               casillaDisparoRey      = {-1, -1};
     ListaMovimientos                      objetivosDisparoRey;
     AnimacionExplosionAtomica             explosionAtomica;
 };
@@ -72,7 +77,15 @@ public:
     bool esDisparoReyArmado(const Tablero& tablero,
                             Casilla origen,
                             Casilla destino,
-                            const ConfiguracionPartida& configuracion) const;
+                            const ConfiguracionPartida& configuracion,
+                            bool permitirDistanciaUno = false) const;
+
+    /**
+     * @brief Indica si una captura en Ajedrez Atomico haria explotar al propio Rey (jugada ilegal).
+     */
+    bool esCapturaSuicidaAtomica(const Tablero& tablero,
+                                 const Movimiento& movimiento,
+                                 const ConfiguracionPartida& configuracion) const;
 
     /**
      * @brief Aplica una jugada considerando reglas arcade (Peon Escudo, Rey Armado, Ajedrez Atomico).
@@ -94,7 +107,8 @@ public:
      */
     void actualizarEstadoVisual(const Tablero& tablero,
                                 const ConfiguracionPartida& configuracion,
-                                EstadoVisualVariantes& estadoVisual) const;
+                                EstadoVisualVariantes& estadoVisual,
+                                ColorPieza perspectivaNieblaOpcional = ColorPieza::Ninguno) const;
 
     /**
      * @brief Avanza la animacion de explosion atomica en cada fotograma a 60 FPS.
@@ -107,7 +121,8 @@ private:
     static bool esCasillaColina(Casilla casilla);
     static void calcularVisibilidadNiebla(const Tablero& tablero,
                                           ColorPieza bando,
-                                          std::array<std::array<bool, 8>, 8>& salida);
+                                          std::array<std::array<bool, 8>, 8>& salidaVisible,
+                                          std::array<std::array<bool, 8>, 8>& salidaAmenaza);
 
     int cartuchosBlancas_     = 2;
     int cartuchosNegras_      = 2;

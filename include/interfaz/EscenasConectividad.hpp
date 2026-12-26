@@ -77,7 +77,13 @@ private:
 
     SubpantallaConectividad        subpantalla_        = SubpantallaConectividad::HubPrincipal;
     int                            indiceHub_          = 0; // 0: Lichess, 1: UDS, 2: StreetPass, 3: QR, 4: Volver
-    int                            indiceRitmoLichess_ = 0; // 0..3
+    int                            pestanaLichess_     = 0; // 0: Buscar, 1: Vs IA, 2: Amigo/Activa
+    int                            indiceRitmoLichess_ = 0; // 0..8 (10+0..30+20, 1d, 3d, 7d)
+    bool                           lichessPorPuntos_   = false;
+    int                            varianteLichess_    = 0; // 0: Estandar, 1: Colina, 2: Horda, 3: Atomico
+    int                            nivelIALichess_     = 1; // 1..8
+    int                            colorIALichess_     = 0; // 0: Aleatorio, 1: Blancas, 2: Negras
+    int                            ritmoIALichess_     = 1; // 0: 5+0, 1: 10+0, 2: 15+10
     bool                           modoLoginLichess_   = false;
     std::vector<TarjetaStreetPass> tarjetasStreetPass_;
     int                            indiceTarjetaSP_   = 0;

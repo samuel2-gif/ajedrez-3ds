@@ -56,6 +56,11 @@ struct InformacionHUD {
     bool                  mostrarRetratoBot            = false;
     IndiceSpritePersonaje avatarBot                    = IndiceSpritePersonaje::RivalElo1;
     const C2D_Image*      retratoOponentePersonalizado = nullptr;
+    std::size_t           totalJugadas                 = 0;
+    ColorPieza            colorJugadorHumano           = ColorPieza::Ninguno; // Ninguno = 2 humanos
+    bool                  esPartidaLichess             = false;
+    const char*           lineaTuLichess               = "";
+    const char*           lineaRivalLichess            = "";
 };
 
 /**
@@ -200,13 +205,13 @@ private:
                                  const EstadoModalesUI& estadoModales,
                                  const LienzoDeTinta& lienzoDeTinta);
 
-    void dibujarBarraControlesConGlifos(const GestorDeSprites& gestorSprites);
+    void dibujarBarraControlesConGlifos(const GestorDeSprites& gestorSprites, bool modoLichess = false);
     void dibujarBarraLateralTinta(const GestorDeSprites& gestorSprites,
                                   bool modoTintaActivo,
                                   const LienzoDeTinta& lienzoDeTinta);
 
     void dibujarModalFinPartida(const GestorDeSprites& gestorSprites,
-                                EstadoPartida estadoPartida,
+                                const InformacionHUD& informacionHud,
                                 int indiceSeleccionado);
 
     void dibujarTexto(float posicionX,

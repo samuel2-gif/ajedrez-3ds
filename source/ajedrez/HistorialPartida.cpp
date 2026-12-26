@@ -67,9 +67,9 @@ bool HistorialPartida::guardarEnTarjetaSD(const std::string& nombreArchivo,
     }
 
     std::string contenidoPGN = generarTextoPGN(nombreBlancas, nombreNegras, resultado);
-    std::fwrite(contenidoPGN.data(), 1, contenidoPGN.size(), archivo);
-    std::fclose(archivo);
-    return true;
+    const std::size_t escritos = std::fwrite(contenidoPGN.data(), 1, contenidoPGN.size(), archivo);
+    const int errClose = std::fclose(archivo);
+    return (escritos == contenidoPGN.size() && errClose == 0);
 }
 
 } // namespace Ajedrez3DS

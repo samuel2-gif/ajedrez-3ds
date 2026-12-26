@@ -62,7 +62,24 @@ enum class AccionMenuPausa : uint8_t {
     ReiniciarPartida,
     GuardarPGN,
     AbrirAjustes,
-    SalirAlMenu
+    AbrirManualArcade,
+    SalirAlMenu,
+    RechazarTablasLichess,
+    AbortarPartidaLichess,
+    ReclamarVictoriaLichess,
+    ChatBuenaSuerte,
+    ChatBuenaPartida,
+    ChatGracias
+};
+
+/**
+ * @brief Estado dinamico del menu de Pausa durante una partida online de Lichess.
+ */
+struct ContextoPausaLichess {
+    bool activo             = false;
+    bool puedeAbortar       = false; // Primeros 2 movimientos (<= 2)
+    bool rivalOfrecioTablas = false;
+    bool rivalDesconectado  = false;
 };
 
 enum class AccionPantallaAjustes : uint8_t {
@@ -84,6 +101,14 @@ public:
     void reiniciarNavegacion();
     void prepararPantallaAjustes(const AjustesUsuario& ajustesActuales);
     void actualizarAnimacionFondo();
+
+    // --- PANTALLA_TITULO (EscenaTitulo dedicada de bienvenida) ---
+    bool actualizarPantallaTitulo(const EstadoEntrada& entrada);
+    void dibujarPantallaTituloSuperior(C2D_TextBuf buferTexto,
+                                       const GestorDeSprites& gestorSprites,
+                                       bool esNew3DS);
+    void dibujarPantallaTituloInferior(C2D_TextBuf buferTexto,
+                                       const GestorDeSprites& gestorSprites);
 
     // --- MENU_PRINCIPAL ---
     AccionMenuPrincipal actualizarMenuPrincipal(const EstadoEntrada& entrada,
@@ -109,10 +134,15 @@ public:
                                       const OpcionesInicioPartida& opciones);
 
     // --- PAUSA (overlay sobre la pantalla tactil de partida) ---
-    AccionMenuPausa actualizarPausa(const EstadoEntrada& entrada, bool& reprodujoClic);
+    AccionMenuPausa actualizarPausa(const EstadoEntrada& entrada,
+                                    bool& reprodujoClic,
+                                    bool mostrarManualArcade = false,
+                                    const ContextoPausaLichess& ctxLichess = {});
     void dibujarOverlayPausa(C2D_TextBuf buferTexto,
                              const GestorDeSprites& gestorSprites,
-                             bool esPartidaEnLinea = false);
+                             bool esPartidaEnLinea = false,
+                             bool mostrarManualArcade = false,
+                             const ContextoPausaLichess& ctxLichess = {});
 
     // --- AJUSTES ---
     AccionPantallaAjustes actualizarAjustes(const EstadoEntrada& entrada,
@@ -128,6 +158,10 @@ public:
 
 private:
     void dibujarFondoMaderaDesplazable(const GestorDeSprites& gestorSprites, float ancho, float alto);
+    void dibujarFondoAjedrezAnimado(const GestorDeSprites& gestorSprites,
+                                     float ancho,
+                                     float alto,
+                                     bool incluirSiluetasGigantes);
     void dibujarTextoSimple(C2D_TextBuf buferTexto,
                             float x,
                             float y,
@@ -137,6 +171,7 @@ private:
                             float profundidadZ = 0.90f);
 
     float desplazamientoFondo_       = 0.0f;
+    float fasePulsoTitulo_           = 0.0f;
 
     // Estado de MENU_PRINCIPAL
     int   indiceModoSeleccionado_    = 0; // 0..7

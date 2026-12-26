@@ -73,6 +73,9 @@ struct EstadoVisualTablero {
     // Modo Ajedrez a Ciegas (ocultar piezas o desvanecerlas tras 3 segundos)
     bool                  ocultarPiezasAjedrezACiegas = false;
 
+    // Perspectiva del tablero: false = Blancas abajo, true = Negras abajo (cuando el jugador elige Negras)
+    bool                  tableroInvertido            = false;
+
     // Estado visual de variantes Arcade, mutadores y paleta RGB personalizada
     EstadoVisualVariantes variantes;
     PaletaTemaRGB         paletaActiva;
@@ -93,13 +96,19 @@ public:
     /**
      * @brief Convierte una casilla 8x8 en su esquina superior izquierda en pixeles (320x240).
      */
-    static void calcularCoordenadasCasilla(Casilla casilla, float& salidaX, float& salidaY);
+    static void calcularCoordenadasCasilla(Casilla casilla,
+                                           float& salidaX,
+                                           float& salidaY,
+                                           bool invertido = false);
 
     /**
      * @brief Calcula un centro seguro dentro de la pantalla tactil (320x240)
      *        para desplegar el menu radial sin que los 4 sectores se salgan del borde.
      */
-    static void calcularCentroSeguroRadial(Casilla casillaCoronacion, float& centroX, float& centroY);
+    static void calcularCentroSeguroRadial(Casilla casillaCoronacion,
+                                           float& centroX,
+                                           float& centroY,
+                                           bool invertido = false);
 
     /**
      * @brief Dibuja un espejo tactico compacto del tablero en la pantalla superior (Entrenador).
@@ -151,7 +160,8 @@ private:
                                   const GestorDeSprites& gestorSprites) const;
 
     void dibujarEfectosGlobalesVariantes(const EstadoVisualVariantes& variantes,
-                                         const GestorDeSprites& gestorSprites) const;
+                                         const GestorDeSprites& gestorSprites,
+                                         bool invertido) const;
 
     void dibujarInsigniaAnalisis(const EstadoVisualTablero& estadoVisual,
                                  const GestorDeSprites& gestorSprites,

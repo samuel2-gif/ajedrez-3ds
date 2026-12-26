@@ -151,9 +151,9 @@ void OponenteMotorPropio::establecerHistorialUCI(const std::vector<std::string>&
 std::vector<PerfilRivalBot> OponenteMotorPropio::obtenerCatalogoRivales() {
     std::vector<PerfilRivalBot> lista;
 
-    // 5 rivales principales de la Escalera ELO (Nivel 1: Motor Propio; Niveles 2-5: Stockfish 11 calibrado)
+    // 5 rivales principales de la Escalera ELO (Nivel 1: Motor Propio 2-ply; Niveles 2-5: Stockfish 11 calibrado)
     lista.push_back(PerfilRivalBot{
-        "Aprendiz Verde", 650, EstiloPersonalidadIA::Tramposo, 1,
+        "Aprendiz Verde", 650, EstiloPersonalidadIA::Tramposo, 2,
         IndiceSpritePersonaje::RivalElo1,
         "A ver si caes en mis trucos!",
         "Uau! Esa jugada brillante (!!) me sorprendio.",
@@ -166,7 +166,7 @@ std::vector<PerfilRivalBot> OponenteMotorPropio::obtenerCatalogoRivales() {
         "A toda velocidad hacia tu rey!",
         "Impacto directo! Jugada brillante (!!).",
         "Baja la guardia y te alcanzo (?\?).",
-        "Stockfish Nv.3", true, true, 3
+        "Stockfish Nv.4", true, true, 4
     });
     lista.push_back(PerfilRivalBot{
         "Mago Tactico", 1450, EstiloPersonalidadIA::Posicional, 3,
@@ -174,7 +174,7 @@ std::vector<PerfilRivalBot> OponenteMotorPropio::obtenerCatalogoRivales() {
         "La magia del centro decide la partida.",
         "Hechizo roto... jugada brillante (!!)!",
         "Un desliz tactico (?\?), excelente oportunidad.",
-        "Stockfish Nv.7", true, true, 7
+        "Stockfish Nv.8", true, true, 8
     });
     lista.push_back(PerfilRivalBot{
         "Estratega Real", 1850, EstiloPersonalidadIA::Equilibrado, 4,
@@ -182,7 +182,7 @@ std::vector<PerfilRivalBot> OponenteMotorPropio::obtenerCatalogoRivales() {
         "Que gane la mejor tactica.",
         "Precision magistral (!!).",
         "Esa imprecision (?\?) puede costarte la partida.",
-        "Stockfish Nv.13", true, true, 13
+        "Stockfish Nv.14", true, true, 14
     });
     lista.push_back(PerfilRivalBot{
         "Rey Veterano", 2500, EstiloPersonalidadIA::Agresivo, 5,
@@ -200,7 +200,7 @@ std::vector<PerfilRivalBot> OponenteMotorPropio::obtenerCatalogoRivales() {
         "Conozco tus aperturas favoritas...",
         "Incluso yo no vi esa brillantez (!!)!",
         "Siempre cometes ese fallo (?\?)...",
-        "Libro + SF11", true, true, 9
+        "Libro + SF11", true, true, 10
     });
 
     // Rivales especiales por horario y calendario del sistema 3DS (todos usando Stockfish 11)
@@ -220,7 +220,7 @@ std::vector<PerfilRivalBot> OponenteMotorPropio::obtenerCatalogoRivales() {
         "El silencio de la noche agudiza la mente.",
         "Deslumbrante en la oscuridad (!!).",
         "El sueno te jugo una mala pasada (?\?).",
-        "22:00-05:00", esNocturno, true, 10
+        "22:00-05:00", esNocturno, true, 11
     });
     lista.push_back(PerfilRivalBot{
         "Rival de Fin de Sem.", 1500, EstiloPersonalidadIA::Tramposo, 3,
@@ -228,7 +228,7 @@ std::vector<PerfilRivalBot> OponenteMotorPropio::obtenerCatalogoRivales() {
         "Partida relajada de fin de semana!",
         "Gran jugada de torneo (!!)!",
         "Ups, error de domingo (?\?).",
-        "Sab/Dom", esFinDeSemana, true, 8
+        "Sab/Dom", esFinDeSemana, true, 9
     });
     lista.push_back(PerfilRivalBot{
         "Invitado Diciembre", 2050, EstiloPersonalidadIA::Equilibrado, 4,
@@ -236,7 +236,7 @@ std::vector<PerfilRivalBot> OponenteMotorPropio::obtenerCatalogoRivales() {
         "Felices fiestas sobre el tablero!",
         "Un regalo brillante (!!)!",
         "Carbon tactico en esa casilla (?\?).",
-        "Solo Diciembre", esDiciembre, true, 15
+        "Solo Diciembre", esDiciembre, true, 16
     });
 
     return lista;

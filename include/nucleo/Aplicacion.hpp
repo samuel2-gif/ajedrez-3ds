@@ -38,10 +38,12 @@ namespace Ajedrez3DS {
  * @brief Maquina de estados completa de Ajedrez 3DS (Pasos 1, 2 y 3).
  */
 enum class EstadoAplicacion : uint8_t {
-    MenuPrincipal = 0,
+    PantallaTitulo = 0,
+    MenuPrincipal,
     ConfigPartida,
     SelectorBot,
     SelectorArcade,
+    ManualArcade,
     Conectividad,
     Personalizar,
     EnPartida,
@@ -52,6 +54,12 @@ enum class EstadoAplicacion : uint8_t {
     Ajustes,
     Analisis,
     Entrenador
+};
+
+enum class FaseTransicion : uint8_t {
+    Ninguna = 0,
+    FundidoSalida,
+    FundidoEntrada
 };
 
 /**
@@ -70,10 +78,14 @@ private:
     void iniciarHiloAutosave();
     void detenerHiloAutosave();
     void cambiarEstado(EstadoAplicacion nuevoEstado);
+    void solicitarTransicion(EstadoAplicacion nuevoEstado);
+    void actualizarTransicion();
     void aplicarVolumenesActuales();
     void iniciarPartidaLocal();
-    void iniciarPartidaArcade();
-    void iniciarPartidaContraBot(const PerfilRivalBot& perfil, int indiceRival);
+    void iniciarPartidaArcade(const ConfigInicioArcade& configArcade);
+    void iniciarPartidaContraBot(const PerfilRivalBot& perfil,
+                                 int indiceRival,
+                                 PreferenciaColorJugador preferenciaColor = PreferenciaColorJugador::Blancas);
     void iniciarPartidaEnLineaLichess();
     void iniciarPartidaLocalUDS(bool comoAnfitrion);
     bool validarMovimientoConVariantes(Casilla origen, Casilla destino, Movimiento& validadoSalida) const;
@@ -116,9 +128,13 @@ private:
     bool             solicitudSalida_      = false;
     bool             mostrarMicroPerfilador_ = false;
     aptHookCookie    ganchoApt_{};
-    EstadoAplicacion estadoActual_         = EstadoAplicacion::MenuPrincipal;
-    EstadoAplicacion estadoRetornoAjustes_ = EstadoAplicacion::MenuPrincipal;
-    EstadoAplicacion estadoRetornoAnalisis_ = EstadoAplicacion::MenuPrincipal;
+    EstadoAplicacion estadoActual_              = EstadoAplicacion::PantallaTitulo;
+    EstadoAplicacion estadoRetornoAjustes_      = EstadoAplicacion::MenuPrincipal;
+    EstadoAplicacion estadoRetornoAnalisis_     = EstadoAplicacion::MenuPrincipal;
+    EstadoAplicacion estadoRetornoManualArcade_ = EstadoAplicacion::SelectorArcade;
+    FaseTransicion   faseTransicion_            = FaseTransicion::FundidoEntrada;
+    float            alfaTransicion_            = 1.0f;
+    EstadoAplicacion estadoPendienteTransicion_ = EstadoAplicacion::PantallaTitulo;
 
     // Preferencias, escenas, analizador, progreso y variantes arcade
     AjustesUsuario             ajustes_;
@@ -152,11 +168,16 @@ private:
     int incrementoSegundos_    = 0;
     int contadorFotogramasSeg_ = 0;
 
-    // Oponentes polimorficos (Blancas = Humano, Negras = Humano o Motor Local IA)
-    std::unique_ptr<OponenteHumano> jugadorBlancas_;
+    // Oponentes polimorficos (pueden ser Humano o Bot en cualquiera de los 2 bandos)
+    std::unique_ptr<IOponente>      jugadorBlancas_;
     std::unique_ptr<IOponente>      jugadorNegras_;
-    bool                            jugandoContraBot_ = false;
-    int                             indiceBotActivo_  = -1;
+    bool                            jugandoContraBot_       = false;
+    bool                            jugandoArcade_          = false;
+    bool                            botActualUsaStockfish_  = false;
+    ColorPieza                      colorJugadorHumano_     = ColorPieza::Ninguno;
+    PreferenciaColorJugador         ultimaPreferenciaColor_ = PreferenciaColorJugador::Blancas;
+    ConfigInicioArcade              ultimaConfigArcade_{};
+    int                             indiceBotActivo_        = -1;
     PerfilRivalBot                  perfilBotActivo_;
     BotPersonalizadoSD              botPersonalizadoActivo_;
     FotoBotPersonalizada            fotoBotEnPartida_;

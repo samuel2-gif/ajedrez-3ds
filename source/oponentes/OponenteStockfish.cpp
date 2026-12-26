@@ -82,13 +82,19 @@ void OponenteStockfish::establecerHistorialUCI(const std::vector<std::string>& h
 Movimiento OponenteStockfish::evaluarPosicionParaAnalisis(const Tablero& tablero,
                                                           int& evaluacionBlancasSalida,
                                                           bool esNew3DS,
-                                                          int* jugadasParaMateSalida) {
+                                                          int* jugadasParaMateSalida,
+                                                          uint64_t* nodosBuscadosSalida) {
     PuenteStockfish::inicializarUnaVez(esNew3DS);
-    const int tiempoMs = esNew3DS ? 120 : 65;
-    const int profMax  = esNew3DS ? 7 : 5;
+    // Capa 2 del Analizador: presupuesto fijo de nodos (HCE clasico, Hash caliente)
+    // con tope de seguridad movetime=150 ms.
+    // - New 3DS: 15,000 nodos | Old 3DS: 8,000 nodos
+    const uint64_t limiteNodos = esNew3DS ? 15000ULL : 8000ULL;
+    const int      tiempoMs    = 150;
+    const int      profMax     = 0;
 
     const std::string mejorUCI = PuenteStockfish::buscarMejorJugada(
-        tablero.obtenerNotacionFEN(), 20, tiempoMs, profMax, evaluacionBlancasSalida, jugadasParaMateSalida
+        tablero.obtenerNotacionFEN(), 20, tiempoMs, profMax, evaluacionBlancasSalida,
+        jugadasParaMateSalida, limiteNodos, nodosBuscadosSalida
     );
 
     if (!mejorUCI.empty()) {
@@ -123,13 +129,30 @@ void OponenteStockfish::solicitarJugada(const std::string& notacionFen,
     svcGetThreadPriority(&prioMain, CUR_THREAD_HANDLE);
     const s32 prioHilo = esNew3DS_ ? (prioMain + 2) : (prioMain + 4);
 
-    constexpr std::size_t PILA_HILO_SF = 128 * 1024;
+    constexpr std::size_t PILA_HILO_SF = 256 * 1024;
+    const int nucleoObjetivo = esNew3DS_ ? 2 : 1;
     hiloBusqueda_ = threadCreate(&OponenteStockfish::funcionHiloStockfish,
                                  this,
                                  PILA_HILO_SF,
                                  prioHilo,
-                                 -2,
+                                 nucleoObjetivo,
                                  false);
+    if (hiloBusqueda_ == nullptr && esNew3DS_) {
+        hiloBusqueda_ = threadCreate(&OponenteStockfish::funcionHiloStockfish,
+                                     this,
+                                     PILA_HILO_SF,
+                                     prioHilo,
+                                     1,
+                                     false);
+    }
+    if (hiloBusqueda_ == nullptr) {
+        hiloBusqueda_ = threadCreate(&OponenteStockfish::funcionHiloStockfish,
+                                     this,
+                                     PILA_HILO_SF,
+                                     prioHilo,
+                                     -2,
+                                     false);
+    }
 
     if (hiloBusqueda_ == nullptr) {
         ejecutarBusquedaEnHilo();
@@ -147,17 +170,19 @@ void OponenteStockfish::calcularPresupuestoNivel(int skill, int& tiempoMsSalida,
     if (skill < 0) skill = 0;
     if (skill > 20) skill = 20;
 
+    // Presupuesto calibrado para MultiPV=4 (skill < 20) y MultiPV=1 (skill == 20):
+    // profMax siempre >= skill + 1 para que Skill::time_to_pick(1 + skill) pueda ejecutarse limpiamente.
     if (skill <= 4) {
-        tiempoMsSalida       = 120 + skill * 20;          // Principiante: 120..200 ms
-        profundidadMaxSalida = 4 + (skill / 2);           // profMax 4..6
+        tiempoMsSalida       = 220 + skill * 25;          // Principiante: 220..320 ms
+        profundidadMaxSalida = 5 + (skill / 2);           // profMax 5..7
     } else if (skill <= 11) {
-        tiempoMsSalida       = 250 + (skill - 5) * 33;    // Intermedio:   250..448 ms
-        profundidadMaxSalida = 8 + ((skill - 5) / 3);     // profMax 8..10
+        tiempoMsSalida       = 360 + (skill - 5) * 32;    // Intermedio:   360..552 ms
+        profundidadMaxSalida = skill + 2;                 // profMax 7..13
     } else if (skill <= 17) {
-        tiempoMsSalida       = 500 + (skill - 12) * 50;   // Avanzado:     500..750 ms
-        profundidadMaxSalida = 12;                        // profMax 12
+        tiempoMsSalida       = 600 + (skill - 12) * 50;   // Avanzado:     600..850 ms
+        profundidadMaxSalida = skill + 1;                 // profMax 13..18
     } else {
-        tiempoMsSalida       = 800 + (skill - 18) * 100;  // Gran Maestro: 800..1000 ms reales (osGetTime)
+        tiempoMsSalida       = 850 + (skill - 18) * 75;   // Gran Maestro: 850..1000 ms reales (osGetTime)
         profundidadMaxSalida = 0;                         // Sin tope artificial de profundidad (watchdog +250 ms)
     }
 }

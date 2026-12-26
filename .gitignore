@@ -19,4 +19,5 @@ tools/trailer/
 # Logs temporales y credenciales privadas (NUNCA subir token de Lichess)
 boot_log.txt
 lichess_token.txt
+qr_cia_local.png
 backup_arte_pre_v1_1/

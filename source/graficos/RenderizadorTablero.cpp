@@ -35,15 +35,23 @@ const uint32_t COLOR_CENTRO_RADIAL     = C2D_Color32( 42,  28,  18, 240);
 
 } // namespace
 
-void RenderizadorTablero::calcularCoordenadasCasilla(Casilla casilla, float& salidaX, float& salidaY) {
-    salidaX = static_cast<float>(Constantes::MARGEN_TABLERO_X + (casilla.columna * Constantes::TAMANO_CASILLA_PX));
-    salidaY = static_cast<float>(Constantes::MARGEN_TABLERO_Y + (casilla.fila * Constantes::TAMANO_CASILLA_PX));
+void RenderizadorTablero::calcularCoordenadasCasilla(Casilla casilla,
+                                                     float& salidaX,
+                                                     float& salidaY,
+                                                     bool invertido) {
+    const int colVisual  = invertido ? (7 - casilla.columna) : casilla.columna;
+    const int filaVisual = invertido ? (7 - casilla.fila)    : casilla.fila;
+    salidaX = static_cast<float>(Constantes::MARGEN_TABLERO_X + (colVisual  * Constantes::TAMANO_CASILLA_PX));
+    salidaY = static_cast<float>(Constantes::MARGEN_TABLERO_Y + (filaVisual * Constantes::TAMANO_CASILLA_PX));
 }
 
-void RenderizadorTablero::calcularCentroSeguroRadial(Casilla casillaCoronacion, float& centroX, float& centroY) {
+void RenderizadorTablero::calcularCentroSeguroRadial(Casilla casillaCoronacion,
+                                                     float& centroX,
+                                                     float& centroY,
+                                                     bool invertido) {
     float xCasilla = 0.0f;
     float yCasilla = 0.0f;
-    calcularCoordenadasCasilla(casillaCoronacion, xCasilla, yCasilla);
+    calcularCoordenadasCasilla(casillaCoronacion, xCasilla, yCasilla, invertido);
 
     centroX = xCasilla + (Constantes::TAMANO_CASILLA_PX * 0.5f);
     centroY = yCasilla + (Constantes::TAMANO_CASILLA_PX * 0.5f);
@@ -86,13 +94,15 @@ void RenderizadorTablero::dibujar(const Tablero& tablero,
     // Optimizacion GPU (citro2d): agrupar el dibujo de las 64 casillas por atlas de textura
     // para reducir de ~200 cambios de textura (texture binds) a ~5 binds por fotograma.
 
+    const bool inv = estadoVisual.tableroInvertido;
+
     // PASADA 1 (tablero.t3x): las 64 casillas base con tinte RGB opcional
     for (int fila = 0; fila < Constantes::NUMERO_FILAS; ++fila) {
         for (int columna = 0; columna < Constantes::NUMERO_COLUMNAS; ++columna) {
             const Casilla actual{static_cast<int8_t>(fila), static_cast<int8_t>(columna)};
             float posicionX = 0.0f;
             float posicionY = 0.0f;
-            calcularCoordenadasCasilla(actual, posicionX, posicionY);
+            calcularCoordenadasCasilla(actual, posicionX, posicionY, inv);
             dibujarCasillaBase(fila, columna, posicionX, posicionY, estadoVisual.paletaActiva, gestorSprites);
         }
     }
@@ -113,7 +123,7 @@ void RenderizadorTablero::dibujar(const Tablero& tablero,
             const Casilla actual{static_cast<int8_t>(fila), static_cast<int8_t>(columna)};
             float posicionX = 0.0f;
             float posicionY = 0.0f;
-            calcularCoordenadasCasilla(actual, posicionX, posicionY);
+            calcularCoordenadasCasilla(actual, posicionX, posicionY, inv);
 
             dibujarResaltadosCasilla(fila, columna, posicionX, posicionY, estadoVisual, gestorSprites);
 
@@ -159,7 +169,7 @@ void RenderizadorTablero::dibujar(const Tablero& tablero,
 
                 float posicionX = 0.0f;
                 float posicionY = 0.0f;
-                calcularCoordenadasCasilla(actual, posicionX, posicionY);
+                calcularCoordenadasCasilla(actual, posicionX, posicionY, inv);
 
                 C2D_Image imagenPieza = gestorSprites.obtenerImagenPieza(pieza.tipo, pieza.color);
                 const float escalaPiezaBase = (imagenPieza.subtex != nullptr && imagenPieza.subtex->width > 0)
@@ -196,22 +206,32 @@ void RenderizadorTablero::dibujar(const Tablero& tablero,
                 if (!pieza.estaVacia() && pieza.idCosmetico != 0) {
                     float posicionX = 0.0f;
                     float posicionY = 0.0f;
-                    calcularCoordenadasCasilla(actual, posicionX, posicionY);
+                    calcularCoordenadasCasilla(actual, posicionX, posicionY, inv);
                     dibujarCapaCosmetico(pieza, posicionX, posicionY, 1.0f, gestorSprites);
                 }
             }
         }
     }
 
-    // PASADA 4B (mutadores.t3x): colina central, efectos sobre piezas, niebla de guerra y efectos globales
+    // PASADA 4B (mutadores.t3x): colina central dedicada, efectos sobre piezas, niebla y efectos globales
     const bool hayMutadores = gestorSprites.tieneHojaMutadores();
-    if (hayMutadores && estadoVisual.variantes.mostrarColinaCentral) {
-        C2D_Image colinaImg = gestorSprites.obtenerImagenMutador(IndiceSpriteMutador::ReyDeLaColina);
-        for (int fila = 3; fila <= 4; ++fila) {
-            for (int columna = 3; columna <= 4; ++columna) {
-                float posicionX = 0.0f, posicionY = 0.0f;
-                calcularCoordenadasCasilla(Casilla{static_cast<int8_t>(fila), static_cast<int8_t>(columna)}, posicionX, posicionY);
-                C2D_DrawImageAt(colinaImg, posicionX, posicionY, PROFUNDIDAD_CASILLA + 0.05f);
+    if (estadoVisual.variantes.mostrarColinaCentral) {
+        const float tam = static_cast<float>(Constantes::TAMANO_CASILLA_PX);
+        if (hayMutadores) {
+            // Textura dedicada de casilla de Colina (d4/d5/e4/e5) dibujada en capa base sin tapar piezas
+            C2D_Image imgCol = gestorSprites.obtenerImagenMutador(IndiceSpriteMutador::ColinaCasilla);
+            const float escX = (imgCol.subtex != nullptr && imgCol.subtex->width > 0)
+                                   ? (tam / static_cast<float>(imgCol.subtex->width))
+                                   : 1.0f;
+            const float escY = (imgCol.subtex != nullptr && imgCol.subtex->height > 0)
+                                   ? (tam / static_cast<float>(imgCol.subtex->height))
+                                   : 1.0f;
+            for (int fila = 3; fila <= 4; ++fila) {
+                for (int columna = 3; columna <= 4; ++columna) {
+                    float posicionX = 0.0f, posicionY = 0.0f;
+                    calcularCoordenadasCasilla(Casilla{static_cast<int8_t>(fila), static_cast<int8_t>(columna)}, posicionX, posicionY, inv);
+                    C2D_DrawImageAt(imgCol, posicionX, posicionY, PROFUNDIDAD_CASILLA + 0.04f, nullptr, escX, escY);
+                }
             }
         }
     }
@@ -231,37 +251,14 @@ void RenderizadorTablero::dibujar(const Tablero& tablero,
                 const Pieza& pieza = tablero.obtenerPieza(fila, columna);
                 if (!pieza.estaVacia() && pieza.idEfectoMutador != 0) {
                     float posicionX = 0.0f, posicionY = 0.0f;
-                    calcularCoordenadasCasilla(actual, posicionX, posicionY);
+                    calcularCoordenadasCasilla(actual, posicionX, posicionY, inv);
                     dibujarCapaEfectoMutador(pieza, posicionX, posicionY, 1.0f, gestorSprites);
                 }
             }
         }
     }
 
-    if (estadoVisual.variantes.nieblaActiva) {
-        C2D_Image nieblaImg{};
-        if (hayMutadores) {
-            nieblaImg = gestorSprites.obtenerImagenMutador(IndiceSpriteMutador::NieblaDeGuerra);
-        }
-        for (int fila = 0; fila < Constantes::NUMERO_FILAS; ++fila) {
-            for (int columna = 0; columna < Constantes::NUMERO_COLUMNAS; ++columna) {
-                if (estadoVisual.variantes.casillaVisibleNiebla[fila][columna]) {
-                    continue;
-                }
-                float posicionX = 0.0f, posicionY = 0.0f;
-                calcularCoordenadasCasilla(Casilla{static_cast<int8_t>(fila), static_cast<int8_t>(columna)}, posicionX, posicionY);
-                C2D_DrawRectSolid(posicionX, posicionY, PROFUNDIDAD_MUTADOR,
-                                  static_cast<float>(Constantes::TAMANO_CASILLA_PX),
-                                  static_cast<float>(Constantes::TAMANO_CASILLA_PX),
-                                  C2D_Color32(18, 22, 30, 235));
-                if (hayMutadores) {
-                    C2D_DrawImageAt(nieblaImg, posicionX, posicionY, PROFUNDIDAD_MUTADOR + 0.02f);
-                }
-            }
-        }
-    }
-
-    dibujarEfectosGlobalesVariantes(estadoVisual.variantes, gestorSprites);
+    dibujarEfectosGlobalesVariantes(estadoVisual.variantes, gestorSprites, inv);
 
     // PASADA 5 (insignias.t3x + tinta + pieza activa + selector radial)
     dibujarInsigniaAnalisis(estadoVisual, gestorSprites, configuracion);
@@ -448,11 +445,6 @@ void RenderizadorTablero::dibujarCapaEfectoMutador(const Pieza& pieza,
         offsetX = 12.0f;
         offsetY = 0.0f;
         factorEscala = 0.55f * escala;
-    } else if (pieza.idEfectoMutador == 3) {
-        sprite  = IndiceSpriteMutador::Escopeta;
-        offsetX = 6.0f;
-        offsetY = 12.0f;
-        factorEscala = 0.65f * escala;
     } else {
         return;
     }
@@ -463,34 +455,34 @@ void RenderizadorTablero::dibujarCapaEfectoMutador(const Pieza& pieza,
 }
 
 void RenderizadorTablero::dibujarEfectosGlobalesVariantes(const EstadoVisualVariantes& variantes,
-                                                          const GestorDeSprites& gestorSprites) const {
+                                                          const GestorDeSprites& gestorSprites,
+                                                          bool invertido) const {
     if (!gestorSprites.tieneHojaMutadores()) {
         return;
     }
 
-    // 1. Reticulas de disparo tactico en modo Rey Armado
-    for (std::size_t i = 0; i < variantes.objetivosDisparoRey.cantidad; ++i) {
-        float x = 0.0f, y = 0.0f;
-        calcularCoordenadasCasilla(variantes.objetivosDisparoRey.elementos[i].posicionDestino, x, y);
-        C2D_DrawImageAt(gestorSprites.obtenerImagenMutador(IndiceSpriteMutador::Reticula),
-                        x + 6.0f, y + 6.0f, PROFUNDIDAD_MUTADOR + 0.05f);
-    }
-
-    // 2. Cartuchos restantes de Rey Armado en el margen izquierdo de la pantalla tactil
-    if (variantes.reyArmadoActivo) {
-        C2D_Image imgCartucho = gestorSprites.obtenerImagenMutador(IndiceSpriteMutador::Cartuchos);
-        for (int i = 0; i < variantes.cartuchosBlancas; ++i) {
-            C2D_DrawImageAt(imgCartucho, 8.0f + i * 13.0f, 200.0f, PROFUNDIDAD_MUTADOR);
-        }
-        for (int i = 0; i < variantes.cartuchosNegras; ++i) {
-            C2D_DrawImageAt(imgCartucho, 8.0f + i * 13.0f, 20.0f, PROFUNDIDAD_MUTADOR);
-        }
-    }
-
-    // 3. Secuencia animada de 3 frames de explosion en Ajedrez Atomico
+    // Destello 3x3 naranja/amarillo + secuencia de 3 frames de explosion en Ajedrez Atomico
     if (variantes.explosionAtomica.activa && variantes.explosionAtomica.casillaCentro.esValida()) {
+        const float progreso = static_cast<float>(variantes.explosionAtomica.fotogramaActual) / 18.0f;
+        const uint8_t alphaDestello = static_cast<uint8_t>((1.0f - progreso) * 215.0f);
+        const uint32_t colDestello  = C2D_Color32(255, 168, 36, alphaDestello);
+        const uint32_t colNucleo    = C2D_Color32(255, 240, 130, alphaDestello);
+        const float tam = static_cast<float>(Constantes::TAMANO_CASILLA_PX);
+
+        for (int df = -1; df <= 1; ++df) {
+            for (int dc = -1; dc <= 1; ++dc) {
+                const int nf = variantes.explosionAtomica.casillaCentro.fila + df;
+                const int nc = variantes.explosionAtomica.casillaCentro.columna + dc;
+                if (nf < 0 || nf >= 8 || nc < 0 || nc >= 8) continue;
+                float bx = 0.0f, by = 0.0f;
+                calcularCoordenadasCasilla(Casilla{static_cast<int8_t>(nf), static_cast<int8_t>(nc)}, bx, by, invertido);
+                C2D_DrawRectSolid(bx, by, PROFUNDIDAD_PIEZA_ACTIVA, tam, tam,
+                                  (df == 0 && dc == 0) ? colNucleo : colDestello);
+            }
+        }
+
         float x = 0.0f, y = 0.0f;
-        calcularCoordenadasCasilla(variantes.explosionAtomica.casillaCentro, x, y);
+        calcularCoordenadasCasilla(variantes.explosionAtomica.casillaCentro, x, y, invertido);
         const int fase = variantes.explosionAtomica.fotogramaActual / 6;
         IndiceSpriteMutador frame = IndiceSpriteMutador::Explosion1;
         if (fase == 1) frame = IndiceSpriteMutador::Explosion2;
@@ -517,7 +509,7 @@ void RenderizadorTablero::dibujarInsigniaAnalisis(const EstadoVisualTablero& est
 
     float casillaX = 0.0f;
     float casillaY = 0.0f;
-    calcularCoordenadasCasilla(ultimo.posicionDestino, casillaX, casillaY);
+    calcularCoordenadasCasilla(ultimo.posicionDestino, casillaX, casillaY, estadoVisual.tableroInvertido);
 
     const float insigniaX = casillaX + static_cast<float>(Constantes::TAMANO_CASILLA_PX - Constantes::TAMANO_INSIGNIA_PX) + 2.0f;
     const float insigniaY = casillaY - 2.0f;

@@ -44,7 +44,7 @@ constexpr InfoModoMenu MODOS_MENU[8] = {
     {"Vs. Bot",      "Escalera ELO, Tu Fantasma y rivales especiales.",  nullptr, IndiceSpriteMenu::ModoBot},
     {"Entrenador",   "Lecciones, Diario (?\?), Historicas, Ciegas y 3D.", nullptr, IndiceSpriteMenu::ModoEntrenador},
     {"Puzzles",      "Racha Tactica contrarreloj con 18 problemas.",     nullptr, IndiceSpriteMenu::ModoPuzzles},
-    {"Arcade",       "Colina, Horda, Niebla, Atomico y Rey Armado.",     nullptr, IndiceSpriteMenu::ModoArcade},
+    {"Arcade",       "Rey de la Colina, Horda y Atomico.",               nullptr, IndiceSpriteMenu::ModoArcade},
     {"Online",       "Lichess Fair Play, Local UDS, StreetPass y QR.",   nullptr, IndiceSpriteMenu::ModoOnline},
     {"Personalizar", "Cosmeticos, podometro y editor de paletas RGB.",   nullptr, IndiceSpriteMenu::ModoLogros},
     {"Ajustes",      "Volumen de audio, estado DSP y packs en SD.",      nullptr, IndiceSpriteMenu::ModoAjustes}
@@ -225,6 +225,169 @@ void EscenasMenu::actualizarAnimacionFondo() {
     if (desplazamientoFondo_ >= 64.0f) {
         desplazamientoFondo_ -= 64.0f;
     }
+    fasePulsoTitulo_ += 0.065f;
+    if (fasePulsoTitulo_ >= 6.2831853f) {
+        fasePulsoTitulo_ -= 6.2831853f;
+    }
+}
+
+bool EscenasMenu::actualizarPantallaTitulo(const EstadoEntrada& entrada) {
+    return entrada.botonConfirmar || entrada.botonSalir || entrada.toqueNuevo;
+}
+
+void EscenasMenu::dibujarPantallaTituloSuperior(C2D_TextBuf buferTexto,
+                                                const GestorDeSprites& gestorSprites,
+                                                bool esNew3DS) {
+    dibujarFondoAjedrezAnimado(gestorSprites, 400.0f, 240.0f, true);
+
+    // Logo oficial centrado con ligero flotado vertical
+    const float flotadoY = std::sin(fasePulsoTitulo_) * 2.5f;
+    if (gestorSprites.tieneHojaMenu()) {
+        C2D_Image logo = gestorSprites.obtenerImagenMenu(IndiceSpriteMenu::CabeceraLogo);
+        const float lw = (logo.subtex != nullptr && logo.subtex->width > 0) ? static_cast<float>(logo.subtex->width) : 256.0f;
+        const float lh = (logo.subtex != nullptr && logo.subtex->height > 0) ? static_cast<float>(logo.subtex->height) : 96.0f;
+        const float escalaLogo = std::min(320.0f / lw, 134.0f / lh);
+        const float posX = std::floor((400.0f - lw * escalaLogo) * 0.5f);
+        const float posY = std::floor(26.0f + flotadoY);
+        C2D_DrawImageAt(logo, posX, posY, 0.45f, nullptr, escalaLogo, escalaLogo);
+    } else {
+        dibujarTextoSimple(buferTexto, 102.0f, 64.0f + flotadoY, 0.90f, COLOR_TEXTO_DORADO, "AJEDREZ 3DS", 0.60f);
+    }
+
+    // Cinta inferior elegante con edicion y hardware
+    InterfazPantallas::dibujarTarjetaInfo(36.0f, 178.0f, 328.0f, 44.0f, 0.40f, gestorSprites);
+    dibujarTextoSimple(buferTexto, 66.0f, 185.0f, 0.48f, COLOR_TEXTO_DORADO,
+                       "Stockfish 11  |  Academia  |  Arcade  |  Online", 0.60f);
+    dibujarTextoSimple(buferTexto, 108.0f, 203.0f, 0.42f, COLOR_TEXTO_SUAVE,
+                       esNew3DS ? "v1.0  |  New Nintendo 3DS (60 FPS)" : "v1.0  |  Nintendo 3DS (60 FPS)", 0.60f);
+}
+
+void EscenasMenu::dibujarPantallaTituloInferior(C2D_TextBuf buferTexto,
+                                                const GestorDeSprites& gestorSprites) {
+    dibujarFondoAjedrezAnimado(gestorSprites, 320.0f, 240.0f, false);
+
+    InterfazPantallas::dibujarTarjetaInfo(22.0f, 48.0f, 276.0f, 144.0f, 0.35f, gestorSprites);
+    dibujarTextoSimple(buferTexto, 76.0f, 66.0f, 0.60f, COLOR_TEXTO_DORADO, "BIENVENIDO", 0.60f);
+    InterfazPantallas::dibujarDivisorDorado(46.0f, 94.0f, 228.0f, 10.0f, 0.45f, gestorSprites);
+
+    // Pulso suave de opacidad (alpha 115..255) en el aviso principal
+    const float pulso = 0.5f + 0.5f * std::sin(fasePulsoTitulo_ * 1.4f);
+    const uint8_t alphaPulso = static_cast<uint8_t>(115.0f + pulso * 140.0f);
+    const uint32_t colorPulso = C2D_Color32(255, 244, 214, alphaPulso);
+
+    dibujarTextoSimple(buferTexto, 36.0f, 118.0f, 0.54f, colorPulso,
+                       "Pulsa A o START para continuar", 0.60f);
+    dibujarTextoSimple(buferTexto, 64.0f, 152.0f, 0.44f, COLOR_TEXTO_SUAVE,
+                       "o toca cualquier punto de la pantalla", 0.60f);
+}
+
+void EscenasMenu::dibujarFondoAjedrezAnimado(const GestorDeSprites& gestorSprites,
+                                             float ancho,
+                                             float alto,
+                                             bool incluirSiluetasGigantes) {
+    // CAPA 1: Mosaico del tablero a pantalla completa (100% sin franjas negras) con tinte oscuro y scroll diagonal
+    constexpr float TAM_TILE = 32.0f;
+    const float offsetDiag = std::fmod(desplazamientoFondo_, TAM_TILE * 2.0f);
+    if (gestorSprites.estaCargado()) {
+        C2D_Image tileClara  = gestorSprites.obtenerImagenCasilla(true);
+        C2D_Image tileOscura = gestorSprites.obtenerImagenCasilla(false);
+        const float escX = (tileClara.subtex != nullptr && tileClara.subtex->width > 0)
+                               ? (TAM_TILE / static_cast<float>(tileClara.subtex->width))
+                               : 1.0f;
+        const float escY = (tileClara.subtex != nullptr && tileClara.subtex->height > 0)
+                               ? (TAM_TILE / static_cast<float>(tileClara.subtex->height))
+                               : 1.0f;
+        C2D_ImageTint tinteOscuro{};
+        C2D_PlainImageTint(&tinteOscuro, C2D_Color32(16, 20, 30, 255), 0.72f);
+
+        int idxFila = 0;
+        for (float y = -TAM_TILE * 2.0f + offsetDiag; y < alto + TAM_TILE; y += TAM_TILE, ++idxFila) {
+            int idxCol = 0;
+            for (float x = -TAM_TILE * 2.0f + offsetDiag; x < ancho + TAM_TILE; x += TAM_TILE, ++idxCol) {
+                const bool esClara = ((idxFila + idxCol) & 1) == 0;
+                C2D_DrawImageAt(esClara ? tileClara : tileOscura, x, y, 0.04f, &tinteOscuro, escX, escY);
+            }
+        }
+    } else {
+        C2D_DrawRectSolid(0.0f, 0.0f, 0.04f, ancho, alto, COLOR_FONDO_MENU);
+    }
+
+    // Velo uniforme oscuro para armonizar el contraste del mosaico
+    C2D_DrawRectSolid(0.0f, 0.0f, 0.06f, ancho, alto, C2D_Color32(10, 12, 18, 120));
+
+    // CAPA 2: Siluetas gigantes de piezas (Rey y Caballo) en lados de la pantalla superior (~15% opacidad)
+    if (incluirSiluetasGigantes && gestorSprites.estaCargado()) {
+        const float flotado = std::sin(fasePulsoTitulo_ * 0.7f) * 3.0f;
+        C2D_Image rey     = gestorSprites.obtenerImagenPieza(TipoPieza::Rey, ColorPieza::Blancas);
+        C2D_Image caballo = gestorSprites.obtenerImagenPieza(TipoPieza::Caballo, ColorPieza::Negras);
+
+        C2D_ImageTint tinteSilueta{};
+        C2D_Tint tintColor = {C2D_Color32(250, 214, 118, 42), 0.65f};
+        for (int k = 0; k < 4; ++k) tinteSilueta.corners[k] = tintColor;
+
+        if (rey.subtex != nullptr && rey.subtex->width > 0) {
+            const float escRey = 128.0f / static_cast<float>(rey.subtex->width);
+            C2D_DrawImageAt(rey, -14.0f, 36.0f + flotado, 0.12f, &tinteSilueta, escRey, escRey);
+        }
+        if (caballo.subtex != nullptr && caballo.subtex->width > 0) {
+            const float escCab = 122.0f / static_cast<float>(caballo.subtex->width);
+            C2D_DrawImageAt(caballo, ancho - 108.0f, 42.0f - flotado, 0.12f, &tinteSilueta, escCab, escCab);
+        }
+    }
+
+    // CAPA 3: Particulas doradas animadas flotando y titilando alrededor del logo (cero heap)
+    if (gestorSprites.tieneHojaParticulas()) {
+        struct SemillaParticula {
+            float xFrac;
+            float yFrac;
+            float velY;
+            float fase;
+            bool  esChispa;
+            float escala;
+        };
+        static constexpr SemillaParticula SEMILLAS[16] = {
+            {0.10f, 0.18f, 0.24f, 0.2f, true,  0.75f}, {0.22f, 0.72f, 0.18f, 1.4f, false, 0.85f},
+            {0.31f, 0.30f, 0.28f, 2.5f, true,  0.65f}, {0.42f, 0.12f, 0.20f, 3.8f, true,  0.80f},
+            {0.55f, 0.22f, 0.22f, 0.9f, false, 0.90f}, {0.68f, 0.15f, 0.26f, 2.1f, true,  0.75f},
+            {0.79f, 0.34f, 0.19f, 4.4f, true,  0.85f}, {0.90f, 0.20f, 0.25f, 5.1f, false, 0.80f},
+            {0.16f, 0.52f, 0.21f, 3.1f, false, 0.75f}, {0.27f, 0.86f, 0.23f, 0.6f, true,  0.70f},
+            {0.48f, 0.62f, 0.17f, 1.9f, false, 0.85f}, {0.62f, 0.78f, 0.24f, 4.0f, true,  0.70f},
+            {0.74f, 0.56f, 0.20f, 2.8f, false, 0.80f}, {0.86f, 0.74f, 0.27f, 5.5f, true,  0.75f},
+            {0.06f, 0.82f, 0.19f, 1.1f, true,  0.65f}, {0.94f, 0.48f, 0.22f, 3.6f, false, 0.75f}
+        };
+
+        const int cantidad = incluirSiluetasGigantes ? 16 : 8;
+        const float tiempo = static_cast<float>(osGetTime() % 60000ULL) * 0.001f;
+        for (int i = 0; i < cantidad; ++i) {
+            const auto& s = SEMILLAS[i];
+            const float px = s.xFrac * ancho + std::sin(tiempo * 1.1f + s.fase) * 6.0f;
+            float py = std::fmod(s.yFrac * alto - tiempo * s.velY * 26.0f, alto + 24.0f);
+            if (py < -16.0f) py += (alto + 24.0f);
+
+            const int frameCh = static_cast<int>((tiempo * 6.5f + s.fase * 2.0f)) % 6;
+            const int framePo = static_cast<int>((tiempo * 4.0f + s.fase * 2.0f)) % 4;
+            const IndiceSpriteParticula spr = s.esChispa
+                ? static_cast<IndiceSpriteParticula>(static_cast<int>(IndiceSpriteParticula::Chispa0) + frameCh)
+                : static_cast<IndiceSpriteParticula>(static_cast<int>(IndiceSpriteParticula::Polvo0) + framePo);
+
+            const float titileo = 0.45f + 0.55f * (0.5f + 0.5f * std::sin(tiempo * 3.0f + s.fase));
+            C2D_ImageTint tintePart{};
+            C2D_AlphaImageTint(&tintePart, titileo);
+            C2D_DrawImageAt(gestorSprites.obtenerImagenParticula(spr), px, py, 0.22f, &tintePart, s.escala, s.escala);
+        }
+    }
+
+    // CAPA 4: Vineta suave en los 4 bordes para que logo y botones resalten con claridad
+    const uint32_t vExt = C2D_Color32(6, 8, 12, 145);
+    const uint32_t vInt = C2D_Color32(6, 8, 12,  72);
+    C2D_DrawRectSolid(0.0f, 0.0f, 0.26f, ancho, 14.0f, vExt);
+    C2D_DrawRectSolid(0.0f, 14.0f, 0.26f, ancho, 12.0f, vInt);
+    C2D_DrawRectSolid(0.0f, alto - 14.0f, 0.26f, ancho, 14.0f, vExt);
+    C2D_DrawRectSolid(0.0f, alto - 26.0f, 0.26f, ancho, 12.0f, vInt);
+    C2D_DrawRectSolid(0.0f, 0.0f, 0.26f, 14.0f, alto, vExt);
+    C2D_DrawRectSolid(14.0f, 0.0f, 0.26f, 14.0f, alto, vInt);
+    C2D_DrawRectSolid(ancho - 14.0f, 0.0f, 0.26f, 14.0f, alto, vExt);
+    C2D_DrawRectSolid(ancho - 28.0f, 0.0f, 0.26f, 14.0f, alto, vInt);
 }
 
 void EscenasMenu::dibujarFondoMaderaDesplazable(const GestorDeSprites& gestorSprites, float ancho, float alto) {
@@ -321,7 +484,7 @@ void EscenasMenu::dibujarMenuPrincipalSuperior(C2D_TextBuf buferTexto,
                                                const GestorDeSprites& gestorSprites,
                                                bool esNew3DS,
                                                const std::string& /*tituloInicioPersonalizado*/) {
-    dibujarFondoMaderaDesplazable(gestorSprites, 400.0f, 240.0f);
+    dibujarFondoAjedrezAnimado(gestorSprites, 400.0f, 240.0f, true);
 
     // Logo principal grande y centrado ("Ajedrez for 3DS" integrado a 256x122 px, sin caja de texto debajo)
     if (gestorSprites.tieneHojaMenu()) {
@@ -349,7 +512,7 @@ void EscenasMenu::dibujarMenuPrincipalSuperior(C2D_TextBuf buferTexto,
 void EscenasMenu::dibujarMenuPrincipalInferior(C2D_TextBuf buferTexto,
                                                const GestorDeSprites& gestorSprites,
                                                bool hayAutoguardado) {
-    dibujarFondoMaderaDesplazable(gestorSprites, 320.0f, 240.0f);
+    dibujarFondoAjedrezAnimado(gestorSprites, 320.0f, 240.0f, false);
 
     if (hayAutoguardado) {
         InterfazPantallas::dibujarBotonTexturizado(8.0f, 4.0f, 304.0f, 26.0f, 0.40f, IndiceSpriteUiHud::UiBotonVerde, gestorSprites);
@@ -563,12 +726,92 @@ void EscenasMenu::dibujarConfigPartidaInferior(C2D_TextBuf buferTexto,
 // 3. PAUSA (overlay nine-slice sobre la partida)
 // ----------------------------------------------------------------------------
 
-AccionMenuPausa EscenasMenu::actualizarPausa(const EstadoEntrada& entrada, bool& reprodujoClic) {
+AccionMenuPausa EscenasMenu::actualizarPausa(const EstadoEntrada& entrada,
+                                             bool& reprodujoClic,
+                                             bool mostrarManualArcade,
+                                             const ContextoPausaLichess& ctxLichess) {
     reprodujoClic = false;
 
     if (entrada.botonCancelar || entrada.botonSalir) {
         reprodujoClic = true;
         return AccionMenuPausa::Reanudar;
+    }
+
+    if (ctxLichess.activo) {
+        if (entrada.desplazamientoCursorY != 0) {
+            indiceOpcionPausa_ = (indiceOpcionPausa_ + entrada.desplazamientoCursorY + 5) % 5;
+            reprodujoClic      = true;
+        }
+        if (entrada.toqueNuevo) {
+            const uint16_t px = entrada.posicionToqueX;
+            const uint16_t py = entrada.posicionToqueY;
+            // Fila 0: Reanudar (y=42..66)
+            if (puntoEnRect(px, py, 44.0f, 42.0f, 232.0f, 24.0f)) {
+                reprodujoClic = true;
+                return AccionMenuPausa::Reanudar;
+            }
+            // Fila 1: Tablas (y=70..94)
+            if (ctxLichess.rivalOfrecioTablas) {
+                if (puntoEnRect(px, py, 44.0f, 70.0f, 128.0f, 24.0f)) {
+                    reprodujoClic = true;
+                    return AccionMenuPausa::ReiniciarPartida; // Aceptar tablas (/draw/yes)
+                }
+                if (puntoEnRect(px, py, 178.0f, 70.0f, 98.0f, 24.0f)) {
+                    reprodujoClic = true;
+                    return AccionMenuPausa::RechazarTablasLichess;
+                }
+            } else if (puntoEnRect(px, py, 44.0f, 70.0f, 232.0f, 24.0f)) {
+                reprodujoClic = true;
+                return AccionMenuPausa::ReiniciarPartida; // Ofrecer tablas (/draw/yes)
+            }
+            // Fila 2: Abortar (<=2 jugadas) o Rendirse (y=98..122)
+            if (puntoEnRect(px, py, 44.0f, 98.0f, 232.0f, 24.0f)) {
+                reprodujoClic = true;
+                return ctxLichess.puedeAbortar ? AccionMenuPausa::AbortarPartidaLichess
+                                               : AccionMenuPausa::SalirAlMenu;
+            }
+            // Fila 3: Reclamar victoria (si rival desconectado) o Ajustes (y=126..150)
+            if (puntoEnRect(px, py, 44.0f, 126.0f, 232.0f, 24.0f)) {
+                reprodujoClic = true;
+                return ctxLichess.rivalDesconectado ? AccionMenuPausa::ReclamarVictoriaLichess
+                                                    : AccionMenuPausa::AbrirAjustes;
+            }
+            // Fila 4: Chat rapido (y=162..186): 3 botones
+            if (puntoEnRect(px, py, 34.0f, 162.0f, 82.0f, 24.0f)) {
+                reprodujoClic = true;
+                return AccionMenuPausa::ChatBuenaSuerte;
+            }
+            if (puntoEnRect(px, py, 119.0f, 162.0f, 82.0f, 24.0f)) {
+                reprodujoClic = true;
+                return AccionMenuPausa::ChatBuenaPartida;
+            }
+            if (puntoEnRect(px, py, 204.0f, 162.0f, 82.0f, 24.0f)) {
+                reprodujoClic = true;
+                return AccionMenuPausa::ChatGracias;
+            }
+            // Fila 5: Salir al Menu (y=192..214)
+            if (puntoEnRect(px, py, 96.0f, 192.0f, 128.0f, 22.0f)) {
+                reprodujoClic = true;
+                return AccionMenuPausa::SalirAlMenu;
+            }
+        }
+        if (entrada.botonConfirmar) {
+            reprodujoClic = true;
+            if (indiceOpcionPausa_ == 0) return AccionMenuPausa::Reanudar;
+            if (indiceOpcionPausa_ == 1) return AccionMenuPausa::ReiniciarPartida;
+            if (indiceOpcionPausa_ == 2) return ctxLichess.puedeAbortar ? AccionMenuPausa::AbortarPartidaLichess
+                                                                        : AccionMenuPausa::SalirAlMenu;
+            if (indiceOpcionPausa_ == 3) return ctxLichess.rivalDesconectado ? AccionMenuPausa::ReclamarVictoriaLichess
+                                                                             : AccionMenuPausa::AbrirAjustes;
+            return AccionMenuPausa::SalirAlMenu;
+        }
+        return AccionMenuPausa::Ninguna;
+    }
+
+    // Atajo [X] para abrir el mini-manual Arcade desde Pausa
+    if (mostrarManualArcade && entrada.botonAlternarInsignias) {
+        reprodujoClic = true;
+        return AccionMenuPausa::AbrirManualArcade;
     }
 
     if (entrada.desplazamientoCursorY != 0) {
@@ -585,6 +828,11 @@ AccionMenuPausa EscenasMenu::actualizarPausa(const EstadoEntrada& entrada, bool&
     };
 
     if (entrada.toqueNuevo) {
+        if (mostrarManualArcade &&
+            puntoEnRect(entrada.posicionToqueX, entrada.posicionToqueY, 180.0f, 30.0f, 96.0f, 24.0f)) {
+            reprodujoClic = true;
+            return AccionMenuPausa::AbrirManualArcade;
+        }
         for (int i = 0; i < 5; ++i) {
             const float by = 64.0f + i * 28.0f;
             if (puntoEnRect(entrada.posicionToqueX, entrada.posicionToqueY, 64.0f, by, 192.0f, 24.0f)) {
@@ -605,11 +853,75 @@ AccionMenuPausa EscenasMenu::actualizarPausa(const EstadoEntrada& entrada, bool&
 
 void EscenasMenu::dibujarOverlayPausa(C2D_TextBuf buferTexto,
                                       const GestorDeSprites& gestorSprites,
-                                      bool esPartidaEnLinea) {
+                                      bool esPartidaEnLinea,
+                                      bool mostrarManualArcade,
+                                      const ContextoPausaLichess& ctxLichess) {
     C2D_DrawRectSolid(0.0f, 0.0f, 0.90f, 320.0f, 240.0f, C2D_Color32(10, 12, 16, 175));
+
+    if (ctxLichess.activo) {
+        InterfazPantallas::dibujarPanelNineSlice(24.0f, 12.0f, 272.0f, 214.0f, 0.92f, gestorSprites);
+        dibujarTextoSimple(buferTexto, 82.0f, 19.0f, 0.52f, COLOR_TEXTO_DORADO, "LICHESS - PAUSA", 0.95f);
+
+        // Fila 0: Reanudar
+        InterfazPantallas::dibujarBotonTexturizado(44.0f, 42.0f, 232.0f, 24.0f, 0.94f,
+            (indiceOpcionPausa_ == 0) ? IndiceSpriteUiHud::UiBotonActivo : IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
+        dibujarTextoSimple(buferTexto, 122.0f, 46.0f, 0.44f, COLOR_TEXTO_CLARO, "Reanudar", 0.98f);
+
+        // Fila 1: Ofrecer / Aceptar / Rechazar tablas
+        if (ctxLichess.rivalOfrecioTablas) {
+            InterfazPantallas::dibujarBotonTexturizado(44.0f, 70.0f, 128.0f, 24.0f, 0.94f, IndiceSpriteUiHud::UiBotonVerde, gestorSprites);
+            dibujarTextoSimple(buferTexto, 54.0f, 74.0f, 0.41f, COLOR_TEXTO_CREMA, "Aceptar tablas", 0.98f);
+
+            InterfazPantallas::dibujarBotonTexturizado(178.0f, 70.0f, 98.0f, 24.0f, 0.94f, IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
+            dibujarTextoSimple(buferTexto, 192.0f, 74.0f, 0.41f, COLOR_TEXTO_CLARO, "Rechazar", 0.98f);
+        } else {
+            InterfazPantallas::dibujarBotonTexturizado(44.0f, 70.0f, 232.0f, 24.0f, 0.94f,
+                (indiceOpcionPausa_ == 1) ? IndiceSpriteUiHud::UiBotonActivo : IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
+            dibujarTextoSimple(buferTexto, 96.0f, 74.0f, 0.44f, COLOR_TEXTO_CLARO, "Ofrecer tablas", 0.98f);
+        }
+
+        // Fila 2: Abortar (<=2 jugadas) o Rendirse
+        InterfazPantallas::dibujarBotonTexturizado(44.0f, 98.0f, 232.0f, 24.0f, 0.94f,
+            (indiceOpcionPausa_ == 2) ? IndiceSpriteUiHud::UiBotonActivo : IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
+        dibujarTextoSimple(buferTexto, ctxLichess.puedeAbortar ? 92.0f : 122.0f, 102.0f, 0.44f, COLOR_TEXTO_CLARO,
+                           ctxLichess.puedeAbortar ? "Abortar partida" : "Rendirse", 0.98f);
+
+        // Fila 3: Reclamar victoria (opponentGone) o Ajustes
+        InterfazPantallas::dibujarBotonTexturizado(44.0f, 126.0f, 232.0f, 24.0f, 0.94f,
+            ctxLichess.rivalDesconectado ? IndiceSpriteUiHud::UiBotonVerde
+                                         : ((indiceOpcionPausa_ == 3) ? IndiceSpriteUiHud::UiBotonActivo : IndiceSpriteUiHud::UiBotonOscuro),
+            gestorSprites);
+        dibujarTextoSimple(buferTexto, 84.0f, 130.0f, 0.43f, COLOR_TEXTO_CREMA,
+                           ctxLichess.rivalDesconectado ? "Reclamar victoria!" : "Ajustes de volumen", 0.98f);
+
+        // Fila 4: Chat rapido (room=player)
+        dibujarTextoSimple(buferTexto, 114.0f, 151.0f, 0.36f, COLOR_TEXTO_DORADO, "Chat rapido:", 0.98f);
+        InterfazPantallas::dibujarBotonTexturizado(34.0f, 162.0f, 82.0f, 24.0f, 0.94f, IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
+        dibujarTextoSimple(buferTexto, 39.0f, 167.0f, 0.36f, COLOR_TEXTO_CLARO, "Buena suerte!", 0.98f);
+
+        InterfazPantallas::dibujarBotonTexturizado(119.0f, 162.0f, 82.0f, 24.0f, 0.94f, IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
+        dibujarTextoSimple(buferTexto, 124.0f, 167.0f, 0.36f, COLOR_TEXTO_CLARO, "Buena partida!", 0.98f);
+
+        InterfazPantallas::dibujarBotonTexturizado(204.0f, 162.0f, 82.0f, 24.0f, 0.94f, IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
+        dibujarTextoSimple(buferTexto, 222.0f, 167.0f, 0.38f, COLOR_TEXTO_CLARO, "Gracias", 0.98f);
+
+        // Fila 5: Salir al Menu
+        InterfazPantallas::dibujarBotonTexturizado(96.0f, 192.0f, 128.0f, 22.0f, 0.94f,
+            (indiceOpcionPausa_ == 4) ? IndiceSpriteUiHud::UiBotonActivo : IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
+        dibujarTextoSimple(buferTexto, 116.0f, 196.0f, 0.40f, COLOR_TEXTO_CLARO, "Salir al Menu", 0.98f);
+        return;
+    }
+
     InterfazPantallas::dibujarPanelNineSlice(36.0f, 24.0f, 248.0f, 192.0f, 0.92f, gestorSprites);
 
-    dibujarTextoSimple(buferTexto, 128.0f, 34.0f, 0.58f, COLOR_TEXTO_DORADO, "PAUSA", 0.95f);
+    dibujarTextoSimple(buferTexto, mostrarManualArcade ? 66.0f : 128.0f, 34.0f, 0.58f,
+                       COLOR_TEXTO_DORADO, "PAUSA", 0.95f);
+
+    if (mostrarManualArcade) {
+        InterfazPantallas::dibujarBotonTexturizado(180.0f, 30.0f, 96.0f, 24.0f, 0.94f,
+                                                   IndiceSpriteUiHud::UiBotonActivo, gestorSprites);
+        dibujarTextoSimple(buferTexto, 186.0f, 34.0f, 0.40f, COLOR_TEXTO_DORADO, "? Como jugar", 0.98f);
+    }
 
     const char* etiquetas[5] = {
         "Reanudar",

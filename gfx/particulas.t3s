@@ -1,0 +1,15 @@
+--atlas -f rgba4444 -z auto
+particulas/chispa_0.png
+particulas/chispa_1.png
+particulas/chispa_2.png
+particulas/chispa_3.png
+particulas/chispa_4.png
+particulas/chispa_5.png
+particulas/polvo_0.png
+particulas/polvo_1.png
+particulas/polvo_2.png
+particulas/polvo_3.png
+particulas/anillo_0.png
+particulas/anillo_1.png
+particulas/anillo_2.png
+particulas/anillo_3.png

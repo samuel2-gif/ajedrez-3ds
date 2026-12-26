@@ -4,12 +4,17 @@ Ajedrez homebrew nativo para **Nintendo 3DS** (Old 3DS, Old 2DS, New 3DS y New 2
 
 ## Caracteristicas principales (v1.0)
 
-- **Jugabilidad tactil estilo Nintendo DS (60 FPS):** arrastrar y soltar piezas con sombra proyectada, modo clasico clic-origen/clic-destino, animaciones suaves, **Modo Tinta** (1024 segmentos borrables con boton, `R` o soplando al microfono) y **Selector Radial de Coronacion**.
-- **IA escalable offline y Creador de Bots:** `OponenteMotorPropio` (Minimax Alfa-Beta ligero) y **Stockfish 11 clasico** con `Skill Level` escalonado (Hash 4 MB Old 3DS / 16 MB New 3DS, limite de tiempo real ~1 s), **Tu Fantasma**, rivales por horario/calendario y **Creador/Editor de Bots** con nombre, frase (`swkbd`) y **foto personalizada desde SD o Camara 3DS**.
-- **Academia y Entrenador (8 Bloques — 135 lecciones reales basadas en Capablanca):** Primeros Pasos, Jaque y Reglas Especiales, Mates Elementales, Principios y Aperturas, Táctica I y II, Estrategia y Finales de Libro, con tandas progresivas, 8 logros reales, validación estricta de jaque, retroalimentación progresiva (pista conceptual → resaltado + prioridad en **Espejo Táctico 3D**), botón `Y` (**Ver Solución animada**), **Racha Táctica** (30 puzzles validados con `python-chess`), **Diario de Errores (`??`)**, 5 partidas históricas PGN y **Ajedrez a Ciegas**.
-- **Modos Arcade y Personalizacion:** Rey de la Colina, Horda, Niebla de Guerra (cierra la tapa para pasar el turno), Ajedrez Atomico, Rey Armado, Caballo Teletransportador, Peon Escudo, **Podometro diario**, **Editor de Paletas RGB**, **Titulo de Inicio personalizable (`swkbd`)** y **Portada (`menu.t3x`), Piezas, Accesorios y Audio desde SD / Packs QR**.
-- **Multijugador Online y Conectividad 3DS:** **Lichess Board API** (login integrado por teclado `swkbd` o QR + proteccion estricta de **Fair Play**), multijugador local inalambrico (**UDS**), tarjetas **StreetPass** y retos/packs por **Codigo QR**.
-- **Audio real (`ndsp`):** 6 canales PCM (musica en bucle + SFX simultaneos CC0). Requiere tener el *firmware DSP* (`sdmc:/3ds/dspfirm.cdc`, volcado una sola vez con **DSP1** o **Rosalina**); si falta, degrada silenciosamente sin crashear.
+- **Motor nativo en C++17 a 60 FPS (`libctru` / `citro2d` / `citro3d`):** arrastrar y soltar piezas con sombra proyectada, modo clasico clic-origen/clic-destino, animaciones suaves, **Modo Tinta** (1024 segmentos borrables con boton, `R` o soplando al microfono) y **Selector Radial de Coronacion**.
+- **Stockfish 11 integrado en Core 2 (con fallback para Old 3DS):** motor clasico HCE compilado nativamente (sin NNUE) corriendo en **Core 2** en New 3DS (Core 1 en Old 3DS) junto con `OponenteMotorPropio`, **Tu Fantasma**, rivales por horario/calendario y **Creador/Editor de Bots** con nombre, frase (`swkbd`) y foto personalizada desde SD o Camara 3DS.
+- **Analizador de partidas post-juego:** evaluacion asincrona en streaming sobre Core 2 con barra de evaluacion en vivo, precision Blancas/Negras, insignias de calidad (`!!`, `Mejor`, `?!`, `?`, `??`), flecha de mejor jugada, libro de aperturas y cache en SD.
+- **Academia y Puzzles (8 Bloques — 135 lecciones basadas en Capablanca):** Primeros Pasos, Jaque y Reglas Especiales, Mates Elementales, Principios y Aperturas, Tactica I y II, Estrategia y Finales de Libro, con validacion estricta de jaque, **Espejo Tactico 3D**, **Racha Tactica** (30 puzzles validados con `python-chess`), **Diario de Errores (`??`)** y 5 partidas historicas PGN.
+- **3 Modos Arcade activos (v1.0) y Personalizacion:** **Rey de la Colina**, **Horda** y **Ajedrez Atomico** (explosion 3x3 completa con esquinas y victoria inmediata por rey), con mini-manual interactivo (`Como jugar`), mutadores (*Caballo Teletransportador*, *Peon Escudo*), **Podometro diario**, **Editor de Paletas RGB**, guardado de **PGN** en la SD y **Packs / Bots por QR**.
+- **Lichess Board API (`3ds-curl` + `3ds-mbedtls` con `curl_multi` en Core 2):**
+  - Sesion persistente guardada en `sdmc:/3ds/chess_3ds/lichess_token.txt` (login por teclado `swkbd` o QR + boton `Cerrar sesion`).
+  - HUD limpio con **nombre y Elo** de ambos jugadores y proteccion estricta de **Fair Play**.
+  - **Lobby completo:** busqueda publica (`10+0`, `10+5`, `15+10`, `20+0`, `30+0`, `30+20` y Correspondencia `1d/3d/7d`, por puntos o amistosa, en *Estandar*, *Rey de la Colina*, *Horda* y *Atomico*), **Practica vs IA de Lichess** (niveles 1–8, color y ritmo `5+0`/`10+0`/`15+10`), **Retar a un amigo** y **Reconexion** a partidas en curso.
+  - **Menu de Pausa oficial en partida:** ofrecer/aceptar/rechazar tablas, abortar (primeros 2 movimientos) o rendirse, reclamar victoria por desconexion (`opponentGone`) y chat rapido (`Buena suerte!`, `Buena partida!`, `Gracias`).
+- **Conectividad local 3DS y Audio real (`ndsp`):** multijugador local inalambrico (**UDS**), tarjetas **StreetPass**, retos por **QR** y 6 canales PCM de audio (`sdmc:/3ds/dspfirm.cdc`, degradacion silenciosa si falta).
 
 ---
 
@@ -159,6 +164,13 @@ Si desarrollas homebrew en Nintendo 3DS y tu `.3dsx` funciona pero tu `.cia` mue
 - Arquitectura completa: [docs/COMO_FUNCIONA.md](docs/COMO_FUNCIONA.md)
 - Primera auditoría de bugs y rendimiento: [docs/AUDITORIA_RENDIMIENTO_Y_BUGS.md](docs/AUDITORIA_RENDIMIENTO_Y_BUGS.md)
 - Segunda auditoría integral (estética, rendimiento y bugs): [docs/SEGUNDA_AUDITORIA_FINAL.md](docs/SEGUNDA_AUDITORIA_FINAL.md)
+
+---
+
+## Roadmap v1.1
+
+- **Nuevos modos Arcade:** *Rey Armado* y *Niebla de Guerra*.
+- **Mas integracion con Lichess:** Puzzle diario de Lichess, descargador de historial de PGNs de tu cuenta y espectador de **Lichess TV**.
 
 ---
 

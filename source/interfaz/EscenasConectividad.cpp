@@ -168,6 +168,7 @@ AccionConectividad EscenasConectividad::actualizar(const EstadoEntrada& entrada,
                     SwkbdState teclado;
                     char buferToken[128] = {0};
                     swkbdInit(&teclado, SWKBD_TYPE_NORMAL, 2, 120);
+                    swkbdSetValidation(&teclado, SWKBD_NOTEMPTY_NOTBLANK, 0, 0);
                     swkbdSetHintText(&teclado, "Token Lichess (lip_...)");
                     swkbdSetButton(&teclado, SWKBD_BUTTON_LEFT, "Cancelar", false);
                     swkbdSetButton(&teclado, SWKBD_BUTTON_RIGHT, "Conectar", true);
@@ -195,29 +196,95 @@ AccionConectividad EscenasConectividad::actualizar(const EstadoEntrada& entrada,
                 return AccionConectividad::Ninguna;
             }
 
-            // Lobby Lichess conectado: 4 ritmos soportados por Board API (y=36..132)
-            for (int i = 0; i < 4; ++i) {
-                const float by = 36.0f + i * 26.0f;
-                if (enRect(px, py, 20.0f, by, 280.0f, 22.0f)) {
-                    indiceRitmoLichess_ = i;
-                    reprodujoClic       = true;
+            const bool redOcupada = lichess.estaOcupadoRed();
+
+            // Pestanas del lobby Lichess (y=16..42): 0: Buscar, 1: Vs IA, 2: Amigo/Activa
+            for (int t = 0; t < 3; ++t) {
+                const float tx = 20.0f + t * 94.0f;
+                if (enRect(px, py, tx, 16.0f, 90.0f, 26.0f)) {
+                    pestanaLichess_ = t;
+                    reprodujoClic   = true;
+                    return AccionConectividad::Ninguna;
                 }
             }
-            // Boton Cambiar Cuenta / Token (x=20..150, y=156..184)
-            if (enRect(px, py, 20.0f, 156.0f, 130.0f, 28.0f)) {
-                reprodujoClic     = true;
-                modoLoginLichess_ = true;
+
+            if (pestanaLichess_ == 0) {
+                // Buscar publica (/api/board/seek)
+                if (enRect(px, py, 20.0f, 48.0f, 280.0f, 26.0f)) {
+                    indiceRitmoLichess_ = (indiceRitmoLichess_ + 1) % 9;
+                    reprodujoClic       = true;
+                } else if (enRect(px, py, 20.0f, 80.0f, 280.0f, 26.0f)) {
+                    lichessPorPuntos_ = !lichessPorPuntos_;
+                    reprodujoClic     = true;
+                } else if (enRect(px, py, 20.0f, 112.0f, 280.0f, 26.0f)) {
+                    varianteLichess_ = (varianteLichess_ + 1) % 4;
+                    reprodujoClic    = true;
+                } else if (!redOcupada && enRect(px, py, 20.0f, 150.0f, 280.0f, 32.0f)) {
+                    reprodujoClic = true;
+                    lichess.buscarPartidaAsincrona(
+                        static_cast<RitmoLichessBoardAPI>(indiceRitmoLichess_),
+                        lichessPorPuntos_,
+                        static_cast<VarianteLichessBoardAPI>(varianteLichess_)
+                    );
+                }
+            } else if (pestanaLichess_ == 1) {
+                // Practica vs IA de Lichess (/api/challenge/ai)
+                if (enRect(px, py, 20.0f, 48.0f, 280.0f, 26.0f)) {
+                    nivelIALichess_ = (nivelIALichess_ % 8) + 1;
+                    reprodujoClic   = true;
+                } else if (enRect(px, py, 20.0f, 80.0f, 280.0f, 26.0f)) {
+                    colorIALichess_ = (colorIALichess_ + 1) % 3;
+                    reprodujoClic   = true;
+                } else if (enRect(px, py, 20.0f, 112.0f, 280.0f, 26.0f)) {
+                    ritmoIALichess_ = (ritmoIALichess_ + 1) % 3;
+                    reprodujoClic   = true;
+                } else if (!redOcupada && enRect(px, py, 20.0f, 150.0f, 280.0f, 32.0f)) {
+                    reprodujoClic = true;
+                    lichess.desafiarIALichessAsincrono(
+                        nivelIALichess_,
+                        static_cast<ColorDesafioLichess>(colorIALichess_),
+                        static_cast<RitmoIALichess>(ritmoIALichess_)
+                    );
+                }
+            } else {
+                // Retar a un amigo + Reconectar partida en curso
+                if (!redOcupada && enRect(px, py, 20.0f, 52.0f, 280.0f, 34.0f)) {
+                    reprodujoClic = true;
+                    SwkbdState teclado;
+                    char buferAmigo[64] = {0};
+                    swkbdInit(&teclado, SWKBD_TYPE_NORMAL, 2, 32);
+                    swkbdSetValidation(&teclado, SWKBD_NOTEMPTY_NOTBLANK, 0, 0);
+                    swkbdSetHintText(&teclado, "Usuario de Lichess a retar");
+                    swkbdSetButton(&teclado, SWKBD_BUTTON_LEFT, "Cancelar", false);
+                    swkbdSetButton(&teclado, SWKBD_BUTTON_RIGHT, "Retar 10+0", true);
+                    const SwkbdButton btn = swkbdInputText(&teclado, buferAmigo, sizeof(buferAmigo));
+                    if (btn == SWKBD_BUTTON_RIGHT && buferAmigo[0] != '\0') {
+                        lichess.retarAmigoAsincrono(buferAmigo);
+                    }
+                    return AccionConectividad::Ninguna;
+                } else if (!redOcupada && enRect(px, py, 20.0f, 98.0f, 280.0f, 34.0f)) {
+                    reprodujoClic = true;
+                    lichess.reconectarPartidaActivaAsincrona();
+                } else if (!redOcupada && enRect(px, py, 20.0f, 146.0f, 280.0f, 32.0f)) {
+                    reprodujoClic     = true;
+                    lichess.cerrarSesionYBorrarToken();
+                    modoLoginLichess_ = true;
+                }
             }
-            // Boton Buscar Partida (x=162..300, y=156..184)
-            if (enRect(px, py, 162.0f, 156.0f, 138.0f, 28.0f)) {
-                reprodujoClic = true;
-                lichess.buscarPartidaAsincrona(static_cast<RitmoLichessBoardAPI>(indiceRitmoLichess_));
-            }
-            // Volver (y=194..222)
+
+            // Fila inferior comun (y=194..222): Volver | Reconectar (si hay activa) o Cerrar sesion
             if (enRect(px, py, 20.0f, 194.0f, 110.0f, 28.0f)) {
                 lichess.cancelarBusqueda();
                 subpantalla_  = SubpantallaConectividad::HubPrincipal;
                 reprodujoClic = true;
+            } else if (!redOcupada && enRect(px, py, 144.0f, 194.0f, 156.0f, 28.0f)) {
+                reprodujoClic = true;
+                if (!lichess.obtenerIdPartidaEnCursoDetectada().empty()) {
+                    lichess.reconectarPartidaActivaAsincrona();
+                } else {
+                    lichess.cerrarSesionYBorrarToken();
+                    modoLoginLichess_ = true;
+                }
             }
         }
         return AccionConectividad::Ninguna;
@@ -367,20 +434,41 @@ void EscenasConectividad::dibujarSuperior(C2D_TextBuf buferTexto,
         dibujarTextoSimple(buferTexto, 64.0f, 21.0f, 0.64f, COLOR_TEXTO_DORADO, "Lichess Board API", 0.70f);
 
         InterfazPantallas::dibujarTarjetaInfo(22.0f, 60.0f, 356.0f, 162.0f, 0.40f, gestorSprites);
+        if (gestorQr.estaEscaneando()) {
+            gestorQr.dibujarVistaPreviaCamara(34.0f, 70.0f, 168.0f, 126.0f, 0.55f, buferTexto);
+            dibujarTextoSimple(buferTexto, 212.0f, 76.0f, 0.50f, COLOR_TEXTO_EXITO, "Escaner Token QR", 0.70f);
+            InterfazPantallas::dibujarTextoEnvuelto(buferTexto, 212.0f, 104.0f, 154.0f, 0.44f, COLOR_TEXTO_CREMA,
+                                                    gestorQr.obtenerMensajeEstado().c_str(), 4, 17.0f, 0.70f);
+            dibujarTextoSimple(buferTexto, 212.0f, 184.0f, 0.42f, COLOR_TEXTO_DORADO, "Apunta al QR lip_...", 0.70f);
+            return;
+        }
         const std::string estadoMsg = lichess.obtenerMensajeEstado();
-        InterfazPantallas::dibujarBotonTexturizado(36.0f, 70.0f, 328.0f, 32.0f, 0.50f, IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
-        dibujarTextoSimple(buferTexto, 48.0f, 76.0f, 0.50f, COLOR_TEXTO_DORADO, estadoMsg.c_str(), 0.70f);
+        const std::string usuarioLichess = lichess.obtenerNombreUsuario();
+        InterfazPantallas::dibujarBotonTexturizado(36.0f, 66.0f, 328.0f, 40.0f, 0.50f, IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
+        InterfazPantallas::dibujarTextoEnvuelto(buferTexto, 44.0f, 70.0f, 312.0f, 0.41f, COLOR_TEXTO_DORADO,
+                                                estadoMsg.c_str(), 2, 16.0f, 0.70f);
 
         if (!lichess.tieneTokenCargado()) {
-            InterfazPantallas::dibujarTextoEnvuelto(buferTexto, 38.0f, 110.0f, 324.0f, 0.50f, COLOR_TEXTO_CREMA,
-                                                    "Token en lichess.org (permiso board:play) via teclado o QR.", 2, 19.0f, 0.70f);
+            InterfazPantallas::dibujarTextoEnvuelto(buferTexto, 38.0f, 112.0f, 324.0f, 0.46f, COLOR_TEXTO_CREMA,
+                                                    "Token en lichess.org (permiso board:play) via teclado o QR.", 2, 17.0f, 0.70f);
         } else {
-            InterfazPantallas::dibujarTextoEnvuelto(buferTexto, 38.0f, 110.0f, 324.0f, 0.50f, COLOR_TEXTO_CREMA,
-                                                    "Board API: Rapida, Clasica y Correspondencia.", 2, 19.0f, 0.70f);
+            char lineaSesion[96];
+            if (!usuarioLichess.empty()) {
+                if (usuarioLichess.size() > 14) {
+                    std::snprintf(lineaSesion, sizeof(lineaSesion), "Sesion: %.11s... (SD)", usuarioLichess.c_str());
+                } else {
+                    std::snprintf(lineaSesion, sizeof(lineaSesion), "Sesion: %s (guardada en SD)", usuarioLichess.c_str());
+                }
+            } else {
+                std::snprintf(lineaSesion, sizeof(lineaSesion), "Sesion activa (guardada en SD)");
+            }
+            dibujarTextoSimple(buferTexto, 38.0f, 112.0f, 0.44f, COLOR_TEXTO_EXITO, lineaSesion, 0.70f);
+            dibujarTextoSimple(buferTexto, 38.0f, 134.0f, 0.41f, COLOR_TEXTO_CREMA,
+                               "Nota: Bullet/Blitz restringidos por Board API.", 0.70f);
         }
-        InterfazPantallas::dibujarDivisorDorado(38.0f, 154.0f, 324.0f, 10.0f, 0.55f, gestorSprites);
-        InterfazPantallas::dibujarTextoEnvuelto(buferTexto, 38.0f, 168.0f, 324.0f, 0.48f, COLOR_TEXTO_SUAVE,
-                                                "Fair Play: motor e insignias bloqueados en partida online.", 2, 18.0f, 0.70f);
+        InterfazPantallas::dibujarDivisorDorado(38.0f, 156.0f, 324.0f, 10.0f, 0.55f, gestorSprites);
+        InterfazPantallas::dibujarTextoEnvuelto(buferTexto, 38.0f, 170.0f, 324.0f, 0.46f, COLOR_TEXTO_SUAVE,
+                                                "Fair Play: motor e insignias bloqueados en partida online.", 2, 17.0f, 0.70f);
         return;
     }
 
@@ -415,21 +503,23 @@ void EscenasConectividad::dibujarSuperior(C2D_TextBuf buferTexto,
         return;
     }
 
-    // Retos QR: mostrar QR generado (qrcodegen) en la pantalla superior (cero VRAM)
+    // Retos QR: mostrar vista previa de camara si esta escaneando, o QR generado (qrcodegen)
     InterfazPantallas::dibujarCabeceraTitulo(24.0f, 12.0f, 352.0f, 40.0f, 0.40f, gestorSprites);
     dibujarTextoSimple(buferTexto, 66.0f, 20.0f, 0.64f, COLOR_TEXTO_DORADO, "Retos por Codigo QR", 0.70f);
     InterfazPantallas::dibujarTarjetaInfo(20.0f, 58.0f, 360.0f, 166.0f, 0.40f, gestorSprites);
-    if (gestorQr.tieneQRGenerado()) {
+    if (gestorQr.estaEscaneando()) {
+        gestorQr.dibujarVistaPreviaCamara(210.0f, 70.0f, 158.0f, 122.0f, 0.55f, buferTexto);
+    } else if (gestorQr.tieneQRGenerado()) {
         gestorQr.dibujarQRGenerado(238.0f, 70.0f, 128.0f, 0.65f);
     }
     dibujarTextoSimple(buferTexto, 34.0f, 72.0f, 0.48f, COLOR_TEXTO_CREMA, "CHESS3DS|<FEN>", 0.70f);
-    InterfazPantallas::dibujarTextoEnvuelto(buferTexto, 34.0f, 104.0f, 192.0f, 0.48f, COLOR_TEXTO_EXITO,
-                                            gestorQr.obtenerMensajeEstado().c_str(), 4, 19.0f, 0.70f);
+    InterfazPantallas::dibujarTextoEnvuelto(buferTexto, 34.0f, 104.0f, 166.0f, 0.46f, COLOR_TEXTO_EXITO,
+                                            gestorQr.obtenerMensajeEstado().c_str(), 4, 18.0f, 0.70f);
 }
 
 void EscenasConectividad::dibujarInferior(C2D_TextBuf buferTexto,
                                           const GestorDeSprites& gestorSprites,
-                                          const OponenteLichess& /*lichess*/,
+                                          const OponenteLichess& lichess,
                                           const OponenteLocalUDS& /*localUds*/,
                                           const GestorQR& gestorQr) {
     C2D_DrawRectSolid(0.0f, 0.0f, 0.05f, 320.0f, 240.0f, COLOR_FONDO);
@@ -479,32 +569,127 @@ void EscenasConectividad::dibujarInferior(C2D_TextBuf buferTexto,
             return;
         }
 
-        dibujarTextoSimple(buferTexto, 24.0f, 16.0f, 0.42f, COLOR_TEXTO_DORADO, "Ritmo Board API:", 0.60f);
-        const char* ritmos[4] = {
-            "Rapida 10 + 0",
-            "Rapida 15 + 10",
-            "Clasica 30 + 0",
-            "Correspondencia (3 dias)"
-        };
-        for (int i = 0; i < 4; ++i) {
-            const float by = 36.0f + i * 26.0f;
-            const bool sel = (i == indiceRitmoLichess_);
+        const bool redOcupada = lichess.estaOcupadoRed();
+
+        // 3 Pestanas del lobby Lichess (y=16..42)
+        const char* titulosPestana[3] = { "Buscar", "Vs IA", "Amigo" };
+        for (int t = 0; t < 3; ++t) {
+            const float tx = 20.0f + t * 94.0f;
             InterfazPantallas::dibujarBotonTexturizado(
-                20.0f, by, 280.0f, 22.0f, 0.45f,
-                sel ? IndiceSpriteUiHud::UiBotonActivo : IndiceSpriteUiHud::UiBotonOscuro,
+                tx, 16.0f, 90.0f, 26.0f, 0.45f,
+                (pestanaLichess_ == t) ? IndiceSpriteUiHud::UiBotonActivo : IndiceSpriteUiHud::UiBotonOscuro,
                 gestorSprites
             );
-            dibujarTextoSimple(buferTexto, 30.0f, by + 4.0f, 0.40f, COLOR_TEXTO_CLARO, ritmos[i], 0.60f);
+            dibujarTextoSimple(buferTexto, tx + 20.0f, 22.0f, 0.44f,
+                               (pestanaLichess_ == t) ? COLOR_TEXTO_DORADO : COLOR_TEXTO_CLARO,
+                               titulosPestana[t], 0.60f);
         }
 
-        InterfazPantallas::dibujarBotonTexturizado(20.0f, 156.0f, 130.0f, 28.0f, 0.45f, IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
-        dibujarTextoSimple(buferTexto, 30.0f, 162.0f, 0.40f, COLOR_TEXTO_CLARO, "Cambiar Cuenta", 0.60f);
+        if (pestanaLichess_ == 0) {
+            static const char* RITMOS[9] = {
+                "Ritmo: Rapida 10+0",
+                "Ritmo: Rapida 10+5",
+                "Ritmo: Rapida 15+10",
+                "Ritmo: Rapida 20+0",
+                "Ritmo: Clasica 30+0",
+                "Ritmo: Clasica 30+20",
+                "Ritmo: Corresp. 1 dia",
+                "Ritmo: Corresp. 3 dias",
+                "Ritmo: Corresp. 7 dias"
+            };
+            static const char* VARIANTES[4] = {
+                "Variante: Estandar",
+                "Variante: Rey de la Colina",
+                "Variante: Horda",
+                "Variante: Ajedrez Atomico"
+            };
 
-        InterfazPantallas::dibujarBotonTexturizado(162.0f, 156.0f, 138.0f, 28.0f, 0.45f, IndiceSpriteUiHud::UiBotonVerde, gestorSprites);
-        dibujarTextoSimple(buferTexto, 178.0f, 162.0f, 0.42f, COLOR_TEXTO_CLARO, "Buscar Partida", 0.60f);
+            InterfazPantallas::dibujarBotonTexturizado(20.0f, 48.0f, 280.0f, 26.0f, 0.45f, IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
+            dibujarTextoSimple(buferTexto, 30.0f, 54.0f, 0.44f, COLOR_TEXTO_CLARO, RITMOS[indiceRitmoLichess_ % 9], 0.60f);
 
+            InterfazPantallas::dibujarBotonTexturizado(
+                20.0f, 80.0f, 280.0f, 26.0f, 0.45f,
+                lichessPorPuntos_ ? IndiceSpriteUiHud::UiBotonActivo : IndiceSpriteUiHud::UiBotonOscuro,
+                gestorSprites
+            );
+            dibujarTextoSimple(buferTexto, 30.0f, 86.0f, 0.44f, COLOR_TEXTO_CLARO,
+                               lichessPorPuntos_ ? "Tipo: Por puntos (Rated)" : "Tipo: Amistosa (Unrated)", 0.60f);
+
+            InterfazPantallas::dibujarBotonTexturizado(20.0f, 112.0f, 280.0f, 26.0f, 0.45f, IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
+            dibujarTextoSimple(buferTexto, 30.0f, 118.0f, 0.44f, COLOR_TEXTO_CLARO, VARIANTES[varianteLichess_ % 4], 0.60f);
+
+            InterfazPantallas::dibujarBotonTexturizado(
+                20.0f, 150.0f, 280.0f, 32.0f, 0.45f,
+                redOcupada ? IndiceSpriteUiHud::UiBotonOscuro : IndiceSpriteUiHud::UiBotonVerde,
+                gestorSprites
+            );
+            dibujarTextoSimple(buferTexto, redOcupada ? 44.0f : 76.0f, 158.0f, 0.46f,
+                               redOcupada ? COLOR_TEXTO_SUAVE : COLOR_TEXTO_CREMA,
+                               redOcupada ? "Conectando con Lichess..." : "Buscar Partida", 0.60f);
+        } else if (pestanaLichess_ == 1) {
+            char txtNivel[40];
+            std::snprintf(txtNivel, sizeof(txtNivel), "IA Stockfish: Nivel %d / 8", nivelIALichess_);
+            static const char* COLORES_IA[3] = { "Color: Aleatorio", "Color: Blancas", "Color: Negras" };
+            static const char* RITMOS_IA[3]  = { "Ritmo IA: 5+0", "Ritmo IA: 10+0", "Ritmo IA: 15+10" };
+
+            InterfazPantallas::dibujarBotonTexturizado(20.0f, 48.0f, 280.0f, 26.0f, 0.45f, IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
+            dibujarTextoSimple(buferTexto, 30.0f, 54.0f, 0.44f, COLOR_TEXTO_DORADO, txtNivel, 0.60f);
+
+            InterfazPantallas::dibujarBotonTexturizado(20.0f, 80.0f, 280.0f, 26.0f, 0.45f, IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
+            dibujarTextoSimple(buferTexto, 30.0f, 86.0f, 0.44f, COLOR_TEXTO_CLARO, COLORES_IA[colorIALichess_ % 3], 0.60f);
+
+            InterfazPantallas::dibujarBotonTexturizado(20.0f, 112.0f, 280.0f, 26.0f, 0.45f, IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
+            dibujarTextoSimple(buferTexto, 30.0f, 118.0f, 0.44f, COLOR_TEXTO_CLARO, RITMOS_IA[ritmoIALichess_ % 3], 0.60f);
+
+            InterfazPantallas::dibujarBotonTexturizado(
+                20.0f, 150.0f, 280.0f, 32.0f, 0.45f,
+                redOcupada ? IndiceSpriteUiHud::UiBotonOscuro : IndiceSpriteUiHud::UiBotonVerde,
+                gestorSprites
+            );
+            dibujarTextoSimple(buferTexto, redOcupada ? 44.0f : 52.0f, 158.0f, 0.46f,
+                               redOcupada ? COLOR_TEXTO_SUAVE : COLOR_TEXTO_CREMA,
+                               redOcupada ? "Conectando con Lichess..." : "Practica vs IA Lichess", 0.60f);
+        } else {
+            InterfazPantallas::dibujarBotonTexturizado(
+                20.0f, 52.0f, 280.0f, 34.0f, 0.45f,
+                redOcupada ? IndiceSpriteUiHud::UiBotonOscuro : IndiceSpriteUiHud::UiBotonVerde,
+                gestorSprites
+            );
+            dibujarTextoSimple(buferTexto, 44.0f, 61.0f, 0.45f,
+                               redOcupada ? COLOR_TEXTO_SUAVE : COLOR_TEXTO_CREMA,
+                               redOcupada ? "Conectando con Lichess..." : "Retar a un Amigo (10+0)", 0.60f);
+
+            const std::string idActiva = lichess.obtenerIdPartidaEnCursoDetectada();
+            char txtActiva[64];
+            if (!idActiva.empty()) {
+                std::snprintf(txtActiva, sizeof(txtActiva), "Reconectar (%s)", idActiva.c_str());
+            } else {
+                std::snprintf(txtActiva, sizeof(txtActiva), "Buscar partida en curso");
+            }
+            InterfazPantallas::dibujarBotonTexturizado(
+                20.0f, 98.0f, 280.0f, 34.0f, 0.45f,
+                !idActiva.empty() ? IndiceSpriteUiHud::UiBotonActivo : IndiceSpriteUiHud::UiBotonOscuro,
+                gestorSprites
+            );
+            dibujarTextoSimple(buferTexto, 44.0f, 107.0f, 0.45f, COLOR_TEXTO_DORADO, txtActiva, 0.60f);
+
+            InterfazPantallas::dibujarBotonTexturizado(20.0f, 146.0f, 280.0f, 32.0f, 0.45f, IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
+            dibujarTextoSimple(buferTexto, 84.0f, 154.0f, 0.45f, COLOR_TEXTO_CLARO, "Cerrar sesion", 0.60f);
+        }
+
+        // Fila inferior comun (y=194..222)
         InterfazPantallas::dibujarBotonTexturizado(20.0f, 194.0f, 110.0f, 28.0f, 0.45f, IndiceSpriteUiHud::UiBotonOscuro, gestorSprites);
         dibujarTextoSimple(buferTexto, 52.0f, 200.0f, 0.42f, COLOR_TEXTO_CLARO, "Volver", 0.60f);
+
+        const std::string idActivaPie = lichess.obtenerIdPartidaEnCursoDetectada();
+        InterfazPantallas::dibujarBotonTexturizado(
+            144.0f, 194.0f, 156.0f, 28.0f, 0.45f,
+            !idActivaPie.empty() ? IndiceSpriteUiHud::UiBotonActivo : IndiceSpriteUiHud::UiBotonOscuro,
+            gestorSprites
+        );
+        dibujarTextoSimple(buferTexto, 160.0f, 200.0f, 0.42f,
+                           !idActivaPie.empty() ? COLOR_TEXTO_DORADO : COLOR_TEXTO_CLARO,
+                           !idActivaPie.empty() ? "Reconectar activa" : "Cerrar sesion", 0.60f);
         return;
     }
 

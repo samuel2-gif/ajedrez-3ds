@@ -50,7 +50,8 @@ public:
     static Movimiento evaluarPosicionParaAnalisis(const Tablero& tablero,
                                                   int& evaluacionBlancasSalida,
                                                   bool esNew3DS,
-                                                  int* jugadasParaMateSalida = nullptr);
+                                                  int* jugadasParaMateSalida = nullptr,
+                                                  uint64_t* nodosBuscadosSalida = nullptr);
 
     /**
      * @brief Calcula el tiempo maximo de busqueda (ms) y profundidad para un Skill Level (0..20).

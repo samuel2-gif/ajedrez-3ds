@@ -73,6 +73,7 @@ constexpr const char* RUTA_ROMFS_MENU                = "romfs:/gfx/menu.t3x";
 constexpr const char* RUTA_ROMFS_PERSONAJES          = "romfs:/gfx/personajes.t3x";
 constexpr const char* RUTA_ROMFS_COSMETICOS          = "romfs:/gfx/cosmeticos.t3x";
 constexpr const char* RUTA_ROMFS_MUTADORES           = "romfs:/gfx/mutadores.t3x";
+constexpr const char* RUTA_ROMFS_PARTICULAS          = "romfs:/gfx/particulas.t3x";
 constexpr const char* RUTA_ROMFS_AUDIO               = "romfs:/audio/";
 constexpr const char* RUTA_ROMFS_DATOS               = "romfs:/datos/";
 

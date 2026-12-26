@@ -45,7 +45,8 @@ enum class ClasificacionJugada : uint8_t {
     Libro         = 6, // Apertura teorica
     Imprecision   = 7, // ?!
     Error         = 8, // ?
-    ErrorGarrafal = 9  // ??
+    ErrorGarrafal = 9, // ??
+    Forzada       = 10 // Unica jugada legal (Capa 1)
 };
 
 /**

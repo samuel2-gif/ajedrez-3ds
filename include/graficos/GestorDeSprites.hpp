@@ -138,15 +138,35 @@ enum class IndiceSpriteMutador : std::size_t {
     Teletransporte = 0,
     Escudo,
     ReyDeLaColina,
-    NieblaDeGuerra,
     Bomba,
     Explosion1,
     Explosion2,
     Explosion3,
-    Escopeta,
-    Reticula,
-    Cartuchos,
-    Horda
+    Horda,
+    ColinaCasilla,
+    ColinaPlataforma2x2,
+    ColinaCorona,
+    ColinaIndicador
+};
+
+/**
+ * @brief Indices exactos del atlas ligero gfx/particulas.t3s (chispas, polvo dorado y anillos).
+ */
+enum class IndiceSpriteParticula : std::size_t {
+    Chispa0 = 0,
+    Chispa1,
+    Chispa2,
+    Chispa3,
+    Chispa4,
+    Chispa5,
+    Polvo0,
+    Polvo1,
+    Polvo2,
+    Polvo3,
+    Anillo0,
+    Anillo1,
+    Anillo2,
+    Anillo3
 };
 
 /**
@@ -214,6 +234,7 @@ public:
     C2D_Image obtenerImagenPersonaje(IndiceSpritePersonaje indice) const;
     C2D_Image obtenerImagenCosmetico(IndiceSpriteCosmetico indice) const;
     C2D_Image obtenerImagenMutador(IndiceSpriteMutador indice) const;
+    C2D_Image obtenerImagenParticula(IndiceSpriteParticula indice) const;
 
     bool estaCargado() const;
     bool tieneHojaUiHud() const { return hojaUiHud_ != nullptr; }
@@ -221,6 +242,7 @@ public:
     bool tieneHojaPersonajes() const { return hojaPersonajes_ != nullptr; }
     bool tieneHojaCosmeticos() const { return hojaCosmeticos_ != nullptr; }
     bool tieneHojaMutadores() const { return hojaMutadores_ != nullptr; }
+    bool tieneHojaParticulas() const { return hojaParticulas_ != nullptr; }
 
 private:
     C2D_SpriteSheet cargarHojaConFallback(const std::string& nombreTema,
@@ -243,6 +265,7 @@ private:
     C2D_SpriteSheet hojaPersonajes_ = nullptr;
     C2D_SpriteSheet hojaCosmeticos_ = nullptr;
     C2D_SpriteSheet hojaMutadores_  = nullptr;
+    C2D_SpriteSheet hojaParticulas_ = nullptr;
 };
 
 } // namespace Ajedrez3DS

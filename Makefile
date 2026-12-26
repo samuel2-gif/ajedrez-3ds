@@ -120,7 +120,7 @@ cia: all
 	@echo "Generando icono SMDH (bannertool makesmdh)..."
 	@bannertool makesmdh -s "$(APP_TITLE)" -l "$(APP_DESCRIPTION)" -p "$(APP_AUTHOR)" -i icon.png -o $(BUILD)/icon.bin
 	@echo "Paso 1/2: Generando $(BUILD)/$(TARGET).cxi con $(MAKEROM) (cia_workaround.rsf + -exefslogo)..."
-	$(MAKEROM) -f cxi -target t -exefslogo -o $(BUILD)/$(TARGET).cxi -elf $(TARGET).elf -rsf meta/cia_workaround.rsf -icon $(BUILD)/icon.bin -banner $(BUILD)/banner.bin -DAPP_TITLE="$(APP_TITLE)" -DAPP_PRODUCT_CODE="CTR-P-AJ3D" -DAPP_UNIQUE_ID=0xF7A12 -DAPP_ROMFS=$(ROMFS) -DAPP_CATEGORY=Application -DAPP_USE_ON_SD=true -DAPP_ENCRYPTED=false -DAPP_MEMORY_TYPE=Application -DAPP_SYSTEM_MODE=64MB -DAPP_SYSTEM_MODE_EXT=Legacy -DAPP_CPU_SPEED=804MHz -DAPP_ENABLE_L2_CACHE=true -DAPP_VERSION_MAJOR=1
+	$(MAKEROM) -f cxi -target t -exefslogo -o $(BUILD)/$(TARGET).cxi -elf $(TARGET).elf -rsf meta/cia_workaround.rsf -icon $(BUILD)/icon.bin -banner $(BUILD)/banner.bin -DAPP_TITLE="$(APP_TITLE)" -DAPP_PRODUCT_CODE="CTR-P-AJ3D" -DAPP_UNIQUE_ID=0xF7A12 -DAPP_ROMFS=$(ROMFS) -DAPP_CATEGORY=Application -DAPP_USE_ON_SD=true -DAPP_ENCRYPTED=false -DAPP_MEMORY_TYPE=Application -DAPP_SYSTEM_MODE=64MB -DAPP_SYSTEM_MODE_EXT=124MB -DAPP_CPU_SPEED=804MHz -DAPP_ENABLE_L2_CACHE=true -DAPP_VERSION_MAJOR=1
 	@echo "Paso 2/2: Empaquetando $(TARGET).cia desde $(BUILD)/$(TARGET).cxi..."
 	$(MAKEROM) -f cia -o $(TARGET).cia -content $(BUILD)/$(TARGET).cxi:0:0
 	@echo "Paquete generado correctamente: $(TARGET).cia"
@@ -146,12 +146,12 @@ $(OUTPUT).3dsx: $(OUTPUT).elf $(_3DSXDEPS) $(T3XFILES)
 
 $(OFILES_SOURCES): $(HFILES_BIN) $(T3XFILES)
 
-# Nucleo caliente a -O3: motor Stockfish 11, generador de jugadas y Minimax local
-HOT_CORE_OBJS := Tablero.o ValidadorReglas.o OponenteMotorPropio.o OponenteStockfish.o PuenteStockfish.o \
+# Nucleo caliente a -O3 -fomit-frame-pointer: motor Stockfish 11, generador de jugadas y Analizador
+HOT_CORE_OBJS := Tablero.o ValidadorReglas.o AnalizadorPartida.o OponenteMotorPropio.o OponenteStockfish.o PuenteStockfish.o \
                  benchmark.o bitbase.o bitboard.o endgame.o evaluate.o material.o misc.o \
                  movegen.o movepick.o pawns.o position.o psqt.o search.o thread.o timeman.o \
                  tt.o uci.o ucioption.o
-$(HOT_CORE_OBJS): CXXFLAGS += -O3
+$(HOT_CORE_OBJS): CXXFLAGS += -O3 -fomit-frame-pointer
 
 $(OUTPUT).elf: $(OFILES)
 
